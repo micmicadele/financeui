@@ -1,7 +1,5 @@
 import { route } from 'quasar/wrappers';
-import { useRouter } from 'vue-router';
-import { onMounted, ref } from 'vue';
-import { useQuasar } from 'quasar';
+import { ref } from 'vue';
 
 import {
   createMemoryHistory,
@@ -57,23 +55,14 @@ export default route(function (/* { store, ssrContext } */) {
       console.log(to.params.id);
       try {
         const test = await authStore.getUser(EmpId.value);
-        console.log(test);
-        // next();
+
+        next();
       } catch (error) {
         next({ name: 'eg-finance-route-error-page' });
       }
     } else {
       console.log('low');
-      // interface User {
-      //   EmpId: string;
-      //   brcode: string;
-      //   first_name: string;
-      //   middle_name: string;
-      //   last_name: string;
-      //   role: string;
-      //   status: string;
-      //   user: object | any;
-      // }
+
       const current_user = <any>authStore.getSessionStorage();
       console.log(current_user.user.EmpId);
       EmpId.value = current_user.user.EmpId;
@@ -104,13 +93,10 @@ export default route(function (/* { store, ssrContext } */) {
           (menu) => menu.child_code === to.meta.NavCode
         );
         if (result.length > 0) {
-          console.log('1');
           next();
         } else if (to.fullPath === '/eg-finance') {
-          console.log('2');
           next();
         } else if (to.fullPath === '/') {
-          console.log('3');
         } else {
           //back to the current page if you access the route that not is assigned to current account
           // next({ name: from.name });

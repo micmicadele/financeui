@@ -26,7 +26,7 @@ const userStore = {
 };
 
 const populateMenus = () => {
-  console.log(routes);
+  // console.log(routes);
   // // return;
   // let targetMenu = routes.filter(
   //   (route) => route.name?.indexOf(userStore.role) > -1
@@ -37,12 +37,10 @@ const populateMenus = () => {
   menus.value = routes.filter(
     (item) => item.children !== undefined
   )[0]?.children;
-  console.log(menus.value);
+  // console.log(menus.value);
 };
 
 onMounted(async () => {
-  console.log('asd');
-
   populateMenus();
 
   user.value = await getSessionStorage();
@@ -52,7 +50,7 @@ onMounted(async () => {
   // userStore.role = user.value.user.role;
 
   const menu_list = await authStore.getUserMenu(id);
-  console.log(menu_list);
+  // console.log(menu_list);
   //get the navCode from current login and nav code menu of navigation routes
   users_menu.value = (menus.value ?? []).filter((item1: any) =>
     (menu_list ?? []).some(
@@ -60,7 +58,7 @@ onMounted(async () => {
     )
   );
 
-  console.log(users_menu.value);
+  // console.log(users_menu.value);
 
   // return;
 
@@ -85,7 +83,7 @@ onMounted(async () => {
       )
     : [];
 
-  console.log(menus_parent.value);
+  // console.log(menus_parent.value);
 });
 </script>
 
@@ -116,7 +114,6 @@ onMounted(async () => {
           <!-- {{ menuTitle.role }} -->
           <span v-for="menu in users_menu" :key="menu.index">
             <span v-if="menu.meta.groupName == menuTitle.groupName">
-              {{}}
               <q-item
                 :to="{ name: menu.name }"
                 clickable
@@ -124,6 +121,7 @@ onMounted(async () => {
                 :active="currentRouteName == menu.name"
                 @click="setActiveRoute(menu.name)"
                 active-class="bg-indigo-1 rounded-borders"
+                class="text-weight-regular"
               >
                 <q-item-section avatar>
                   <div class="q-pl-xl">
