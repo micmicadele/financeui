@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
 import { SessionStorage } from 'quasar';
 
-const storeName = 'auth-user';
+const storeName = 'auth-user-finance';
 
 const useAuthStore = defineStore(storeName, () => {
   const getUser = async (EmpId: number | string) => {

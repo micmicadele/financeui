@@ -18,7 +18,7 @@ const drawer = ref(true);
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="drawer" show-if-above :width="220" :breakpoint="400">
+    <q-drawer v-model="drawer" show-if-above :width="280" :breakpoint="400">
       <!--Make this component -->
       <div class="q-pt-md" align="center">
         <q-icon name="query_stats" size="100px" color="green-8" />
