@@ -36,7 +36,7 @@ const routes: RouteRecordRaw[] = [
           linkLabel: 'Forwarded Balance',
           icon: 'account_balance',
         },
-        component: () => import('pages/Dashbaord/DashboardPage.vue'),
+        component: () => import('pages/ForwardedBalance/ForwardedBalance.vue'),
       },
 
       {
@@ -52,7 +52,7 @@ const routes: RouteRecordRaw[] = [
           linkLabel: 'Outstanding Balance',
           icon: 'account_balance',
         },
-        component: () => import('pages/Dashbaord/DashboardPage.vue'),
+        component: () => import('pages/OBR/OutstandingBalanceReport.vue'),
       },
 
       {
@@ -68,7 +68,7 @@ const routes: RouteRecordRaw[] = [
           linkLabel: 'Working Paper',
           icon: 'account_balance',
         },
-        component: () => import('pages/Dashbaord/DashboardPage.vue'),
+        component: () => import('pages/WorkingPaper/WorkingPaper.vue'),
       },
 
       {
@@ -84,12 +84,12 @@ const routes: RouteRecordRaw[] = [
           linkLabel: 'Cash Receipts Journal',
           icon: 'sticky_note_2',
         },
-        component: () => import('pages/Dashbaord/DashboardPage.vue'),
+        component: () => import('pages/CRJ/CashReceiptJournal.vue'),
       },
 
       {
-        path: 'wpaper',
-        name: 'finance-route-wpaper-page',
+        path: 'sj',
+        name: 'finance-route-sj-page',
         meta: {
           // requiresAuth: true,
           role: 'all',
@@ -100,7 +100,7 @@ const routes: RouteRecordRaw[] = [
           linkLabel: 'Sales Journal',
           icon: 'sticky_note_2',
         },
-        component: () => import('pages/Dashbaord/DashboardPage.vue'),
+        component: () => import('pages/SJ/SalesJournal.vue'),
       },
 
       {
