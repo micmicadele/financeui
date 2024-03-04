@@ -15,6 +15,7 @@ const crmStore = useCRMStore();
 const authStore = useAuthStore();
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
+const isExtract = ref(false);
 
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
@@ -70,13 +71,40 @@ const handleBranchOnChange = (data: any) => {
 };
 
 const extract = () => {
+  const handleAction = async () => {
+    const fromData = {
+      contract_no: crmData.contract_no,
+      date_from: crmData.dateFrom,
+      date_to: crmData.dateTo,
+      brcode: crmData.brcode,
+    };
+    isExtract.value = true;
+    try {
+      const response = await crmStore.extractCRM(fromData);
+      console.log(response);
+
+      if (response.status === 200) {
+        $q.notify({
+          message: `${response.data.message}`,
+          type: 'positive',
+        });
+      }
+    } catch (error: any) {
+      $q.notify({
+        message: `${error.response.data.message}`,
+        type: 'negative',
+      });
+      console.error('Extract failed:', error);
+    }
+
+    isExtract.value = false;
+  };
   console.log('extract');
   confirmDialogProps.show = true;
   confirmDialogProps.title =
     'Are you sure you want to extract the selected data?';
   confirmDialogProps.icon = 'question_mark';
-
-  // confirmDialogProps.action = print;
+  confirmDialogProps.action = async () => await handleAction();
 };
 const print = () => {
   console.log('print');
@@ -314,6 +342,7 @@ const unpost = () => {
               color="green"
               icon="system_update_alt"
               @click="extract"
+              :loading="isExtract"
             >
             </q-btn>
             <q-btn

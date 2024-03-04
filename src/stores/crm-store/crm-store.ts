@@ -30,12 +30,18 @@ const useCRMStore = defineStore(storeName, () => {
     return response;
   };
 
+  const extractCRM = async (fromData: object) => {
+    const response = await api.post('crm/extract', fromData);
+    return response;
+  };
+
   return {
     getBranch,
     cancelContract,
     unpostContract,
     postContract,
     recallContract,
+    extractCRM,
   };
 });
 export default useCRMStore;
