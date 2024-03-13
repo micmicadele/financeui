@@ -25,7 +25,7 @@ const advances_types = [
 ];
 
 const optionAdvances = reactive({
-  label: 'Branch',
+  label: 'Advances Type',
   options: advances_types,
   optionClone: advances_types,
   optionLabel: 'type',
