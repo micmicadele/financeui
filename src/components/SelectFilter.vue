@@ -30,8 +30,6 @@ const props = defineProps({
 const { label, options, optionClone, optionLabel, optionValue, model, key } =
   toRefs(props.optionProps);
 
-console.log(props.optionProps);
-
 const filterFn = (val, update) => {
   update(() => {
     const needle = val.toLocaleLowerCase();

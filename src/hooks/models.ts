@@ -31,3 +31,20 @@ export interface IUseQuasar {
   notify: (options: { message: string; type: string }) => void;
   // Add other properties or methods if needed
 }
+
+export interface BaseColumn {
+  name: string;
+  label: string;
+  field: string | ((row: any) => any);
+  required?: boolean;
+  align?: 'left' | 'right' | 'center';
+  sortable?: boolean;
+}
+
+export interface outStandingBalanceRules {
+  empid: string | number;
+  tin: string | number;
+  branch_code: string | number;
+  acctcode: string | number;
+  cutoff: string | any;
+}

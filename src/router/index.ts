@@ -61,10 +61,8 @@ export default route(function (/* { store, ssrContext } */) {
         next({ name: 'eg-finance-route-error-page' });
       }
     } else {
-      console.log('low');
-
       const current_user = <any>authStore.getSessionStorage();
-      console.log(current_user.user.EmpId);
+
       EmpId.value = current_user.user.EmpId;
     }
 
@@ -96,7 +94,6 @@ export default route(function (/* { store, ssrContext } */) {
           next();
         } else if (to.fullPath === '/') {
           next();
-        } else if (to.fullPath === '/') {
         } else {
           //back to the current page if you access the route that not is assigned to current account
           // next({ name: from.name });
