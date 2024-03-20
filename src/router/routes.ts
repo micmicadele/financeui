@@ -1,14 +1,25 @@
 import { RouteRecordRaw } from 'vue-router';
+import { accounts_receivable } from './accounts-receivable.routes';
 
 const routes: RouteRecordRaw[] = [
   {
-    path: '/eg-finance',
+    path: '/',
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      // { path: '', component: () => import('pages/IndexPage.vue') },
+      {
+        path: '/user/:id',
+        name: 'finance-route-switch-user',
+        meta: {
+          // requiresAuth: true,
+          role: 'all',
+          title: 'New Request',
+          NavCode: '001-01',
+        },
+        component: () => import('pages/IndexPage.vue'),
+      },
 
       {
-        path: 'dashboard',
+        path: '/dashboard',
         name: 'finance-route-dashboard-page',
         meta: {
           // requiresAuth: true,
@@ -20,59 +31,11 @@ const routes: RouteRecordRaw[] = [
           linkLabel: 'Dashboard',
           icon: 'dashboard',
         },
-        component: () => import('pages/Dashbaord/DashboardPage.vue'),
+        component: () => import('pages/Dashboard/DashboardPage.vue'),
       },
-
+      ...(accounts_receivable.routes ?? []),
       {
-        path: 'fbalance',
-        name: 'finance-route-fbalance-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'Forwarded Balance',
-          NavCode: '100-03',
-          show: true,
-          groupName: 'Advances To OE',
-          linkLabel: 'Forwarded Balance',
-          icon: 'account_balance',
-        },
-        component: () => import('pages/ForwardedBalance/ForwardedBalance.vue'),
-      },
-
-      {
-        path: 'oblance',
-        name: 'finance-route-oblance-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'Outstanding Balance',
-          NavCode: '100-04',
-          show: true,
-          groupName: 'Advances To OE',
-          linkLabel: 'Outstanding Balance',
-          icon: 'account_balance',
-        },
-        component: () => import('pages/OBR/OutstandingBalanceReport.vue'),
-      },
-
-      {
-        path: 'wpaper',
-        name: 'finance-route-wpaper-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'Working Paper',
-          NavCode: '100-05',
-          show: true,
-          groupName: 'Advances To OE',
-          linkLabel: 'Working Paper',
-          icon: 'account_balance',
-        },
-        component: () => import('pages/WorkingPaper/WorkingPaper.vue'),
-      },
-
-      {
-        path: 'crj',
+        path: '/crj',
         name: 'finance-route-crj-page',
         meta: {
           // requiresAuth: true,
@@ -88,7 +51,7 @@ const routes: RouteRecordRaw[] = [
       },
 
       {
-        path: 'sj',
+        path: '/sj',
         name: 'finance-route-sj-page',
         meta: {
           // requiresAuth: true,
@@ -104,7 +67,7 @@ const routes: RouteRecordRaw[] = [
       },
 
       {
-        path: 'crm',
+        path: '/crm',
         name: 'finance-route-crm-page',
         meta: {
           // requiresAuth: true,
@@ -120,19 +83,7 @@ const routes: RouteRecordRaw[] = [
       },
 
       {
-        path: 'user/:id',
-        name: 'finance-route-switch-user',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'New Request',
-          NavCode: '001-01',
-        },
-        component: () => import('pages/IndexPage.vue'),
-      },
-
-      {
-        path: 'errorpage',
+        path: '/errorpage',
         name: 'finance-route-error-page',
         meta: {
           // requiresAuth: true,

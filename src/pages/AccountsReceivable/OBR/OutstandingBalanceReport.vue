@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import useCRMStore from 'src/stores/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/components/models';
+import { BranchArray, ICurrentUser, IUseQuasar } from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
@@ -19,7 +19,7 @@ const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const isExtract = ref(false);
 
-const workingData = reactive({
+const advancesData = reactive({
   brcode: '',
   type: '',
   date: '',
@@ -50,7 +50,7 @@ const optionBranch = reactive({
   optionLabel: 'brloc',
   optionValue: 'brcode',
   key: 'brloc',
-  model: workingData,
+  model: advancesData,
 });
 
 const extract = () => {
@@ -58,9 +58,9 @@ const extract = () => {
 
   const handleAction = async () => {
     const fromData = {
-      advances_type: workingData.type,
-      cutoff_date: workingData.date,
-      brcode: workingData.brcode,
+      advances_type: advancesData.type,
+      cutoff_date: advancesData.date,
+      brcode: advancesData.brcode,
     };
     isExtract.value = true;
     console.log(fromData);
@@ -95,10 +95,10 @@ const extract = () => {
 <template>
   <PageWrapper>
     <PageTittle />
-    <CardCntainer>
+    <CardContainer>
       <div class="row">
         <BranchAdvancesTypeDate
-          :data="workingData"
+          :data="advancesData"
           :optionBranch="optionBranch"
           :branchLoading="branchLoading"
         />
@@ -112,9 +112,10 @@ const extract = () => {
           />
         </div>
       </div>
-    </CardCntainer>
+    </CardContainer>
 
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>
+src/hooks/models

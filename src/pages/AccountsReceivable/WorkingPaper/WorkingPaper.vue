@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import useCRMStore from 'src/stores/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/components/models';
+import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
@@ -19,10 +19,11 @@ const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const isExtract = ref(false);
 
-const advancesData = reactive({
+const workingData = reactive({
   brcode: '',
-  type: '',
+  acctcode: '',
   date: '',
+  year: new Date().getFullYear(),
 });
 
 const confirmDialogProps = reactive({
@@ -50,37 +51,43 @@ const optionBranch = reactive({
   optionLabel: 'brloc',
   optionValue: 'brcode',
   key: 'brloc',
-  model: advancesData,
+  model: workingData,
 });
 
 const extract = () => {
-  console.log('extract');
+  if (
+    workingData.acctcode == '' ||
+    workingData.brcode == '' ||
+    workingData.date == ''
+  ) {
+    $q.notify({
+      message: 'Please fill up all the fields.',
+      type: 'negative',
+    });
+
+    return;
+  }
 
   const handleAction = async () => {
-    const fromData = {
-      advances_type: advancesData.type,
-      cutoff_date: advancesData.date,
-      brcode: advancesData.brcode,
-    };
     isExtract.value = true;
-    console.log(fromData);
-    // try {
-    //   const response = await crmStore.extractCRM(fromData);
-    //   console.log(response);
 
-    //   if (response.status === 200) {
-    //     $q.notify({
-    //       message: `${response.data.message}`,
-    //       type: 'positive',
-    //     });
-    //   }
-    // } catch (error: any) {
-    //   $q.notify({
-    //     message: `${error.response.data.message}`,
-    //     type: 'negative',
-    //   });
-    //   console.error('Extract failed:', error);
-    // }
+    try {
+      window.open(
+        `http://127.0.0.1:8000/printing-forms/accounts-receivable/advances-to-oe/working-paper/${workingData.brcode}/${workingData.acctcode}/${workingData.year}/${workingData.date}`,
+        'Printing of Working Paper',
+        'w1'
+      );
+      //notify
+      $q.notify({
+        message: 'Now printing...',
+        type: 'positive',
+      });
+    } catch (error: any) {
+      $q.notify({
+        message: 'Something went wrong.',
+        type: 'negative',
+      });
+    }
 
     isExtract.value = false;
   };
@@ -95,14 +102,14 @@ const extract = () => {
 <template>
   <PageWrapper>
     <PageTittle />
-    <CardCntainer>
+    <CardContainer>
       <div class="row">
         <BranchAdvancesTypeDate
-          :data="advancesData"
+          :data="workingData"
           :optionBranch="optionBranch"
           :branchLoading="branchLoading"
         />
-        <div class="col-xs-12 col-md-12 q-px-sm">
+        <div class="col-12 q-px-sm" align="right">
           <q-btn
             label="EXTRACT"
             color="green"
@@ -112,7 +119,7 @@ const extract = () => {
           />
         </div>
       </div>
-    </CardCntainer>
+    </CardContainer>
 
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />

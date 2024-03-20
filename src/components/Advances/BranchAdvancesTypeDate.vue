@@ -1,5 +1,6 @@
 <script setup>
 import SelectFilter from 'src/components/SelectFilter.vue';
+import { advances_types, months } from 'src/hooks/options';
 import { toRefs, reactive } from 'vue';
 
 const props = defineProps({
@@ -8,69 +9,82 @@ const props = defineProps({
   branchLoading: Boolean,
 });
 const { data } = toRefs(props);
-const handleBranchOnChange = (branch) => {
-  console.log(branch);
-  data.value.brcode = branch.brcode;
-};
 
-const handleAdvancesTypes = (types) => {
-  console.log(types);
-  data.value.type = types.type;
+const handleOnchange = (val, key) => {
+  console.log(val[key]);
+  data.value[key] = val[key];
 };
-
-const advances_types = [
-  { type: 'ADVANCES TO OFFICERS AND EMPLOYEES', value: 1 },
-  { type: 'ADVANCES FROM RETIREMENT FUND', value: 2 },
-  { type: 'OTHER ADVANCES', value: 3 },
-];
 
 const optionAdvances = reactive({
-  label: 'Branch',
+  label: 'Type',
   options: advances_types,
   optionClone: advances_types,
   optionLabel: 'type',
-  optionValue: 'value',
+  optionValue: 'acctcode',
   key: 'type',
+  model: data,
+});
+
+const optionMonths = reactive({
+  label: 'Month',
+  options: months,
+  optionClone: months,
+  optionLabel: 'month',
+  optionValue: 'date',
+  key: 'month',
   model: data,
 });
 </script>
 <template>
+  <!-- Branch -->
   <SelectFilter
-    design="col-xs-12 col-md-3 q-px-sm text-h1"
+    design="col-xs-12 col-md-3 q-px-sm"
     :optionProps="optionBranch"
-    :action="handleBranchOnChange"
+    :action="(e) => handleOnchange(e, 'brcode')"
     icon="location_on"
     :single="false"
     :loading="branchLoading"
   />
 
+  <!-- Type of Advances -->
   <SelectFilter
-    design="col-xs-12 col-md-6 q-px-sm text-h1"
+    design="col-xs-12 col-md-4 q-px-sm"
     :optionProps="optionAdvances"
-    :action="handleAdvancesTypes"
-    icon="location_on"
+    :action="(e) => handleOnchange(e, 'acctcode')"
+    icon="checklist"
     :single="false"
   />
 
-  <div class="col-xs-12 col-md-3 q-px-sm">
-    <q-input
-      filled
-      v-model="data.date"
-      mask="date"
-      :rules="['date']"
-      label="Cut off Date"
-    >
-      <template v-slot:prepend>
-        <q-icon name="event" class="cursor-pointer">
-          <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date v-model="data.date" minimal>
-              <div class="row items-center justify-end">
-                <q-btn v-close-popup label="Close" color="primary" flat />
-              </div>
-            </q-date>
-          </q-popup-proxy>
-        </q-icon>
-      </template>
-    </q-input>
-  </div>
+  <!-- Month -->
+  <SelectFilter
+    design="col-xs-12 col-md-3 q-px-sm"
+    :optionProps="optionMonths"
+    :action="(e) => handleOnchange(e, 'date')"
+    icon="calendar_month"
+    :single="false"
+  />
+
+  <!-- Year -->
+  <q-select
+    outlined
+    class="col-xs-12 col-md-2 q-px-sm"
+    :options="[
+      { label: +data.year - 2, value: +data.year - 2 },
+      { label: +data.year - 1, value: +data.year - 1 },
+      { label: +data.year, value: +data.year },
+      { label: +data.year + 1, value: +data.year + 1 },
+    ]"
+    label="Year"
+    v-model="data.year"
+    option-label="label"
+    option-value="value"
+    emit-value
+    map-options
+    lazy-rules
+    :rules="[
+      (val) =>
+        (val !== null && val !== undefined && val !== '') ||
+        'Pay Year is Required',
+    ]"
+  />
 </template>

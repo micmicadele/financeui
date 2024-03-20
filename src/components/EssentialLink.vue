@@ -50,7 +50,7 @@ onMounted(async () => {
   // userStore.role = user.value.user.role;
 
   const menu_list = await authStore.getUserMenu(id);
-  // console.log(menu_list);
+
   //get the navCode from current login and nav code menu of navigation routes
   users_menu.value = (menus.value ?? []).filter((item1: any) =>
     (menu_list ?? []).some(

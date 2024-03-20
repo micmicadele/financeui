@@ -17,7 +17,7 @@ const useAuthStore = defineStore(storeName, () => {
   };
 
   const getUserMenu = async (EmpId: number | string) => {
-    const response = await api.get(`user/menu/${EmpId}`);
+    const response = await api.get(`user/menu/${EmpId}/finance`);
     // console.log(response.data);
     return response.data;
   };

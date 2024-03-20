@@ -49,7 +49,7 @@ export default route(function (/* { store, ssrContext } */) {
     const path = to.path;
     console.log(path);
 
-    if (path.includes('/eg-finance/user')) {
+    if (path.includes('/user')) {
       EmpId.value = to.params.id?.toString();
 
       console.log(to.params.id);
@@ -94,7 +94,7 @@ export default route(function (/* { store, ssrContext } */) {
         );
         if (result.length > 0) {
           next();
-        } else if (to.fullPath === '/eg-finance') {
+        } else if (to.fullPath === '/') {
           next();
         } else if (to.fullPath === '/') {
         } else {

@@ -26,8 +26,10 @@ const props = defineProps({
     default: false,
   },
 });
+
 const { label, options, optionClone, optionLabel, optionValue, model, key } =
   toRefs(props.optionProps);
+
 console.log(props.optionProps);
 
 const filterFn = (val, update) => {
@@ -45,14 +47,12 @@ const setModel = (val) => {
 </script>
 <template>
   <q-select
-    filled
+    outlined
     :class="design"
     :options="options"
     :label="label"
     use-input
     hide-selected
-    input-class="text-h5"
-    popup-content-class="text-h5"
     fill-input
     input-debounce="0"
     v-model="model[key]"

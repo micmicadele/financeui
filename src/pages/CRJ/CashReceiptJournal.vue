@@ -5,7 +5,7 @@ import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import useCRMStore from 'src/stores/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/components/models';
+import { BranchArray, ICurrentUser, IUseQuasar } from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 
@@ -25,7 +25,6 @@ const branchLoading = ref<boolean>(false);
 const crmStore = useCRMStore();
 
 onMounted(async () => {
-
   branchLoading.value = true;
   branch.value = branch.value = await crmStore.getBranch(
     currentUser.user.brcode,
@@ -112,3 +111,4 @@ const unpost = () => {
     </CardCntainer>
   </PageWrapper>
 </template>
+src/hooks/models
