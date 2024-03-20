@@ -11,7 +11,6 @@ const props = defineProps({
 const { data } = toRefs(props);
 
 const handleOnchange = (val, key) => {
-  console.log(val[key]);
   data.value[key] = val[key];
 };
 

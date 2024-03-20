@@ -5,24 +5,35 @@ import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import useCRMStore from 'src/stores/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/hooks/models';
+import {
+  BranchArray,
+  ICurrentUser,
+  outStandingBalanceRules,
+} from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
+import { ob_columns } from './constants/columns';
+import useOutstandingBalanceStore from 'src/stores/AccountsReceivable/OutstandingBalance/outstanding-balance';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
+
 const crmStore = useCRMStore();
+const outstandingBalance = useOutstandingBalanceStore();
+
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const isExtract = ref(false);
+const rows = ref<Array<object>>([]);
 
 const advancesData = reactive({
   brcode: '',
-  type: '',
+  acctcode: '',
   date: '',
+  year: new Date().getFullYear(),
 });
 
 const confirmDialogProps = reactive({
@@ -32,15 +43,21 @@ const confirmDialogProps = reactive({
   icon: '',
 });
 
-onMounted(async () => {
+const getData = async () => {
   branchLoading.value = true;
-  branch.value = branch.value = await crmStore.getBranch(
+  const response = await crmStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
+  branchLoading.value = false;
+  return response;
+};
+
+onMounted(async () => {
+  branch.value = await getData();
+
   optionBranch.options = branch.value;
   optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
 });
 
 const optionBranch = reactive({
@@ -54,34 +71,39 @@ const optionBranch = reactive({
 });
 
 const extract = () => {
-  console.log('extract');
+  if (
+    advancesData.acctcode == '' ||
+    advancesData.brcode == '' ||
+    advancesData.date == '' ||
+    advancesData.year == null
+  ) {
+    $q.notify({
+      message: 'Please fill up all the fields.',
+      type: 'negative',
+    });
+
+    return;
+  }
 
   const handleAction = async () => {
-    const fromData = {
-      advances_type: advancesData.type,
-      cutoff_date: advancesData.date,
-      brcode: advancesData.brcode,
-    };
     isExtract.value = true;
-    console.log(fromData);
-    // try {
-    //   const response = await crmStore.extractCRM(fromData);
-    //   console.log(response);
 
-    //   if (response.status === 200) {
-    //     $q.notify({
-    //       message: `${response.data.message}`,
-    //       type: 'positive',
-    //     });
-    //   }
-    // } catch (error: any) {
-    //   $q.notify({
-    //     message: `${error.response.data.message}`,
-    //     type: 'negative',
-    //   });
-    //   console.error('Extract failed:', error);
-    // }
+    const formData = {
+      acctcode: advancesData.acctcode,
+      brcode: advancesData.brcode,
+      date: advancesData.date,
+      year: advancesData.year,
+    };
 
+    try {
+      const response = await outstandingBalance.getOutstandingBalance(formData);
+      rows.value = response;
+    } catch (error: any) {
+      $q.notify({
+        message: `${error}`,
+        type: 'negative',
+      });
+    }
     isExtract.value = false;
   };
 
@@ -90,6 +112,50 @@ const extract = () => {
     'Are you sure you want to extract the selected data?';
   confirmDialogProps.icon = 'question_mark';
   confirmDialogProps.action = async () => await handleAction();
+};
+
+const print = async (rowData: outStandingBalanceRules) => {
+  const formData = {
+    acctcode: rowData.acctcode,
+    brcode: rowData.branch_code,
+    tin: rowData.tin,
+    cutoff: rowData.cutoff,
+    empid: rowData.empid,
+  };
+
+  try {
+    outstandingBalance.getAdvancesDetailedReport(formData);
+    //notify
+    $q.notify({
+      message: 'Now printing...',
+      type: 'positive',
+    });
+  } catch (error: any) {
+    $q.notify({
+      message: `${error}`,
+      type: 'negative',
+    });
+  }
+};
+
+const printAll = () => {
+  const formData = {
+    ...advancesData,
+  };
+
+  try {
+    outstandingBalance.getAdvancesReport(formData);
+    //notify
+    $q.notify({
+      message: 'Now printing...',
+      type: 'positive',
+    });
+  } catch (error: any) {
+    $q.notify({
+      message: `${error}`,
+      type: 'negative',
+    });
+  }
 };
 </script>
 <template>
@@ -102,7 +168,7 @@ const extract = () => {
           :optionBranch="optionBranch"
           :branchLoading="branchLoading"
         />
-        <div class="col-xs-12 col-md-12 q-px-sm">
+        <div class="col-12 q-px-sm" align="right">
           <q-btn
             label="EXTRACT"
             color="green"
@@ -113,9 +179,49 @@ const extract = () => {
         </div>
       </div>
     </CardContainer>
-
+    <CardContainer v-if="rows.length > 0">
+      <q-table
+        :dense="$q.screen.lt.md"
+        :rows="rows"
+        :columns="ob_columns"
+        row-key="uid"
+        :loading="isExtract"
+        :rows-per-page-options="[0]"
+        no-data-label="No Records Available."
+      >
+        <template v-slot:top>
+          <q-btn
+            dense
+            flat
+            icon="print"
+            label="Print"
+            color="green"
+            @click="printAll"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print
+            </q-tooltip>
+          </q-btn></template
+        >
+        <template v-slot:body-cell-action="props">
+          <q-td>
+            <q-btn
+              dense
+              round
+              flat
+              icon="print"
+              align="right"
+              @click="print(props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                Print
+              </q-tooltip>
+            </q-btn>
+          </q-td>
+        </template>
+      </q-table>
+    </CardContainer>
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>
-src/hooks/models

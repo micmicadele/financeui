@@ -9,12 +9,15 @@ import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
+import useWorkingPaperStore from 'src/stores/AccountsReceivable/WorkingPaper/working-paper';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
 const crmStore = useCRMStore();
+const workingPaperStore = useWorkingPaperStore();
+
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const isExtract = ref(false);
@@ -33,15 +36,21 @@ const confirmDialogProps = reactive({
   icon: '',
 });
 
-onMounted(async () => {
+const getData = async () => {
   branchLoading.value = true;
-  branch.value = branch.value = await crmStore.getBranch(
+  const response = await crmStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
+  branchLoading.value = false;
+  return response;
+};
+
+onMounted(async () => {
+  branch.value = await getData();
+
   optionBranch.options = branch.value;
   optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
 });
 
 const optionBranch = reactive({
@@ -58,7 +67,8 @@ const extract = () => {
   if (
     workingData.acctcode == '' ||
     workingData.brcode == '' ||
-    workingData.date == ''
+    workingData.date == '' ||
+    workingData.year == null
   ) {
     $q.notify({
       message: 'Please fill up all the fields.',
@@ -71,12 +81,12 @@ const extract = () => {
   const handleAction = async () => {
     isExtract.value = true;
 
+    const formData = {
+      ...workingData,
+    };
+
     try {
-      window.open(
-        `http://127.0.0.1:8000/printing-forms/accounts-receivable/advances-to-oe/working-paper/${workingData.brcode}/${workingData.acctcode}/${workingData.year}/${workingData.date}`,
-        'Printing of Working Paper',
-        'w1'
-      );
+      workingPaperStore.getAdvances(formData);
       //notify
       $q.notify({
         message: 'Now printing...',
