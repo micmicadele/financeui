@@ -25,7 +25,7 @@ module.exports = configure(function (/* ctx */) {
       // ...
       config: {
         brand: {
-          primary: '#9c27b0', // Your primary color
+          primary: '#21BA45', // Your primary color
           secondary: '#9c27b0', // Your secondary color
           // Add more colors as needed
         },

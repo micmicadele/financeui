@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import useCRMStore from 'src/stores/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/components/models';
+import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 
 const $q = useQuasar();
@@ -43,8 +43,9 @@ const optionBranch = reactive({
 <template>
   <PageWrapper>
     <PageTittle />
-    <CardCntainer>
+    <CardContainer>
       <div class="row"></div>
-    </CardCntainer>
+    </CardContainer>
   </PageWrapper>
 </template>
+src/hooks/models
