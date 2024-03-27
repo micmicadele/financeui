@@ -49,7 +49,7 @@ export default route(function (/* { store, ssrContext } */) {
     const path = to.path;
     console.log(path);
 
-    if (path.includes('/eg-finance/user')) {
+    if (path.includes('/user')) {
       EmpId.value = to.params.id?.toString();
 
       console.log(to.params.id);
@@ -61,10 +61,8 @@ export default route(function (/* { store, ssrContext } */) {
         next({ name: 'eg-finance-route-error-page' });
       }
     } else {
-      console.log('low');
-
       const current_user = <any>authStore.getSessionStorage();
-      console.log(current_user.user.EmpId);
+
       EmpId.value = current_user.user.EmpId;
     }
 
@@ -94,9 +92,8 @@ export default route(function (/* { store, ssrContext } */) {
         );
         if (result.length > 0) {
           next();
-        } else if (to.fullPath === '/eg-finance') {
-          next();
         } else if (to.fullPath === '/') {
+          next();
         } else {
           //back to the current page if you access the route that not is assigned to current account
           // next({ name: from.name });
