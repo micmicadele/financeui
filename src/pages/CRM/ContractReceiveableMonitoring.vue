@@ -16,6 +16,8 @@ const authStore = useAuthStore();
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const isExtract = ref(false);
+const isPrinting = ref(false);
+const disableButton = ref(false);
 
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
@@ -79,6 +81,7 @@ const extract = () => {
       brcode: crmData.brcode,
     };
     isExtract.value = true;
+    disableButton.value = true;
     try {
       const response = await crmStore.extractCRM(fromData);
       console.log(response);
@@ -98,6 +101,7 @@ const extract = () => {
     }
 
     isExtract.value = false;
+    disableButton.value = false;
   };
   console.log('extract');
   confirmDialogProps.show = true;
@@ -106,8 +110,30 @@ const extract = () => {
   confirmDialogProps.icon = 'question_mark';
   confirmDialogProps.action = async () => await handleAction();
 };
-const print = () => {
-  console.log('print');
+const print = async () => {
+  const from = crmData.dateFrom.replace(/\//g, '-');
+  const to = crmData.dateTo.replace(/\//g, '-');
+  isPrinting.value = true;
+  disableButton.value = true;
+  const printCRMLot = await crmStore.printCRMLot(crmData.brcode, from, to);
+  const openCRMLot = printCRMLot.request.responseURL;
+
+  const printCRMSummary = await crmStore.printCRMSummary(
+    crmData.brcode,
+    from,
+    to,
+    currentUser.user.EmpId
+  );
+  const openCRMSummary = printCRMSummary.request.responseURL;
+
+  const printCRMExp = await crmStore.printCRMExp(crmData.brcode, from, to);
+  const openCRMExp = printCRMExp.request.responseURL;
+
+  window.open(openCRMLot, '_blank');
+  window.open(openCRMSummary, '_blank');
+  window.open(openCRMExp, '_blank');
+  disableButton.value = false;
+  isPrinting.value = false;
 };
 
 const addRecall = () => {
@@ -123,7 +149,7 @@ const addRecall = () => {
       date_to: crmData.dateTo,
       brcode: crmData.brcode,
     };
-
+    disableButton.value = true;
     try {
       const response = await crmStore.recallContract(fromData);
       console.log(response);
@@ -140,6 +166,7 @@ const addRecall = () => {
       });
       console.error('Recall failed:', error);
     }
+    disableButton.value = false;
   };
 
   // Assign the handleAction function to modalDialogProps.action
@@ -161,7 +188,7 @@ const cancel = async () => {
       date_to: crmData.dateTo,
       brcode: crmData.brcode,
     };
-
+    disableButton.value = true;
     try {
       // Perform the asynchronous operation
       const response = await crmStore.cancelContract(fromData);
@@ -173,6 +200,8 @@ const cancel = async () => {
       console.error('Cancellation failed:', error);
       // Additional error handling if needed
     }
+
+    disableButton.value = false;
   };
 
   // Assign the handleAction function to modalDialogProps.action
@@ -188,7 +217,7 @@ const post = () => {
       date_to: crmData.dateTo,
       brcode: crmData.brcode,
     };
-
+    disableButton.value = true;
     try {
       const response = await crmStore.postContract(fromData);
       console.log(response);
@@ -206,7 +235,7 @@ const post = () => {
       });
       console.error('Post failed:', error);
     }
-
+    disableButton.value = false;
     console.log('Post');
   };
 
@@ -223,7 +252,7 @@ const unpost = () => {
       date_to: crmData.dateTo,
       brcode: crmData.brcode,
     };
-
+    disableButton.value = true;
     try {
       const response = await crmStore.unpostContract(fromData);
       console.log(response);
@@ -241,6 +270,7 @@ const unpost = () => {
       });
       console.error('Unpost failed:', error);
     }
+    disableButton.value = false;
   };
 
   confirmDialogProps.icon = 'history';
@@ -343,6 +373,7 @@ const unpost = () => {
               icon="system_update_alt"
               @click="extract"
               :loading="isExtract"
+              :disable="disableButton"
             >
             </q-btn>
             <q-btn
@@ -351,6 +382,8 @@ const unpost = () => {
               color="cyan-7"
               icon="print"
               @click="print"
+              :loading="isPrinting"
+              :disable="disableButton"
             />
             <q-btn
               push
@@ -358,6 +391,7 @@ const unpost = () => {
               color="orange-8"
               icon="add"
               @click="addRecall"
+              :disable="disableButton"
             />
             <q-btn
               push
@@ -365,6 +399,7 @@ const unpost = () => {
               icon="cancel"
               color="red"
               @click="cancel"
+              :disable="disableButton"
             />
             <q-btn
               push
@@ -372,6 +407,7 @@ const unpost = () => {
               color="blue-7"
               icon="thumb_up"
               @click="post"
+              :disable="disableButton"
             />
 
             <q-btn
@@ -381,6 +417,7 @@ const unpost = () => {
               color="grey-8"
               icon="thumb_down"
               @click="unpost"
+              :disable="disableButton"
             />
           </q-btn-group>
         </div>
