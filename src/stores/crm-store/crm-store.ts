@@ -35,6 +35,47 @@ const useCRMStore = defineStore(storeName, () => {
     return response;
   };
 
+  //print routes
+  const printCRMLot = async (
+    brcode: string | number,
+    date_from: string,
+    date_to: string
+  ) => {
+    const response = await api.get(`crm/lot/${brcode}/${date_from}/${date_to}`);
+    return response;
+  };
+
+  const printCRMSummary = async (
+    brcode: string | number,
+    date_from: string,
+    date_to: string,
+    empid: string | number
+  ) => {
+    const response = await api.get(
+      `crm/summary/${brcode}/${date_from}/${date_to}/${empid}`
+    );
+    return response;
+  };
+  const printCRMExp = async (
+    brcode: string | number,
+    date_from: string,
+    date_to: string
+  ) => {
+    const response = await api.get(`crm/exp/${brcode}/${date_from}/${date_to}`);
+    return response;
+  };
+
+  const printCRMChecker = async (
+    brcode: string | number,
+    date_from: string,
+    date_to: string
+  ) => {
+    const response = await api.get(
+      `crm/checker/${brcode}/${date_from}/${date_to}`
+    );
+    return response;
+  };
+
   return {
     getBranch,
     cancelContract,
@@ -42,6 +83,10 @@ const useCRMStore = defineStore(storeName, () => {
     postContract,
     recallContract,
     extractCRM,
+    printCRMLot,
+    printCRMSummary,
+    printCRMExp,
+    printCRMChecker,
   };
 });
 export default useCRMStore;

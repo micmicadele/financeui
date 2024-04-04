@@ -15,7 +15,7 @@ const handleBranchOnChange = (branch) => {
 </script>
 <template>
   <SelectFilter
-    design="col-xs-12 col-md-4 q-px-sm text-h1"
+    design="col-xs-12 col-md-4 q-px-sm "
     :optionProps="optionBranch"
     :action="handleBranchOnChange"
     icon="location_on"
