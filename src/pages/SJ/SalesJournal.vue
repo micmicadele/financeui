@@ -6,9 +6,7 @@ import { ref, onMounted, reactive } from 'vue';
 import useCRMStore from 'src/stores/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser, IUseQuasar } from 'src/hooks/models';
-import SelectFilter from 'src/components/SelectFilter.vue';
-import ConfirmDialog from 'src/components/ConfirmDialog.vue';
-import ModalDialog from 'src/components/ModalDialog.vue';
+
 import { useQuasar } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 

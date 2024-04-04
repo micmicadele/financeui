@@ -111,4 +111,3 @@ const unpost = () => {
     </CardCntainer>
   </PageWrapper>
 </template>
-src/hooks/models

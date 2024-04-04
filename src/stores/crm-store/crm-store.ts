@@ -65,6 +65,17 @@ const useCRMStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printCRMChecker = async (
+    brcode: string | number,
+    date_from: string,
+    date_to: string
+  ) => {
+    const response = await api.get(
+      `crm/checker/${brcode}/${date_from}/${date_to}`
+    );
+    return response;
+  };
+
   return {
     getBranch,
     cancelContract,
@@ -75,6 +86,7 @@ const useCRMStore = defineStore(storeName, () => {
     printCRMLot,
     printCRMSummary,
     printCRMExp,
+    printCRMChecker,
   };
 });
 export default useCRMStore;

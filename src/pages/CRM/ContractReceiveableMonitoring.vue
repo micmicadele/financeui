@@ -129,9 +129,17 @@ const print = async () => {
   const printCRMExp = await crmStore.printCRMExp(crmData.brcode, from, to);
   const openCRMExp = printCRMExp.request.responseURL;
 
+  const printCRMChecker = await crmStore.printCRMChecker(
+    crmData.brcode,
+    from,
+    to
+  );
+  const openCRMChecker = printCRMChecker.request.responseURL;
+
   window.open(openCRMLot, '_blank');
   window.open(openCRMSummary, '_blank');
   window.open(openCRMExp, '_blank');
+  window.open(openCRMChecker, '_blank');
   disableButton.value = false;
   isPrinting.value = false;
 };
@@ -288,7 +296,7 @@ const unpost = () => {
     <CardCntainer>
       <div class="row">
         <SelectFilter
-          design="col-xs-12 col-md-4 q-px-sm text-h1"
+          design="col-xs-12 col-md-4 q-px-sm"
           :optionProps="optionBranch"
           :action="handleBranchOnChange"
           icon="location_on"
