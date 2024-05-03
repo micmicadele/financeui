@@ -15,7 +15,7 @@ declare module '@vue/runtime-core' {
 // "export default () => {}" function below (which runs individually
 // for each client)
 const api = axios.create({
-  // baseURL: "http://172.28.1.16:8181/treasury-api/api",
+  // baseURL: 'http://172.28.1.16:8181/treasury-api/api',
   baseURL: 'http://127.0.0.1:8000/api',
 });
 
