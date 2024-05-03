@@ -35,7 +35,22 @@ const useAuthStore = defineStore(storeName, () => {
     return SessionStorage.getItem(storeName) ? true : false;
   };
 
-  return { getUser, getUserMenu, getSessionStorage, isAuthenticated };
+  const getBranch = async (brcode: number | string, empid: number | string) => {
+    const response = await api.get(`crm/branch/${brcode}/${empid}`);
+
+    if (response.status === 200) {
+      return response.data;
+    }
+    return [];
+  };
+
+  return {
+    getUser,
+    getUserMenu,
+    getSessionStorage,
+    isAuthenticated,
+    getBranch,
+  };
 });
 
 export default useAuthStore;

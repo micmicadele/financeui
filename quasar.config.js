@@ -72,7 +72,7 @@ module.exports = configure(function (/* ctx */) {
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 
-      publicPath: '/eg-finance',
+      publicPath: 'finance',
       // analyze: true,
       // env: {},
       // rawDefine: {}

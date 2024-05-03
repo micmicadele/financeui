@@ -1,5 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { accounts_receivable } from './accounts-receivable.routes';
+import { print_routes } from './print-financialstatement.routes';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -34,6 +35,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/Dashboard/DashboardPage.vue'),
       },
       ...(accounts_receivable.routes ?? []),
+
       {
         path: '/crj',
         name: 'finance-route-crj-page',
@@ -81,6 +83,8 @@ const routes: RouteRecordRaw[] = [
         },
         component: () => import('pages/CRM/ContractReceiveableMonitoring.vue'),
       },
+
+      ...(print_routes.routes ?? []),
 
       {
         path: '/errorpage',
