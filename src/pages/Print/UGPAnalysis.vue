@@ -3,14 +3,15 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/hooks/models';
+import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
-import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import BranchAndCutif from 'src/components/BranchAndCutoff.vue';
+import useUGPStore from 'src/stores/print-store/ugp-store';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
+const ugpStore = useUGPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const isExtract = ref(false);
 const ugp = reactive({
@@ -43,12 +44,26 @@ onMounted(async () => {
   branchLoading.value = false;
 });
 
-const extract = () => {
-  const fromData = {
-    date_from: ugp.dateFrom,
-    brcode: ugp.brcode,
-  };
-  console.log(fromData);
+const extract = async () => {
+  isExtract.value = true;
+  const date = new Date(ugp.dateFrom);
+  const month = date.getMonth() + 1; // Months are zero-indexed, so we add 1
+  const year = date.getFullYear();
+  const brcode = ugp.brcode;
+
+  try {
+    const response = await ugpStore.extract(brcode, month, year);
+    if (response.status === 200) {
+      const openUGPPrint = response.request.responseURL;
+      window.open(openUGPPrint, '_blank');
+    }
+  } catch (error: any) {
+    $q.notify({
+      message: `${error.response.data.message}`,
+      type: 'negative',
+    });
+  }
+  isExtract.value = true;
 };
 </script>
 
@@ -67,6 +82,7 @@ const extract = () => {
       <div class="q-gutter-y-md column items-start col-xs-12 col-md-12 q-px-sm">
         <q-btn-group push>
           <q-btn
+            :disable="isExtract"
             push
             label="EXTRACT"
             color="green"
