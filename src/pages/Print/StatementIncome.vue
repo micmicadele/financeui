@@ -3,10 +3,9 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/hooks/models';
+import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
-import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import BranchAndCutif from 'src/components/BranchAndCutoff.vue';
 
 const $q = useQuasar();

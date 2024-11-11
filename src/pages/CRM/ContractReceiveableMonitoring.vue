@@ -115,31 +115,37 @@ const print = async () => {
   const to = crmData.dateTo.replace(/\//g, '-');
   isPrinting.value = true;
   disableButton.value = true;
-  const printCRMLot = await crmStore.printCRMLot(crmData.brcode, from, to);
-  const openCRMLot = printCRMLot.request.responseURL;
 
-  const printCRMSummary = await crmStore.printCRMSummary(
-    crmData.brcode,
-    from,
-    to,
-    currentUser.user.EmpId
-  );
-  const openCRMSummary = printCRMSummary.request.responseURL;
-
-  const printCRMExp = await crmStore.printCRMExp(crmData.brcode, from, to);
-  const openCRMExp = printCRMExp.request.responseURL;
-
-  const printCRMChecker = await crmStore.printCRMChecker(
-    crmData.brcode,
+  const printCRMLot = await crmStore.printCRMLot(
+    crmData.brcode?.trim(),
     from,
     to
   );
-  const openCRMChecker = printCRMChecker.request.responseURL;
+
+  const openCRMLot = printCRMLot.request.responseURL;
+
+  // const printCRMSummary = await crmStore.printCRMSummary(
+  //   crmData.brcode,
+  //   from,
+  //   to,
+  //   currentUser.user.EmpId
+  // );
+  // const openCRMSummary = printCRMSummary.request.responseURL;
+
+  // const printCRMExp = await crmStore.printCRMExp(crmData.brcode, from, to);
+  // const openCRMExp = printCRMExp.request.responseURL;
+
+  // const printCRMChecker = await crmStore.printCRMChecker(
+  //   crmData.brcode,
+  //   from,
+  //   to
+  // );
+  // const openCRMChecker = printCRMChecker.request.responseURL;
 
   window.open(openCRMLot, '_blank');
-  window.open(openCRMSummary, '_blank');
-  window.open(openCRMExp, '_blank');
-  window.open(openCRMChecker, '_blank');
+  // window.open(openCRMSummary, '_blank');
+  // window.open(openCRMExp, '_blank');
+  // window.open(openCRMChecker, '_blank');
   disableButton.value = false;
   isPrinting.value = false;
 };

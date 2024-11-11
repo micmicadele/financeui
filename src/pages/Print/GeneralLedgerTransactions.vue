@@ -4,7 +4,7 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { BranchArray, ICurrentUser, IUseQuasar } from 'src/hooks/models';
+import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
@@ -14,7 +14,6 @@ const authStore = useAuthStore();
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const isExtract = ref(false);
-const isPrinting = ref(false);
 const disableButton = ref(false);
 
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
