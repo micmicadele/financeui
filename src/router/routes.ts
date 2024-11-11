@@ -45,7 +45,7 @@ const routes: RouteRecordRaw[] = [
           title: 'Cash Receipts Journal',
           NavCode: '100-06',
           show: true,
-          groupName: 'CRJ JS CRM',
+          groupName: 'Branch Receivable',
           linkLabel: 'Cash Receipts Journal',
           icon: 'sticky_note_2',
         },
@@ -61,7 +61,7 @@ const routes: RouteRecordRaw[] = [
           title: 'Sales Journal',
           NavCode: '100-07',
           show: true,
-          groupName: 'CRJ JS CRM',
+          groupName: 'Branch Receivable',
           linkLabel: 'Sales Journal',
           icon: 'sticky_note_2',
         },
@@ -77,7 +77,7 @@ const routes: RouteRecordRaw[] = [
           title: 'Contract Receivable Monitoring',
           NavCode: '100-08',
           show: true,
-          groupName: 'CRJ JS CRM',
+          groupName: 'Branch Receivable',
           linkLabel: 'Contract Receivable Monitoring',
           icon: 'sticky_note_2',
         },
@@ -86,6 +86,54 @@ const routes: RouteRecordRaw[] = [
 
       ...(print_routes.routes ?? []),
 
+      ///General Ledger
+      {
+        path: '/gl-balance',
+        name: ' finance-route-gl-balance-page',
+        meta: {
+          // requiresAuth: true,
+          role: 'all',
+          title: 'General Ledger Balance',
+          NavCode: '100-08',
+          show: true,
+          groupName: ' Financial Statement',
+          linkLabel: 'General Ledger Balance',
+          icon: 'description',
+        },
+        component: () =>
+          import('pages/GeneralLedger/GeneralLedgerBalancer.vue'),
+      },
+      {
+        path: '/gl-transactions',
+        name: ' finance-route-gl-transactions-page',
+        meta: {
+          // requiresAuth: true,
+          role: 'all',
+          title: 'General Ledger Transactions',
+          NavCode: '100-08',
+          show: true,
+          groupName: ' Financial Statement',
+          linkLabel: 'General Ledger Transactions',
+          icon: 'description',
+        },
+        component: () =>
+          import('pages/GeneralLedger/GeneralLedgerTransaction.vue'),
+      },
+      {
+        path: '/gl-annual',
+        name: ' finance-route-gl-annual-page',
+        meta: {
+          // requiresAuth: true,
+          role: 'all',
+          title: 'Annual General Ledger',
+          NavCode: '100-08',
+          show: true,
+          groupName: ' Financial Statement',
+          linkLabel: 'Annual General Ledger',
+          icon: 'description',
+        },
+        component: () => import('pages/GeneralLedger/AnnualGeneralLedger.vue'),
+      },
       {
         path: '/errorpage',
         name: 'finance-route-error-page',
