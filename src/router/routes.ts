@@ -100,8 +100,7 @@ const routes: RouteRecordRaw[] = [
           linkLabel: 'General Ledger Balance',
           icon: 'description',
         },
-        component: () =>
-          import('pages/GeneralLedger/GeneralLedgerBalancer.vue'),
+        component: () => import('pages/GeneralLedger/GeneralLedgerBalance.vue'),
       },
       {
         path: '/gl-transactions',

@@ -3,32 +3,29 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/crm-store/crm-store';
+import useFSStore from 'src/stores/FinancialStatement/gl-transaction';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
-
 import { useQuasar } from 'quasar';
-import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
+import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const isExtract = ref(false);
-const crmData = reactive({
+const fsData = reactive({
   brcode: '',
   dateFrom: '',
-  dateTo: '',
-  contract_no: '',
 });
 
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
-const crmStore = useCRMStore();
+const fsStore = useFSStore();
 
 onMounted(async () => {
   console.log($q);
   branchLoading.value = true;
-  branch.value = branch.value = await crmStore.getBranch(
+  branch.value = branch.value = await fsStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
@@ -44,14 +41,43 @@ const optionBranch = reactive({
   optionLabel: 'brloc',
   optionValue: 'brcode',
   key: 'brloc',
-  model: crmData,
+  model: fsData,
 });
 
-const extract = () => {
-  console.log('extract');
+const extract = async () => {
+  try {
+    console.log(currentUser.user.EmpId);
+
+    console.log('extract');
+    const formData = {
+      userId: currentUser.user.EmpId,
+      brcode: fsData.brcode,
+      cutoffdate: fsData.dateFrom,
+    };
+    const response = await fsStore.extractGeneralLedgerBalance(formData);
+    console.log(response);
+
+    // if (response.status === 200) {
+    //   $q.notify({
+    //     message: `${response.data.message}`,
+    //     type: 'positive',
+    //   });
+    // }
+  } catch (error: any) {
+    $q.notify({
+      message: `${error.response.data.message}`,
+      type: 'negative',
+    });
+    console.error('Unpost failed:', error);
+  }
 };
-const print = () => {
-  console.log('print');
+const print = async () => {
+  // console.log('print');
+  // console.log(fsData.dateFrom);
+  const from = fsData.dateFrom.replace(/\//g, '-');
+
+  const response = await fsStore.printGeneralLedgerBalance(fsData.brcode, from);
+  return response;
 };
 </script>
 
@@ -60,8 +86,8 @@ const print = () => {
     <PageTittle />
     <CardCntainer>
       <div class="row">
-        <DateRangeAndBranch
-          :data="crmData"
+        <BranchAndCutoff
+          :data="fsData"
           :branchLoading="branchLoading"
           :optionBranch="optionBranch"
         />
@@ -90,4 +116,3 @@ const print = () => {
     </CardCntainer>
   </PageWrapper>
 </template>
-src/hooks/models

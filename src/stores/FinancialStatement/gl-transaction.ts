@@ -12,6 +12,25 @@ const useFSStore = defineStore(storeName, () => {
     }
     return [];
   };
+  const extractGeneralLedgerBalance = async (formData: object) => {
+    try {
+      const response = await api.post('fs/getChart', formData);
+      return response;
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const printGeneralLedgerBalance = async (
+    brcode: string | number,
+    dateFrom: string
+  ) => {
+    try {
+      const response = await api.get(`fs/printBal/${brcode}/${dateFrom}`);
+      return response;
+    } catch (error) {
+      console.log(error);
+    }
+  };
   const printGeneralLedger = async (
     brcode: string | number,
     dateFrom: string,
@@ -26,6 +45,8 @@ const useFSStore = defineStore(storeName, () => {
   };
 
   return {
+    extractGeneralLedgerBalance,
+    printGeneralLedgerBalance,
     printGeneralLedger,
     getBranch,
   };
