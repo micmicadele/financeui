@@ -3,32 +3,30 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/crm-store/crm-store';
+import useCfsStore from 'src/stores/FinancialStatement/gl-transaction';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 
 import { useQuasar } from 'quasar';
-import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
+import BranchAndYear from 'src/components/BranchAndYear.vue';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const isExtract = ref(false);
-const crmData = reactive({
+const fssData = reactive({
   brcode: '',
-  dateFrom: '',
-  dateTo: '',
-  contract_no: '',
+  yearFrom: '',
 });
 
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
-const crmStore = useCRMStore();
+const fsStore = useCfsStore();
 
 onMounted(async () => {
   console.log($q);
   branchLoading.value = true;
-  branch.value = branch.value = await crmStore.getBranch(
+  branch.value = branch.value = await fsStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
@@ -44,14 +42,17 @@ const optionBranch = reactive({
   optionLabel: 'brloc',
   optionValue: 'brcode',
   key: 'brloc',
-  model: crmData,
+  model: fssData,
 });
 
-const extract = () => {
-  console.log('extract');
-};
-const print = () => {
+const view = () => {
   console.log('print');
+  const formData = {
+    brcode: fssData.brcode,
+    yearFrom: fssData.yearFrom,
+  };
+  const response = fsStore.viewAnnualLedger(formData);
+  console.log(response);
 };
 </script>
 
@@ -60,34 +61,24 @@ const print = () => {
     <PageTittle />
     <CardCntainer>
       <div class="row">
-        <DateRangeAndBranch
-          :data="crmData"
+        <BranchAndYear
+          :data="fssData"
           :branchLoading="branchLoading"
           :optionBranch="optionBranch"
         />
       </div>
 
       <div class="q-gutter-y-md column items-start col-xs-12 col-md-12 q-px-sm">
-        <q-btn-group push>
-          <q-btn
-            push
-            label="EXTRACT"
-            color="green"
-            icon="system_update_alt"
-            @click="extract"
-            :loading="isExtract"
-          >
-          </q-btn>
-          <q-btn
-            push
-            label="PRINT"
-            color="cyan-7"
-            icon="print"
-            @click="print"
-          />
-        </q-btn-group>
+        <q-btn
+          push
+          label="VIEW"
+          color="green"
+          icon="visibility"
+          @click="view"
+          :loading="isExtract"
+        >
+        </q-btn>
       </div>
     </CardCntainer>
   </PageWrapper>
 </template>
-src/hooks/models

@@ -31,6 +31,16 @@ const useFSStore = defineStore(storeName, () => {
       console.log(error);
     }
   };
+  const viewAnnualLedger = async (formData: object) => {
+    try {
+      const response = await api.get('fs/viewAnnual', {
+        params: { ...formData },
+      });
+      return response;
+    } catch (error) {
+      console.log(error);
+    }
+  };
   const printGeneralLedger = async (
     brcode: string | number,
     dateFrom: string,
@@ -49,6 +59,7 @@ const useFSStore = defineStore(storeName, () => {
     printGeneralLedgerBalance,
     printGeneralLedger,
     getBranch,
+    viewAnnualLedger,
   };
 });
 export default useFSStore;

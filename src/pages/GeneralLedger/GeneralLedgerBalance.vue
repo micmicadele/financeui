@@ -77,7 +77,8 @@ const print = async () => {
   const from = fsData.dateFrom.replace(/\//g, '-');
 
   const response = await fsStore.printGeneralLedgerBalance(fsData.brcode, from);
-  return response;
+  const openPrint = response?.request.responseURL;
+  window.open(openPrint, 'GLBalance');
 };
 </script>
 
