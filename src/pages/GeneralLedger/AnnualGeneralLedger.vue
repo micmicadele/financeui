@@ -45,14 +45,18 @@ const optionBranch = reactive({
   model: fssData,
 });
 
-const view = () => {
-  console.log('print');
+const view = async () => {
   const formData = {
     brcode: fssData.brcode,
     yearFrom: fssData.yearFrom,
   };
-  const response = fsStore.viewAnnualLedger(formData);
-  console.log(response);
+  try {
+    const response = await fsStore.viewAnnualLedger(formData);
+    const openPrint = response?.request.responseURL;
+    window.open(openPrint, 'annualGL');
+  } catch (error) {
+    console.error(error);
+  }
 };
 </script>
 
