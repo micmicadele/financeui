@@ -39,6 +39,7 @@ const useFSStore = defineStore(storeName, () => {
       return response;
     } catch (error) {
       console.log(error);
+      return undefined;
     }
   };
   const printGeneralLedger = async (
