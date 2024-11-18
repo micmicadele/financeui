@@ -9,11 +9,12 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar } from 'quasar';
-
+import useFSStore from 'src/stores/FinancialStatement/gl-transaction';
 const authStore = useAuthStore();
+const fsStore = useFSStore();
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
-const isExtract = ref(false);
+const isViewing = ref(false);
 const disableButton = ref(false);
 
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -68,25 +69,52 @@ const handleBranchOnChange = (data: any) => {
   legder.brcode = data.brcode;
 };
 
-const view = () => {
-  const handleAction = async () => {
-    const fromData = {
-      account_code: legder.account_code,
-      date_from: legder.dateFrom,
-      date_to: legder.dateTo,
-      brcode: legder.brcode,
-    };
-    isExtract.value = true;
-    disableButton.value = true;
-    console.log(fromData);
-  };
+const view = async () => {
+  isViewing.value = true;
+  try {
+    if (
+      legder.account_code &&
+      legder.brcode &&
+      legder.dateFrom &&
+      legder.dateTo
+    ) {
+      // const handleAction = async () => {
+      const formData = {
+        account_code: legder.account_code,
+        date_from: legder.dateFrom,
+        date_to: legder.dateTo,
+        brcode: legder.brcode,
+      };
 
-  console.log('extract');
-  confirmDialogProps.show = true;
-  confirmDialogProps.title =
-    'Are you sure you want to extract the selected data?';
-  confirmDialogProps.icon = 'question_mark';
-  confirmDialogProps.action = async () => await handleAction();
+      console.log(formData);
+      const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
+      console.log(viewGLTrans);
+
+      // const openGLransact = viewGLTrans.request.responseURL;
+      // window.open(openGLransact, 'GL Transaction');
+      console.log('view');
+      // };
+
+      console.log('extract');
+      // confirmDialogProps.show = true;
+      // confirmDialogProps.title =
+      //   'Are you sure you want to extract the selected data?';
+      // confirmDialogProps.icon = 'question_mark';
+      // confirmDialogProps.action = async () => await handleAction();
+    } else {
+      $q.notify({
+        message: 'Please fill all required details',
+        type: 'negative',
+      });
+    }
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      message: `${error}`,
+      type: 'negative',
+    });
+  }
+  isViewing.value = false;
 };
 </script>
 
@@ -183,8 +211,7 @@ const view = () => {
               color="green"
               icon="visibility"
               @click="view"
-              :loading="isExtract"
-              :disable="disableButton"
+              :loading="isViewing"
             >
             </q-btn>
           </q-btn-group>

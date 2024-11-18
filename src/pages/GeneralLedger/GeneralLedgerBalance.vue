@@ -12,7 +12,8 @@ import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isExtract = ref(false);
+const isExtracting = ref(false);
+const isPrinting = ref(false);
 const fsData = reactive({
   brcode: '',
   dateFrom: '',
@@ -45,24 +46,25 @@ const optionBranch = reactive({
 });
 
 const extract = async () => {
+  isExtracting.value = true;
   try {
-    console.log(currentUser.user.EmpId);
+    if (fsData.brcode && fsData.dateFrom) {
+      console.log(currentUser.user.EmpId);
 
-    console.log('extract');
-    const formData = {
-      userId: currentUser.user.EmpId,
-      brcode: fsData.brcode,
-      cutoffdate: fsData.dateFrom,
-    };
-    const response = await fsStore.extractGeneralLedgerBalance(formData);
-    console.log(response);
-
-    // if (response.status === 200) {
-    //   $q.notify({
-    //     message: `${response.data.message}`,
-    //     type: 'positive',
-    //   });
-    // }
+      console.log('extract');
+      const formData = {
+        userId: currentUser.user.EmpId,
+        brcode: fsData.brcode,
+        cutoffdate: fsData.dateFrom,
+      };
+      const response = await fsStore.extractGeneralLedgerBalance(formData);
+      console.log(response);
+    } else {
+      $q.notify({
+        message: 'Please fill all required details',
+        type: 'negative',
+      });
+    }
   } catch (error: any) {
     $q.notify({
       message: `${error.response.data.message}`,
@@ -70,15 +72,31 @@ const extract = async () => {
     });
     console.error('Unpost failed:', error);
   }
+  isExtracting.value = false;
 };
 const print = async () => {
-  // console.log('print');
-  // console.log(fsData.dateFrom);
-  const from = fsData.dateFrom.replace(/\//g, '-');
+  isPrinting.value = true;
+  try {
+    // console.log('print');
+    // console.log(fsData.dateFrom);
+    if (fsData.brcode && fsData.dateFrom) {
+      const from = fsData.dateFrom.replace(/\//g, '-');
 
-  const response = await fsStore.printGeneralLedgerBalance(fsData.brcode, from);
-  const openPrint = response?.request.responseURL;
-  window.open(openPrint, 'GLBalance');
+      const response = await fsStore.printGeneralLedgerBalance(
+        fsData.brcode,
+        from
+      );
+      const openPrint = response?.request.responseURL;
+      window.open(openPrint, 'GLBalance');
+    } else {
+      $q.notify({
+        message: 'Please fill all required details',
+        type: 'negative',
+      });
+    }
+  } catch (error) {}
+
+  isPrinting.value = false;
 };
 </script>
 
@@ -102,7 +120,7 @@ const print = async () => {
             color="green"
             icon="system_update_alt"
             @click="extract"
-            :loading="isExtract"
+            :loading="isExtracting"
           >
           </q-btn>
           <q-btn
@@ -111,6 +129,7 @@ const print = async () => {
             color="cyan-7"
             icon="print"
             @click="print"
+            :loading="isPrinting"
           />
         </q-btn-group>
       </div>

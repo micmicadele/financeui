@@ -13,7 +13,7 @@ import BranchAndYear from 'src/components/BranchAndYear.vue';
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isExtract = ref(false);
+const isViewing = ref(false);
 const fssData = reactive({
   brcode: '',
   yearFrom: '',
@@ -46,17 +46,26 @@ const optionBranch = reactive({
 });
 
 const view = async () => {
+  isViewing.value = true;
   const formData = {
     brcode: fssData.brcode,
     yearFrom: fssData.yearFrom,
   };
   try {
-    const response = await fsStore.viewAnnualLedger(formData);
-    const openPrint = response?.request.responseURL;
-    window.open(openPrint, 'annualGL');
+    if (fssData.brcode && fssData.yearFrom) {
+      const response = await fsStore.viewAnnualLedger(formData);
+      const openPrint = response?.request.responseURL;
+      window.open(openPrint, 'annualGL');
+    } else {
+      $q.notify({
+        message: 'Please fill all required details',
+        type: 'negative',
+      });
+    }
   } catch (error) {
     console.error(error);
   }
+  isViewing.value = false;
 };
 </script>
 
@@ -79,7 +88,7 @@ const view = async () => {
           color="green"
           icon="visibility"
           @click="view"
-          :loading="isExtract"
+          :loading="isViewing"
         >
         </q-btn>
       </div>

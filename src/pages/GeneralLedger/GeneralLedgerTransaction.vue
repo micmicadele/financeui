@@ -13,12 +13,13 @@ const fsStore = useFSStore();
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isPrinting = ref(false);
+const isViewing = ref(false);
 const fssData = reactive({
   brcode: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
+  acctcode: ' ',
 });
 
 const branch = ref<BranchArray[]>([]);
@@ -49,22 +50,32 @@ const optionBranch = reactive({
 const view = async () => {
   const from = fssData.dateFrom.replace(/\//g, '-');
   const to = fssData.dateTo.replace(/\//g, '-');
-  isPrinting.value = true;
+  isViewing.value = true;
+
+  const formData = {
+    account_code: fssData.acctcode,
+    date_from: from,
+    date_to: to,
+    brcode: fssData.brcode?.trim(),
+  };
 
   try {
-    const printGLTransact = await fsStore.printGeneralLedger(
-      fssData.brcode?.trim(),
-      from,
-      to
-    );
-    const openFSSTransact = printGLTransact.request.responseURL;
-    window.open(openFSSTransact, 'GL Transaction');
-    console.log('view');
+    if (fssData.brcode && fssData.dateFrom && fssData.dateTo) {
+      const printGLTransact = await fsStore.viewGeneralLedgerTrans(formData);
+      const openFSSTransact = printGLTransact.request.responseURL;
+      window.open(openFSSTransact, 'GL Transaction');
+      console.log('view');
+    } else {
+      $q.notify({
+        message: 'Please fill all required details',
+        type: 'negative',
+      });
+    }
   } catch (error) {
     console.log(error);
   }
 
-  isPrinting.value = false;
+  isViewing.value = false;
 };
 </script>
 
@@ -73,6 +84,25 @@ const view = async () => {
     <PageTittle />
     <CardCntainer>
       <div class="row">
+        <div class="col-xs-12 col-md-4 q-px-sm">
+          <q-input filled v-model="fssData.acctcode" label="Account Code">
+            <template v-slot:prepend>
+              <q-icon name="event" class="">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date v-model="fssData.acctcode" minimal>
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+        </div>
         <DateRangeAndBranch
           :data="fssData"
           :branchLoading="branchLoading"
@@ -88,7 +118,7 @@ const view = async () => {
             color="green"
             icon="visibility"
             @click="view"
-            :loading="isPrinting"
+            :loading="isViewing"
           >
           </q-btn>
         </q-btn-group>
