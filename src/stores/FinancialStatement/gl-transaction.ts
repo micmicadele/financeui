@@ -43,8 +43,15 @@ const useFSStore = defineStore(storeName, () => {
     }
   };
   const viewGeneralLedgerTrans = async (formData: object) => {
-    const response = await api.post('fs/printGLTrans', formData);
-    return response;
+    try {
+      const response = await api.get('fs/printGLTrans', {
+        params: { ...formData },
+        responseType: 'text',
+      });
+      return response.data;
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return {
