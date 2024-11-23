@@ -42,23 +42,22 @@ const useFSStore = defineStore(storeName, () => {
       return undefined;
     }
   };
-  const printGeneralLedger = async (
-    brcode: string | number,
-    dateFrom: string,
-    dateTo: string
-  ) => {
-    // console.log(`${brcode},${dateFrom}, ${dateTo}`);
-
-    const response = await api.get(
-      `fs/printGL/${brcode}/${dateFrom}/${dateTo}`
-    );
-    return response;
+  const viewGeneralLedgerTrans = async (formData: object) => {
+    try {
+      const response = await api.get('fs/printGLTrans', {
+        params: { ...formData },
+        responseType: 'text',
+      });
+      return response.data;
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return {
     extractGeneralLedgerBalance,
     printGeneralLedgerBalance,
-    printGeneralLedger,
+    viewGeneralLedgerTrans,
     getBranch,
     viewAnnualLedger,
   };
