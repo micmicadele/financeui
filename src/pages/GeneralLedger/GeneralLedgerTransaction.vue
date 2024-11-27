@@ -72,12 +72,7 @@ const handleBranchOnChange = (data: any) => {
 const view = async () => {
   isViewing.value = true;
   try {
-    if (
-      legder.account_code &&
-      legder.brcode &&
-      legder.dateFrom &&
-      legder.dateTo
-    ) {
+    if (legder.brcode && legder.dateFrom && legder.dateTo) {
       // const handleAction = async () => {
       const formData = {
         account_code: legder.account_code,
@@ -142,16 +137,7 @@ const view = async () => {
         />
 
         <div class="col-xs-12 col-md-3 q-px-sm">
-          <q-input
-            filled
-            v-model="legder.account_code"
-            label="Account Code"
-            :rules="[
-              (val) =>
-                (val !== null && val !== undefined && val !== '') ||
-                `Account Code is Required`,
-            ]"
-          >
+          <q-input filled v-model="legder.account_code" label="Account Code">
             <template v-slot:prepend>
               <q-icon name="pin" class="cursor-pointer"> </q-icon>
             </template>
