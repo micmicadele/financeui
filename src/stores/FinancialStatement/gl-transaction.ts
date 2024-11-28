@@ -48,9 +48,16 @@ const useFSStore = defineStore(storeName, () => {
         params: { ...formData },
         responseType: 'text',
       });
-      return response.data;
+      const newTab = window.open('about:blank', '_blank');
+      if (newTab) {
+        newTab.document.open();
+        newTab.document.write(response.data);
+        newTab.document.close();
+      } else {
+        console.error('Failed to open new tab');
+      }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
