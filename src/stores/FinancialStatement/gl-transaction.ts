@@ -5,7 +5,7 @@ const storeName = 'gl-transStore';
 
 const useFSStore = defineStore(storeName, () => {
   const getBranch = async (brcode: number | string, empid: number | string) => {
-    const response = await api.get(`crm/branch/${brcode}/${empid}`);
+    const response = await api.get(`fs/branch/${brcode}/${empid}`);
 
     if (response.status === 200) {
       return response.data;
@@ -42,22 +42,20 @@ const useFSStore = defineStore(storeName, () => {
       return undefined;
     }
   };
+
   const viewGeneralLedgerTrans = async (formData: object) => {
     try {
       const response = await api.get('fs/printGLTrans', {
         params: { ...formData },
-        responseType: 'text',
       });
-      const newTab = window.open('about:blank', '_blank');
-      if (newTab) {
-        newTab.document.open();
-        newTab.document.write(response.data);
-        newTab.document.close();
+
+      if (response.request.responseURL) {
+        window.open(response.request.responseURL, 'General Ledger Transaction');
       } else {
-        console.error('Failed to open new tab');
+        console.error('No redirect URL received from API');
       }
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching general ledger transactions:', error);
     }
   };
 

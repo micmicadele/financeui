@@ -45,7 +45,7 @@ const modalDialogProps = reactive({
 onMounted(async () => {
   console.log($q);
   branchLoading.value = true;
-  branch.value = branch.value = await authStore.getBranch(
+  branch.value = branch.value = await fsStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
