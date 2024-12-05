@@ -45,7 +45,7 @@ const modalDialogProps = reactive({
 onMounted(async () => {
   console.log($q);
   branchLoading.value = true;
-  branch.value = branch.value = await authStore.getBranch(
+  branch.value = branch.value = await fsStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
@@ -82,18 +82,8 @@ const view = async () => {
       };
 
       const response = await fsStore.viewGeneralLedgerTrans(formData);
-      const popup = window.open('', 'GL Transaction', 'width=800,height=600');
-      if (popup) {
-        popup.document.write(response); // Inject the HTML into the popup
-        popup.document.close(); // Finalize the document stream
-      } else {
-        console.error('Popup window could not be opened.');
-        $q.notify({
-          message: 'Failed to open popup window.',
-          type: 'negative',
-        });
-      }
-      // console.log(formData);
+
+      console.log(response);
       // const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
       // const openGLransact = viewGLTrans?.request.responseURL;
       // window.open(openGLransact, 'GL Transaction');

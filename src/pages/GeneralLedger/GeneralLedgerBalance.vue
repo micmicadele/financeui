@@ -59,9 +59,13 @@ const extract = async () => {
       };
       const response = await fsStore.extractGeneralLedgerBalance(formData);
       console.log(response);
+      $q.notify({
+        message: `${response?.data.message}`,
+        type: 'positive',
+      });
     } else {
       $q.notify({
-        message: 'Please fill all required details',
+        message: "'Please fill all required details'",
         type: 'negative',
       });
     }
@@ -72,6 +76,7 @@ const extract = async () => {
     });
     console.error('Unpost failed:', error);
   }
+
   isExtracting.value = false;
 };
 const print = async () => {
