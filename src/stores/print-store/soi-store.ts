@@ -40,8 +40,6 @@ export const useSOIStore = defineStore(storeName, () => {
 
       const xacctcode = parseInt(acctcode.substring(0, 3));
 
-      console.log(xacctcode);
-
       if (xacctcode == 400) {
         const form = await api.get(
           `/fs/income_statement/printa/${brcode}/${cutoffdate}/${acctcode}`
