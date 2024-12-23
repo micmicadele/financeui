@@ -37,6 +37,24 @@ export const useSOIStore = defineStore(storeName, () => {
           'width=1250,height=500,top=100,left=150'
         );
       }
+
+      const xacctcode = parseInt(acctcode.substring(0, 3));
+
+      console.log(xacctcode);
+
+      if (xacctcode == 400) {
+        const form = await api.get(
+          `/fs/income_statement/printa/${brcode}/${cutoffdate}/${acctcode}`
+        );
+        const { responseURL: formurl } = form.request;
+        if (formurl) {
+          window.open(
+            formurl,
+            '_blank',
+            'width=1250,height=500,top=100,left=150'
+          );
+        }
+      }
     } catch (e) {
       console.log(e);
     }
