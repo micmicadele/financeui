@@ -64,32 +64,42 @@ const print = async () => {
     income.dateFrom
   );
 
-  const { disarrayA, disarrayB, disarrayC, disarrayD, disarrayE } = result;
+  const { message, list, status } = result;
 
-  const arr: Schedule[] = [
-    ...disarrayA,
-    ...disarrayB,
-    ...disarrayC,
-    ...disarrayD,
-    ...disarrayE,
-  ];
+  if (status == 201) {
+    const { disarrayA, disarrayB, disarrayC, disarrayD, disarrayE } = list;
 
-  const data: StatementIncomeForm = {
-    disarrayA: disarrayA ?? [],
-    disarrayB: disarrayB ?? [],
-    disarrayC: disarrayC ?? [],
-    disarrayD: disarrayD ?? [],
-    disarrayE: disarrayE ?? [],
-  };
+    const arr: Schedule[] = [
+      ...disarrayA,
+      ...disarrayB,
+      ...disarrayC,
+      ...disarrayD,
+      ...disarrayE,
+    ];
 
-  await soiStore.printAllStatementOfIncome(
-    data,
-    income.brcode.trim(),
-    income.dateFrom
-  );
+    const data: StatementIncomeForm = {
+      disarrayA: disarrayA ?? [],
+      disarrayB: disarrayB ?? [],
+      disarrayC: disarrayC ?? [],
+      disarrayD: disarrayD ?? [],
+      disarrayE: disarrayE ?? [],
+    };
 
-  soiTable.value = arr;
-  showTable.value = true;
+    await soiStore.printAllStatementOfIncome(
+      data,
+      income.brcode.trim(),
+      income.dateFrom
+    );
+
+    soiTable.value = arr;
+    showTable.value = true;
+  } else {
+    $q.notify({
+      message: message,
+      type: 'negative',
+    });
+    showTable.value = false;
+  }
   isExtract.value = false;
 };
 </script>
