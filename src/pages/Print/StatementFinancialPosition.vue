@@ -40,8 +40,8 @@ const optionBranch = reactive({
 
 const print = async () => {
   $q.loading.show({ message: 'Fetching data...' });
-  const response = await sfpStore.extractStatementOfIncome(
-    formdata?.brcode,
+  const response = await sfpStore.extractStatementOfFinancialPosition(
+    formdata?.brcode.trim(),
     formdata?.dateFrom
   );
   const { message, list } = response;
