@@ -58,7 +58,7 @@ export const print_routes: { routes: any[] } = {
         linkLabel: 'General Ledger Transaction',
         icon: 'print',
       },
-      component: () => import('pages/Print/GeneralLedgerTransactions.vue'),
+      component: () => import('pages/GeneralLedger/GeneralLedgerTransaction.vue'),
     },
     {
       path: '/statementcashflow',
