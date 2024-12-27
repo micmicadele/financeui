@@ -81,11 +81,11 @@ export const print_routes: { routes: any[] } = {
       meta: {
         // requiresAuth: true,
         role: 'all',
-        title: 'Statememt of Financial Position',
+        title: 'Statement of Financial Position',
         NavCode: '102-09',
         show: true,
         groupName: 'Print',
-        linkLabel: 'Statememt of Financial Position',
+        linkLabel: 'Statement of Financial Position',
         icon: 'print',
       },
       component: () => import('pages/Print/StatementFinancialPosition.vue'),
