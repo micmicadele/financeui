@@ -75,5 +75,20 @@ export const print_routes: { routes: any[] } = {
       },
       component: () => import('pages/Print/StatementCashFlow.vue'),
     },
+    {
+      path: '/statementfinancialposition',
+      name: 'finance-route-statementfinancialposition-page',
+      meta: {
+        // requiresAuth: true,
+        role: 'all',
+        title: 'Statement of Financial Position',
+        NavCode: '102-09',
+        show: true,
+        groupName: 'Print',
+        linkLabel: 'Statement of Financial Position',
+        icon: 'print',
+      },
+      component: () => import('pages/Print/StatementFinancialPosition.vue'),
+    },
   ],
 };

@@ -14,10 +14,23 @@ export interface Schedule {
   sched: string;
 }
 
+export interface FinancialPosition {
+  acctcode: string;
+  acctname: string;
+  sched: string;
+}
+
 export interface StatementIncomeForm {
   disarrayA: Schedule;
   disarrayB: Schedule;
   disarrayC: Schedule;
   disarrayD: Schedule;
   disarrayE: Schedule;
+}
+
+export interface FinancialPositionForm {
+  brcode: string;
+  dateFrom: string;
+  dvno: string;
+  choice: string | number;
 }
