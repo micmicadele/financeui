@@ -8,17 +8,26 @@ import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
+import { bal_columns } from './constants/columns';
 
+const inputs = ref([
+  { label: 'Account Count', model: '' },
+  { label: 'Account Name', model: '', disable: true },
+  { label: 'Particulars', model: '' },
+  { label: 'Debit', model: 0 },
+  { label: 'Credit', model: 0 },
+]);
 const $q = useQuasar();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const isExtracting = ref(false);
+const isExtracted = ref(false);
 const isPrinting = ref(false);
 const fsData = reactive({
   brcode: '',
   dateFrom: '',
 });
-
+const rows = ref<Array<object>>([]);
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const fsStore = useFSStore();
@@ -58,7 +67,16 @@ const extract = async () => {
         cutoffdate: fsData.dateFrom,
       };
       const response = await fsStore.extractGeneralLedgerBalance(formData);
-      console.log(response);
+      console.log(response?.data.data);
+
+      rows.value = response?.data.data?.map((item: object, index: number) => ({
+        ...item,
+        no: index + 1,
+      }));
+      console.log(response?.data);
+      if (response?.status === 200) {
+        isExtracted.value = true;
+      }
       $q.notify({
         message: `${response?.data.message}`,
         type: 'positive',
@@ -71,9 +89,10 @@ const extract = async () => {
     }
   } catch (error: any) {
     $q.notify({
-      message: `${error.response.data.message}`,
+      message: error.response?.data?.message || 'An unexpected error occurred.',
       type: 'negative',
     });
+
     console.error('Unpost failed:', error);
   }
 
@@ -126,8 +145,7 @@ const print = async () => {
             icon="system_update_alt"
             @click="extract"
             :loading="isExtracting"
-          >
-          </q-btn>
+          />
           <q-btn
             push
             label="PRINT"
@@ -138,6 +156,41 @@ const print = async () => {
           />
         </q-btn-group>
       </div>
+      <div
+        v-if="isExtracted"
+        class="q-gutter-md row items-start col-xs-12 col-md-12 q-px-sm"
+      >
+        <q-col
+          v-for="(input, index) in inputs"
+          :key="index"
+          cols="3"
+          class="q-mb-md"
+        >
+          <q-input
+            v-model="input.model"
+            :label="input.label"
+            :disable="input.disable || isExtracting || isPrinting"
+            outlined
+            class="q-mt-sm"
+          />
+        </q-col>
+        <q-col cols="1" class="q-mb-md">
+          <q-btn
+            label="Add"
+            color="black"
+            :disable="isExtracting || isPrinting"
+            class="q-mt-md"
+          />
+        </q-col>
+      </div>
+
+      <q-table
+        v-if="isExtracted"
+        :rows="rows"
+        :columns="bal_columns"
+        row-key="no"
+        :rows-per-page="Infinity"
+      />
     </CardCntainer>
   </PageWrapper>
 </template>
