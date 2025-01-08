@@ -34,3 +34,37 @@ export interface FinancialPositionForm {
   dvno: string;
   choice: string | number;
 }
+
+export interface TrialBalance {
+  datefrom: string;
+  dateto: string;
+  brcode: string;
+  eoy: string;
+}
+
+export interface TrialBalanceForm {
+  datefrom: string;
+  dateto: string;
+  brcode: string;
+  eoy: string;
+  trans: number;
+}
+
+export interface TrialBalanceTable {
+  acctname: string;
+  acctcode: string;
+  coa_debit: number;
+  coa_credit: number;
+  crj_debit: number;
+  crj_credit: number;
+  dv_debit: number;
+  dv_credit: number;
+  jv_debit: number;
+  jv_credit: number;
+  sj_debit: number;
+  sj_credit: number;
+  vrb_debit: number;
+  vrb_credit: number;
+  end_debit: number;
+  end_credit: number;
+}
