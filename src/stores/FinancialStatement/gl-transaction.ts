@@ -15,6 +15,9 @@ const useFSStore = defineStore(storeName, () => {
   const extractGeneralLedgerBalance = async (formData: object) => {
     try {
       const response = await api.post('fs/getChart', formData);
+      // if (response.status === 200) {
+      //   return response.data;
+      // }
       return response;
     } catch (error) {
       console.log(error);
