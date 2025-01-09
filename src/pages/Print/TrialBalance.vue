@@ -5,10 +5,11 @@ import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { useQuasar } from 'quasar';
+import { useQuasar, exportFile } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import { useTBStore } from 'src/stores/print-store/tb-store';
-import { downloadCSV } from 'src/hooks/useCsv';
+import { exportTable, wrapCsvValue } from 'src/hooks/useCsv';
+import { tb_columns } from './constants/columns';
 import { TrialBalanceTable } from './constants/interface';
 import TrialBalanceTableDisplay from './components/TrialBalanceTable.vue';
 
@@ -68,20 +69,41 @@ const extract = async () => {
 };
 
 const csv = async () => {
-  $q.loading.show({ message: 'Please wait...' });
+  // $q.loading.show({ message: 'Please wait...' });
   if (tableData.value.length > 0) {
     try {
-      const column =
-        'Account Code, Account Name, Beginning Debit,  Beginning Credit, CRJ Debit,  CRJ Credit, CRB Debit,  CRB Credit, SJ Debit,  SJ Credit, VRB Debit,  VRB Credit, JV Debit,  JV Credit, Ending Debit,  Ending Credit';
-
-      await downloadCSV('trial_balance.csv', tableData.value, column);
+       const content = ['ACCOUNT TITLE', 'BEGINNING BALANCE','','CRJ',,'CRB',,'SJ',,'VRB',,'JV',,'ENDING BALANCE\r\n']
+       + [tb_columns.map((col) => wrapCsvValue(col.label))]
+        .concat(
+          tableData.value.map((row) =>
+            tb_columns
+              .map((col) =>
+                wrapCsvValue(
+                  typeof col.field === 'function' ? col.field(row) : col.field,
+                  col.format,
+                  row
+                )
+              )
+              .join(',')
+          )
+        )
+        .join('\r\n');
+      const status = exportFile('trial_balance.csv', content, 'text/csv');
+      if (status !== true) {
+        $q.notify({
+          message: 'Browser denied file download...',
+          color: 'negative',
+          icon: 'warning',
+        });
+      }
+      // await exportTable(tb_columns, tableData.value, 'trial_balance.csv');
     } catch (e) {
       throw new Error('Parsing failed!');
     }
   } else {
     $q.notify({ message: 'No extracted data yet!', type: 'negative' });
   }
-  $q.loading.hide();
+  // $q.loading.hide();
 };
 
 const postTB = async (eoy: string, isPost: number) => {

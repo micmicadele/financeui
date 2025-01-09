@@ -39,6 +39,7 @@ export interface BaseColumn {
   required?: boolean;
   align?: 'left' | 'right' | 'center';
   sortable?: boolean;
+  format?: (row: any) => any;
 }
 
 export interface outStandingBalanceRules {
