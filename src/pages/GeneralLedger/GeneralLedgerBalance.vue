@@ -139,6 +139,16 @@ const extract = async () => {
       };
       const response = await fsStore.extractGeneralLedgerBalance(formData);
 
+      ///Posted
+      if (response?.data.success == false) {
+        isExtracting.value = false;
+        $q.notify({
+          message: `${response?.data.message}`,
+          type: 'negative',
+        });
+        return;
+      }
+
       rows.value = response?.data.data?.map((item: object, index: number) => ({
         ...item,
         no: index + 1,
@@ -204,7 +214,14 @@ const addChart = async () => {
 };
 const saveChartDetails = async (details: any) => {
   ///Add new Chart
-  await fsStore.saveChartDetails(details);
+  const response = await fsStore.saveChartDetails(details);
+
+  if (response?.status === 200) {
+    $q.notify({
+      message: response.data.message,
+      type: 'positive',
+    });
+  }
 };
 const print = async () => {
   isPrinting.value = true;
