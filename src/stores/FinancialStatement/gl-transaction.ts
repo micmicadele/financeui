@@ -15,6 +15,9 @@ const useFSStore = defineStore(storeName, () => {
   const extractGeneralLedgerBalance = async (formData: object) => {
     try {
       const response = await api.post('fs/getChart', formData);
+      // if (response.status === 200) {
+      //   return response.data;
+      // }
       return response;
     } catch (error) {
       console.log(error);
@@ -59,12 +62,36 @@ const useFSStore = defineStore(storeName, () => {
     }
   };
 
+  const updateChart = async (row: object, type: any, brcode: any) => {
+    try {
+      console.log(` BrCode: ${brcode} `);
+
+      const response = await api.post('fs/updateChart', {
+        row,
+        type,
+        brcode,
+      });
+      return response;
+    } catch (error) {
+      console.error('Error updating chart details:', error);
+    }
+  };
+  const saveChartDetails = async (details: any) => {
+    try {
+      const response = await api.post('fs/addChart', details);
+      return response;
+    } catch (error) {
+      console.error('Error saving chart details:', error);
+    }
+  };
   return {
     extractGeneralLedgerBalance,
     printGeneralLedgerBalance,
     viewGeneralLedgerTrans,
     getBranch,
     viewAnnualLedger,
+    updateChart,
+    saveChartDetails,
   };
 });
 export default useFSStore;
