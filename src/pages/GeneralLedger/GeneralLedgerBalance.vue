@@ -10,20 +10,16 @@ import { useQuasar } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import { bal_columns } from './constants/columns';
 import { watch } from 'vue';
-import { log } from 'console';
-import { Search } from 'lucide-vue-next';
+import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 
 const inputs = reactive([
-  { label: 'Account Count', model: '' },
+  { label: 'Account Code', model: '' },
   { label: 'Account Name', model: '', disable: true },
   { label: 'Particulars', model: '' },
   { label: 'Debit', model: 0 },
   { label: 'Credit', model: 0 },
 ]);
 
-const SearchValue = reactive({
-  accountCode: '',
-});
 const tableModel = reactive({
   accountCode: '',
 });
@@ -42,6 +38,7 @@ const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const fsStore = useFSStore();
 const accountList = ref<Array<{ acctcode: string; acctname: string }>>([]);
+type ActionsFunction = () => boolean | string | object | any | undefined;
 
 onMounted(async () => {
   branchLoading.value = true;
@@ -71,12 +68,12 @@ const filterRows = computed(() => {
 });
 const filteredAccountList = computed(() => {
   return accountList.value.filter((account) =>
-    account.acctcode.includes(SearchValue.accountCode)
+    account.acctcode.includes(String(inputs[0].model))
   );
 });
 
 const setModel = (val: any) => {
-  SearchValue.accountCode = val;
+  inputs[0].model = val;
 
   const selectedAccount = accountList.value.find(
     (account) => account.acctcode === val
@@ -99,24 +96,38 @@ const setModel = (val: any) => {
   }
 };
 
-const updateAmount = (row: any, columnName: string) => {
-  console.log('Column:', columnName);
-  console.log('Updated Row:', row);
-
+const updateAmount = async (row: any, columnName: string) => {
   if (columnName === 'debit' || columnName === 'credit') {
-    const value = row[columnName];
-    console.log('New Value:', value);
+    let value = row[columnName];
 
+    if (!value || value === 0) {
+      value = 0.0;
+    }
     if (value < 0) {
       row[columnName] = 0;
       $q.notify({
         message: 'Value cannot be negative',
         type: 'negative',
       });
+      return;
+    } else {
+      row[columnName] = parseFloat(value).toFixed(2);
     }
+
+    ///Update Chart
+    await fsStore.updateChart(row, columnName, fsData.brcode);
+    $q.notify({
+      message: `Updated row No. ${row.no}`,
+      type: 'positive',
+    });
   }
 };
-
+const confirmDialogProps = reactive({
+  title: '',
+  show: false,
+  action: null as ActionsFunction | null | any, // Specify the type explicit  ly
+  icon: '',
+});
 const extract = async () => {
   isExtracting.value = true;
   try {
@@ -127,6 +138,16 @@ const extract = async () => {
         cutoffdate: fsData.dateFrom,
       };
       const response = await fsStore.extractGeneralLedgerBalance(formData);
+
+      ///Posted
+      if (response?.data.success == false) {
+        isExtracting.value = false;
+        $q.notify({
+          message: `${response?.data.message}`,
+          type: 'negative',
+        });
+        return;
+      }
 
       rows.value = response?.data.data?.map((item: object, index: number) => ({
         ...item,
@@ -159,11 +180,49 @@ const extract = async () => {
 };
 
 watch(
-  () => SearchValue.accountCode,
+  () => inputs[0].model,
   (newValue) => {
     setModel(newValue);
   }
 );
+const addChart = async () => {
+  const chartDetails = {
+    accountCode: inputs[0].model,
+    accountName: inputs[1].model ?? '',
+    particulars: inputs[2].model ?? '',
+    debit: inputs[3].model,
+    credit: inputs[4].model,
+    branchCode: fsData.brcode,
+    cutoffDate: fsData.dateFrom,
+    userId: currentUser.user.EmpId,
+    brcode: fsData.brcode,
+  };
+  if (!inputs[0].model) {
+    $q.notify({
+      message: 'Please Fill the account code.',
+      type: 'negative',
+    });
+  } else {
+    confirmDialogProps.show = true;
+    confirmDialogProps.title = 'Do you really wish to save this entry?';
+    confirmDialogProps.icon = 'question_mark';
+    confirmDialogProps.action = async () =>
+      await saveChartDetails(chartDetails);
+  }
+
+  console.log(chartDetails);
+};
+const saveChartDetails = async (details: any) => {
+  ///Add new Chart
+  const response = await fsStore.saveChartDetails(details);
+
+  if (response?.status === 200) {
+    $q.notify({
+      message: response.data.message,
+      type: 'positive',
+    });
+  }
+};
 const print = async () => {
   isPrinting.value = true;
   try {
@@ -239,7 +298,7 @@ const print = async () => {
         >
           <q-select
             v-if="index === 0"
-            v-model="SearchValue.accountCode"
+            v-model="inputs[0].model"
             use-input
             fill-input
             hide-selected
@@ -255,11 +314,9 @@ const print = async () => {
             "
             @update:model-value="
               (val) => {
-                SearchValue.accountCode = val;
-                console.log('Selected value:', val);
+                inputs[0].model = val;
               }
             "
-            @input="console.log(`${SearchValue.accountCode}`)"
             @input-value="setModel"
             option-label="acctcode"
             option-value="acctcode"
@@ -286,6 +343,7 @@ const print = async () => {
             color="black"
             :disable="isExtracting || isPrinting"
             class="q-mt-md"
+            @click="addChart()"
           />
         </q-col>
       </div>
@@ -298,8 +356,6 @@ const print = async () => {
         :rows-per-page-options="[10]"
       >
         <template v-slot:top>
-          <q-space />
-          <div class="q-mb-md" style="flex-grow: 1"></div>
           <q-input
             borderless
             dense
@@ -325,7 +381,11 @@ const print = async () => {
                   outlined
                   dense
                   class="q-mt-md"
-                  @update:model-value="updateAmount(props.row, col.name)"
+                  @blur="
+                    () => {
+                      updateAmount(props.row, col.name);
+                    }
+                  "
                 />
               </template>
               <template v-else>
@@ -336,5 +396,6 @@ const print = async () => {
         </template>
       </q-table>
     </CardCntainer>
+    <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>
