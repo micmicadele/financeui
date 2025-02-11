@@ -10,6 +10,8 @@ import {
 
 import routes from './routes';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import { Dialog } from 'quasar';
+
 /*
  * If not building with SSR mode, you can
  * directly export the Router instantiation;
@@ -39,73 +41,76 @@ export default route(function (/* { store, ssrContext } */) {
   Router.beforeEach(async (to, from, next) => {
     const authStore = useAuthStore();
     const menu_code = ref([]);
-    const user = ref();
-    const EmpId = ref<number | string>('');
-
-    if (authStore.isAuthenticated()) {
-      user.value = authStore.getSessionStorage();
-    }
+    const userid = ref<string | null>();
 
     const path = to.path;
-    console.log(path);
 
     if (path.includes('/user')) {
-      EmpId.value = to.params.id?.toString();
+      userid.value = to.params.id?.toString();
 
-      console.log(to.params.id);
       try {
-        const test = await authStore.getUser(EmpId.value);
+        await authStore.getUser(userid.value);
 
-        next();
+        next({ name: 'finance-route-dashboard-page' });
       } catch (error) {
-        next({ name: 'eg-finance-route-error-page' });
+        console.log(error);
+        next({ name: 'finance-route-error-page-main' });
       }
     } else {
       const current_user = <any>authStore.getSessionStorage();
 
-      EmpId.value = current_user.user.EmpId;
+      userid.value = current_user.user.EmpId;
     }
 
+    // Check if the route requires authentication
     if (to.meta.requiresAuth) {
-      next({ name: 'route-index' });
-    } else {
-      // If logged in is true
       if (menu_code.value.length == 0) {
-        const getUserMenu = async () => {
-          const test = await authStore.getUserMenu(EmpId.value);
-
-          return test;
-        };
-
+        const getUserMenu = async () => await authStore.getUAC(userid.value);
         menu_code.value = await getUserMenu();
       }
 
       if (menu_code.value.length > 0) {
-        // Assuming 'menu_code.value' is an array of objects with a 'child_code' property
-        interface Menu {
-          child_code: string; // Replace 'string' with the actual type of 'child_code'
-        }
-
-        // Check if the user's menu code allows access to the route
-        const result = (menu_code.value as Menu[]).filter(
-          (menu) => menu.child_code === to.meta.NavCode
+        const result = menu_code.value.filter(
+          (menu: { code: string }) => menu.code === to.meta.NavCode
         );
-        if (result.length > 0) {
-          next();
-        } else if (to.fullPath === '/') {
-          next();
+        if (result.length > 0 || to.meta.NavCode == '000-01') {
+          next(); // Proceed with navigation if the user has access
         } else {
-          //back to the current page if you access the route that not is assigned to current account
-          // next({ name: from.name });
+          try {
+            await Dialog.create({
+              dark: false,
+              title: 'Oops!',
+              message:
+                'You do not have access to this feature. Please request access and try again.',
+              persistent: true,
+            });
+
+            // If the user clicks OK, navigate back to the previous route
+            next(false);
+          } catch (e) {
+            // If the user cancels, stop the navigation
+            next(false);
+          }
         }
       } else {
-      }
+        try {
+          await Dialog.create({
+            dark: false,
+            title: 'Oops!',
+            message:
+              'You do not have access to any feature. Please request access and try again.',
+            persistent: true,
+          });
 
-      // if (to.fullPath === "/marketing") {
-      //   next();
-      // }
+          next(false);
+        } catch (e) {
+          // If the user cancels, stop the navigation
+          next(false);
+        }
+      }
+    } else {
+      next({ name: 'finance-route-error-page-main' });
     }
   });
-
   return Router;
 });

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
 import { SessionStorage } from 'quasar';
+import { UserSession } from 'src/hooks/models';
 
 const storeName = 'auth-user-finance';
 
@@ -23,12 +24,12 @@ const useAuthStore = defineStore(storeName, () => {
     return response.data;
   };
 
-  const getSessionStorage = () => {
+  const getSessionStorage = (): UserSession | null => {
     // Retrieve the value from session storage
     if (SessionStorage.getItem(storeName)) {
-      const response = SessionStorage.getItem(storeName);
-      return response;
+      return SessionStorage.getItem(storeName);
     }
+    return null;
   };
 
   const isAuthenticated = () => {
@@ -44,12 +45,26 @@ const useAuthStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getUAC = async (empid: string | number | any) => {
+    const response = await api.get(`/menu/user/${empid}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((uac: object) => ({
+        ...uac,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     getUser,
     getUserMenu,
     getSessionStorage,
     isAuthenticated,
     getBranch,
+    getUAC,
   };
 });
 

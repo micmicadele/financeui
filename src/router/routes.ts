@@ -1,17 +1,20 @@
 import { RouteRecordRaw } from 'vue-router';
-import { accounts_receivable } from './accounts-receivable.routes';
-import { print_routes } from './print-financialstatement.routes';
+import { accounts_receivable } from './accounts-receivables/accounts-receivable.routes';
+import { print_routes } from './financial-statements/print/financial-statement.routes';
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
+    meta: {
+      role: 'all',
+    },
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '/user/:id',
         name: 'finance-route-switch-user',
         meta: {
-          // requiresAuth: true,
+          requiresAuth: false,
           role: 'all',
           title: 'New Request',
           NavCode: '001-01',
@@ -23,7 +26,7 @@ const routes: RouteRecordRaw[] = [
         path: '/dashboard',
         name: 'finance-route-dashboard-page',
         meta: {
-          // requiresAuth: true,
+          requiresAuth: true,
           role: 'all',
           title: 'Dashboard',
           NavCode: '000-01',
@@ -34,107 +37,40 @@ const routes: RouteRecordRaw[] = [
         },
         component: () => import('pages/Dashboard/DashboardPage.vue'),
       },
-      ...(accounts_receivable.routes ?? []),
+
+      //financial statements
+      ...(accounts_receivable.routes?.map((route: any) => ({
+        ...route,
+        path: `accounts-receivable${route.path}`,
+      })) ?? []),
+
+      ...(print_routes.routes?.map((route: any) => ({
+        ...route,
+        path: `financial-statements${route.path}`,
+      })) ?? []),
 
       {
-        path: '/crj',
-        name: 'finance-route-crj-page',
+        path: '/settings/menu-creator',
+        name: 'finance-route-menu-creator-page',
+
         meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'Cash Receipts Journal',
-          NavCode: '100-06',
+          requiresAuth: true,
+          groupName: 'Settings',
+          parentMenu: 'Menu Creator',
           show: true,
-          groupName: 'Branch Receivable',
-          linkLabel: 'Cash Receipts Journal',
-          icon: 'sticky_note_2',
+          linkLabel: 'Menu Creator',
+          role: 'all',
+          icon: 'settings',
+          title: 'Menu Creator',
+          MenuCreatorTitle: 'Menu Creator',
+          NavCode: '999-01',
         },
-        component: () => import('pages/CRJ/CashReceiptJournal.vue'),
+        component: () => import('pages/Auth/MenuCreatorPage.vue'),
       },
 
+      // all errors go here
       {
-        path: '/sj',
-        name: 'finance-route-sj-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'Sales Journal',
-          NavCode: '100-07',
-          show: true,
-          groupName: 'Branch Receivable',
-          linkLabel: 'Sales Journal',
-          icon: 'sticky_note_2',
-        },
-        component: () => import('pages/SJ/SalesJournal.vue'),
-      },
-
-      {
-        path: '/crm',
-        name: 'finance-route-crm-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'Contract Receivable Monitoring',
-          NavCode: '100-08',
-          show: true,
-          groupName: 'Branch Receivable',
-          linkLabel: 'Contract Receivable Monitoring',
-          icon: 'sticky_note_2',
-        },
-        component: () => import('pages/CRM/ContractReceiveableMonitoring.vue'),
-      },
-
-      ...(print_routes.routes ?? []),
-
-      ///General Ledger
-      {
-        path: '/gl-balance',
-        name: ' finance-route-gl-balance-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'General Ledger Balance',
-          NavCode: '100-08',
-          show: true,
-          groupName: ' Financial Statement',
-          linkLabel: 'General Ledger Balance',
-          icon: 'description',
-        },
-        component: () => import('pages/GeneralLedger/GeneralLedgerBalance.vue'),
-      },
-      {
-        path: '/gl-transactions',
-        name: ' finance-route-gl-transactions-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'General Ledger Transactions',
-          NavCode: '100-08',
-          show: true,
-          groupName: ' Financial Statement',
-          linkLabel: 'General Ledger Transactions',
-          icon: 'description',
-        },
-        component: () =>
-          import('pages/GeneralLedger/GeneralLedgerTransaction.vue'),
-      },
-      {
-        path: '/gl-annual',
-        name: ' finance-route-gl-annual-page',
-        meta: {
-          // requiresAuth: true,
-          role: 'all',
-          title: 'Annual General Ledger',
-          NavCode: '100-08',
-          show: true,
-          groupName: ' Financial Statement',
-          linkLabel: 'Annual General Ledger',
-          icon: 'description',
-        },
-        component: () => import('pages/GeneralLedger/AnnualGeneralLedger.vue'),
-      },
-      {
-        path: '/errorpage',
+        path: '/error-page',
         name: 'finance-route-error-page',
         meta: {
           // requiresAuth: true,
@@ -151,6 +87,7 @@ const routes: RouteRecordRaw[] = [
   // but you can also remove it
   {
     path: '/:catchAll(.*)*',
+    name: 'finance-route-error-page-main',
     component: () => import('pages/ErrorNotFound.vue'),
   },
 ];

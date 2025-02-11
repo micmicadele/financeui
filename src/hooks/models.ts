@@ -49,3 +49,40 @@ export interface outStandingBalanceRules {
   acctcode: string | number;
   cutoff: string | any;
 }
+
+export interface MenuData {
+  meta: {
+    groupName: string;
+    icon: string;
+    parentMenu: string;
+    childMenu: string;
+    linkLabel: string;
+  };
+  name: string;
+}
+
+export interface MappedMenu {
+  groupName: string;
+  icon: string;
+  parentMenu: string;
+  childMenu: string;
+  name: string;
+  label: string;
+}
+export interface Menu {
+  groupName: string;
+  icon: string;
+  parentMenu: string;
+}
+
+export interface UserSession {
+  userid: string;
+  // Add other properties if needed
+}
+
+export interface MenuCreatorVal {
+  codes: string | null | undefined;
+  Employee: string | null | undefined;
+  user_access: number | null | undefined;
+  modified_by: string | null | undefined;
+}
