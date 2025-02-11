@@ -58,6 +58,11 @@ const useAuthStore = defineStore(storeName, () => {
     }
     return [];
   };
+
+  const saveMenu = async (formData: object) => {
+    const response = await api.post('/api/menu/user/save', formData);
+    return response;
+  };
   return {
     getUser,
     getUserMenu,
@@ -65,6 +70,7 @@ const useAuthStore = defineStore(storeName, () => {
     isAuthenticated,
     getBranch,
     getUAC,
+    saveMenu,
   };
 });
 

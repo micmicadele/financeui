@@ -10,7 +10,7 @@ import EmployeeSelector from 'src/components/Selectors/EmployeeSelector.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { MenuCreatorVal } from 'src/hooks/models';
 
-const rows = ref<Array<object | any> | []>([]);
+const rows = ref<Array<object | []>>([]);
 const $q = useQuasar();
 const filter = ref('');
 const authStore = useAuthStore();
@@ -18,8 +18,8 @@ const isSubmitting = ref(false);
 const selected = ref([]);
 const currentUser = authStore.getSessionStorage();
 
-const menus = ref<Array<object | any> | []>();
-const filtered_menu = ref<Array<object | any> | []>();
+const menus = ref<any>();
+const menus_parent = ref<Array<any>>([]);
 
 const userStore = {
   role: 'all',
@@ -108,17 +108,16 @@ const populateMenus = () => {
       typeof route.meta?.role === 'string' &&
       route.meta?.role.indexOf(userStore.role) > -1
   );
-
   menus.value = targetMenu.filter(
     (item) => item.children !== undefined
   )[0]?.children;
 
-  filtered_menu.value = menus.value.filter(
+  const filteredMenus = menus.value.filter(
     (item: { meta: { NavCode: string | null } }) =>
       item.meta.NavCode !== undefined && item.meta.NavCode !== null
   );
 
-  rows.value = filtered_menu.value.map(
+  rows.value = filteredMenus.map(
     (
       item: {
         meta: { MenuCreatorTitle: string | null; NavCode: string | null };
