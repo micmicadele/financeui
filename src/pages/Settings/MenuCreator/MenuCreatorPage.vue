@@ -10,16 +10,15 @@ import EmployeeSelector from 'src/components/Selectors/EmployeeSelector.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { MenuCreatorVal } from 'src/hooks/models';
 
-const rows = ref<Array<object | []>>([]);
+const rows = ref<Array<{ menu_code: string; menu_title: string }>>([]);
 const $q = useQuasar();
 const filter = ref('');
 const authStore = useAuthStore();
 const isSubmitting = ref(false);
-const selected = ref([]);
+const selected = ref<Array<{ menu_code: string; menu_title: string }>>([]);
 const currentUser = authStore.getSessionStorage();
 
 const menus = ref<any>();
-const menus_parent = ref<Array<any>>([]);
 
 const userStore = {
   role: 'all',
@@ -87,9 +86,10 @@ watch(
       const arr = await getUAC(newVal);
 
       arr.forEach((existing: { code: string }) => {
-        const matchingItem: object = rows.value.find(
-          (all: { menu_code: string }) => all.menu_code == existing.code
-        );
+        const matchingItem = rows.value.find(
+          (all: { menu_code: string; menu_title: string }) =>
+            all.menu_code == existing.code
+        ) as { menu_code: string; menu_title: string } | undefined;
 
         if (matchingItem) {
           selected.value.push(matchingItem);

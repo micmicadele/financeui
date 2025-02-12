@@ -65,7 +65,8 @@ const routes: RouteRecordRaw[] = [
           MenuCreatorTitle: 'Menu Creator',
           NavCode: '999-01',
         },
-        component: () => import('pages/Auth/MenuCreatorPage.vue'),
+        component: () =>
+          import('pages/Settings/MenuCreator/MenuCreatorPage.vue'),
       },
 
       // all errors go here
