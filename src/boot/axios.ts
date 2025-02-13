@@ -8,7 +8,7 @@ declare module '@vue/runtime-core' {
   }
 }
 
-const prod_mode = false;
+const prod_mode = true;
 
 const prod_host = 'http://172.28.1.16:8181/finance-rest-api/api';
 const dev_host = 'http://127.0.0.1:8000/api';
