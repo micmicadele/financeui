@@ -72,22 +72,40 @@ const csv = async () => {
   // $q.loading.show({ message: 'Please wait...' });
   if (tableData.value.length > 0) {
     try {
-       const content = ['ACCOUNT TITLE', 'BEGINNING BALANCE','','CRJ',,'CRB',,'SJ',,'VRB',,'JV',,'ENDING BALANCE\r\n']
-       + [tb_columns.map((col) => wrapCsvValue(col.label))]
-        .concat(
-          tableData.value.map((row) =>
-            tb_columns
-              .map((col) =>
-                wrapCsvValue(
-                  typeof col.field === 'function' ? col.field(row) : col.field,
-                  col.format,
-                  row
+      const content =
+        [
+          'ACCOUNT TITLE',
+          'BEGINNING BALANCE',
+          '',
+          'CRJ',
+          ,
+          'CRB',
+          ,
+          'SJ',
+          ,
+          'VRB',
+          ,
+          'JV',
+          ,
+          'ENDING BALANCE\r\n',
+        ] +
+        [tb_columns.map((col) => wrapCsvValue(col.label))]
+          .concat(
+            tableData.value.map((row) =>
+              tb_columns
+                .map((col) =>
+                  wrapCsvValue(
+                    typeof col.field === 'function'
+                      ? col.field(row)
+                      : col.field,
+                    col.format,
+                    row
+                  )
                 )
-              )
-              .join(',')
+                .join(',')
+            )
           )
-        )
-        .join('\r\n');
+          .join('\r\n');
       const status = exportFile('trial_balance.csv', content, 'text/csv');
       if (status !== true) {
         $q.notify({
@@ -214,7 +232,7 @@ const print = async () => {
         />
       </div>
 
-      <div class="q-gutter-y-md column items-start col-xs-12 col-md-12 q-px-sm">
+      <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
         <q-btn-group push>
           <q-btn
             push

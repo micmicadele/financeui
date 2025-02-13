@@ -9,7 +9,6 @@ const props = defineProps({
 });
 const { data } = toRefs(props);
 const handleBranchOnChange = (branch) => {
-  console.log(branch);
   data.value.brcode = branch.brcode;
 };
 </script>

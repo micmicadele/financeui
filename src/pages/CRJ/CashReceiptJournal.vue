@@ -68,44 +68,44 @@ const unpost = () => {
           :branchLoading="branchLoading"
           :optionBranch="optionBranch"
         />
-      </div>
 
-      <div class="q-gutter-y-md column items-start col-xs-12 col-md-12 q-px-sm">
-        <q-btn-group push>
-          <q-btn
-            push
-            label="EXTRACT"
-            color="green"
-            icon="system_update_alt"
-            @click="extract"
-            :loading="isExtract"
-          >
-          </q-btn>
-          <q-btn
-            push
-            label="PRINT"
-            color="cyan-7"
-            icon="print"
-            @click="print"
-          />
+        <div class="col-12 q-px-sm" align="right">
+          <q-btn-group push>
+            <q-btn
+              push
+              label="EXTRACT"
+              color="green"
+              icon="system_update_alt"
+              @click="extract"
+              :loading="isExtract"
+            >
+            </q-btn>
+            <q-btn
+              push
+              label="PRINT"
+              color="cyan-7"
+              icon="print"
+              @click="print"
+            />
 
-          <q-btn
-            push
-            label="POST"
-            color="blue-7"
-            icon="thumb_up"
-            @click="post"
-          />
+            <q-btn
+              push
+              label="POST"
+              color="blue-7"
+              icon="thumb_up"
+              @click="post"
+            />
 
-          <q-btn
-            show="currentUser.user.Department == 'MIS'"
-            push
-            label="UNPOST"
-            color="grey-8"
-            icon="thumb_down"
-            @click="unpost"
-          />
-        </q-btn-group>
+            <q-btn
+              show="currentUser.user.Department == 'MIS'"
+              push
+              label="UNPOST"
+              color="grey-8"
+              icon="thumb_down"
+              @click="unpost"
+            />
+          </q-btn-group>
+        </div>
       </div>
     </CardCntainer>
   </PageWrapper>

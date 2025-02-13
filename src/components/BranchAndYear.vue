@@ -13,7 +13,6 @@ if (!data.value.yearFrom) {
   data.value.yearFrom = new Date().getFullYear();
 }
 const handleBranchOnChange = (branch) => {
-  console.log(branch);
   data.value.brcode = branch.brcode;
 };
 </script>
