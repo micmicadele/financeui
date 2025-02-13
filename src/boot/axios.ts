@@ -8,15 +8,13 @@ declare module '@vue/runtime-core' {
   }
 }
 
-// Be careful when using SSR for cross-request state pollution
-// due to creating a Singleton instance here;
-// If any client changes this (global) instance, it might be a
-// good idea to move this instance creation inside of the
-// "export default () => {}" function below (which runs individually
-// for each client)
+const prod_mode = false;
+
+const prod_host = 'http://172.28.1.16:8181/finance-rest-api/api';
+const dev_host = 'http://127.0.0.1:8000/api';
+
 const api = axios.create({
-  // baseURL: 'http://172.28.1.16:8181/treasury-api/api',
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: `${prod_mode ? prod_host : dev_host}`,
 });
 
 export default boot(({ app }) => {

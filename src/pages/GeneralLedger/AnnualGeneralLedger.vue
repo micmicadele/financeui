@@ -81,7 +81,7 @@ const view = async () => {
         />
       </div>
 
-      <div class="q-gutter-y-md column items-start col-xs-12 col-md-12 q-px-sm">
+      <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
         <q-btn
           push
           label="VIEW"

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
 import { SessionStorage } from 'quasar';
+import { ICurrentUser, UserSession } from 'src/hooks/models';
 
 const storeName = 'auth-user-finance';
 
@@ -19,16 +20,24 @@ const useAuthStore = defineStore(storeName, () => {
   const getUserMenu = async (EmpId: number | string) => {
     const system = 'finance';
     const response = await api.get(`user/menu/${EmpId}/${system}`);
-    // console.log(response.data);
+
     return response.data;
   };
 
-  const getSessionStorage = () => {
+  const getSessionStorage = (): UserSession | null => {
     // Retrieve the value from session storage
-    if (SessionStorage.getItem(storeName)) {
-      const response = SessionStorage.getItem(storeName);
-      return response;
+    const storedData = SessionStorage.getItem(storeName);
+    if (storedData) {
+      return storedData as ICurrentUser;
     }
+
+    return {
+      user: {
+        EmpId: '',
+        brcode: '',
+        Department: '',
+      },
+    } as ICurrentUser;
   };
 
   const isAuthenticated = () => {
@@ -44,12 +53,32 @@ const useAuthStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getUAC = async (empid: string | number | any) => {
+    const response = await api.get(`/menu/user/${empid}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((uac: object) => ({
+        ...uac,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const saveMenu = async (formData: object) => {
+    const response = await api.post('/menu/user/save', formData);
+    return response;
+  };
   return {
     getUser,
     getUserMenu,
     getSessionStorage,
     isAuthenticated,
     getBranch,
+    getUAC,
+    saveMenu,
   };
 });
 

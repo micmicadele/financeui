@@ -12,14 +12,24 @@ export interface BranchArray {
   brloc: string;
 }
 
-export interface ICurrentUser {
-  user: {
-    EmpId: number | string;
-    brcode: number | string;
-    Department: string;
-  };
+export interface User {
+  EmpId: string | number;
+  brcode: string;
+  Department: string;
+  // Add other properties as needed
 }
 
+export interface ICurrentUser {
+  userid: string | number;
+  user: User;
+  // Add other properties as needed
+}
+
+export interface UserSession {
+  userid: string | number;
+  user: User;
+  // Add other properties as needed
+}
 export interface ICancelContract {
   contract_no: string | number;
   date_from: string | number;
@@ -48,4 +58,41 @@ export interface outStandingBalanceRules {
   branch_code: string | number;
   acctcode: string | number;
   cutoff: string | any;
+}
+
+export interface MenuData {
+  meta: {
+    groupName: string;
+    icon: string;
+    parentMenu: string;
+    childMenu: string;
+    linkLabel: string;
+  };
+  name: string;
+}
+
+export interface MappedMenu {
+  groupName: string;
+  icon: string;
+  parentMenu: string;
+  childMenu: string;
+  name: string;
+  label: string;
+}
+export interface Menu {
+  groupName: string;
+  icon: string;
+  parentMenu: string;
+}
+
+export interface MenuCreatorVal {
+  codes: string | null | undefined;
+  Employee: string | null | number;
+  user_access: number | null | undefined;
+  modified_by: string | null | number;
+}
+
+export interface EmployeeSelector {
+  main: Array<{ wname: string; EmpID: string | number }>;
+  dump: Array<{ wname: string; EmpID: string | number }>;
 }

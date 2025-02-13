@@ -376,9 +376,7 @@ const unpost = () => {
           color="green"
         />
 
-        <div
-          class="q-gutter-y-md column items-start col-xs-12 col-md-12 q-px-sm"
-        >
+        <div class="col-12 q-px-sm" align="right">
           <q-btn-group push>
             <q-btn
               push

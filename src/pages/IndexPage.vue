@@ -40,4 +40,3 @@ const meta = ref<Meta>({
   totalCount: 1200,
 });
 </script>
-src/hooks/models

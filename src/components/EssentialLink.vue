@@ -3,21 +3,16 @@ import { useRoute, useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import routes from 'src/router/routes';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import { MappedMenu, Menu, MenuData } from 'src/hooks/models';
 
 const authStore = useAuthStore();
-const router = useRouter();
 const route = useRoute();
 const menus = ref<any>();
 const menus_parent = ref<Array<any>>([]);
-const EmpId = ref<number | string>('');
-
 const users_menu = ref<any>();
-const user = ref<any>(); //user info
-
+const loading = ref(true);
 const currentRouteName = ref(route.name);
-const setActiveRoute = (name: string) => {
-  currentRouteName.value = name;
-};
+const user = ref<any>(); //user info
 
 const getSessionStorage = () => authStore.getSessionStorage();
 
@@ -26,64 +21,96 @@ const userStore = {
 };
 
 const populateMenus = () => {
-  // console.log(routes);
-  // // return;
-  // let targetMenu = routes.filter(
-  //   (route) => route.name?.indexOf(userStore.role) > -1
-  // );
-
-  // console.log(targetMenu);
-  // return;
-  menus.value = routes.filter(
+  let targetMenu = routes.filter(
+    (route) =>
+      typeof route.meta?.role === 'string' &&
+      route.meta?.role.indexOf(userStore.role) > -1
+  );
+  menus.value = targetMenu.filter(
     (item) => item.children !== undefined
   )[0]?.children;
-  // console.log(menus.value);
 };
 
 onMounted(async () => {
+  loading.value = true;
   populateMenus();
-
   user.value = await getSessionStorage();
   const id = user.value.user.EmpId;
-  // console.log(id);
 
-  // userStore.role = user.value.user.role;
+  const getUserMenu = async () => await authStore.getUAC(id);
 
-  const menu_list = await authStore.getUserMenu(id);
+  const menu_list = await getUserMenu();
 
   //get the navCode from current login and nav code menu of navigation routes
-  users_menu.value = (menus.value ?? []).filter((item1: any) =>
-    (menu_list ?? []).some(
-      (item2: any) => item2.child_code == item1.meta.NavCode && item1.meta.show
+  const filteredMenus = menus.value.filter(
+    (item1: { meta: { NavCode: string; show: boolean } }) =>
+      menu_list.some(
+        (item2: { code: string }) =>
+          item2.code === item1.meta.NavCode && item1.meta.show
+      )
+  );
+
+  // console.log(filteredMenus);
+  const mapMenu: MappedMenu[] = filteredMenus.map((data: MenuData) => ({
+    groupName: data.meta.groupName,
+    icon: data.meta.icon,
+    parentMenu: data.meta.parentMenu,
+    childMenu: data.meta.childMenu,
+    name: data.name,
+    label: data.meta.linkLabel,
+  }));
+
+  users_menu.value = Object.values(
+    mapMenu.reduce(
+      (
+        acc: Record<string, { groupName: string; icon: string; items: any[] }>,
+        item: { groupName: string; icon: string; parentMenu: string }
+      ) => {
+        const { groupName, icon, parentMenu } = item;
+
+        // If the group doesn't exist, create it
+        if (!acc[groupName]) {
+          acc[groupName] = {
+            groupName,
+            icon,
+            items: [],
+          };
+        }
+
+        // Find or create the parent menu group
+        let parentGroup = acc[groupName].items.find(
+          (p) => p.parentMenu === parentMenu
+        );
+        if (!parentGroup) {
+          parentGroup = { parentMenu, items: [] };
+          acc[groupName].items.push(parentGroup);
+        }
+
+        // Add the item to the parent group
+        parentGroup.items.push(item);
+
+        return acc;
+      },
+      {} as Record<string, { groupName: string; icon: string; items: any[] }>
     )
   );
 
-  // console.log(users_menu.value);
-
-  // return;
-
   menus_parent.value = users_menu.value
     ? Array.from(
-        new Set(
-          users_menu.value
-            .map((item: any) => ({
-              groupName: item.meta.groupName,
-              icon: item.meta.icon,
-              role: item.meta.role,
-            }))
-            .filter(
-              (item: any, index: any, self: any) =>
-                index ===
-                self.findIndex(
-                  (t: any) =>
-                    t.groupName === item.groupName && t.icon === item.icon
-                )
-            )
-        )
+        new Map<string, Menu>(
+          users_menu.value.map((item: Menu) => [
+            item.groupName,
+            {
+              groupName: item.groupName,
+              icon: item.icon,
+              parentMenu: item.parentMenu,
+            },
+          ])
+        ).values()
       )
     : [];
-
-  // console.log(menus_parent.value);
+  //then stop loading
+  loading.value = false;
 });
 </script>
 
@@ -101,37 +128,82 @@ onMounted(async () => {
         v-for="(menuTitle, index) in menus_parent"
         :key="index"
       >
-        <!-- <q-item-label header v-if="menuTitle != 'Dashboard'">
-
-        </q-item-label> -->
-
         <q-expansion-item
           header-class="text-black"
-          :icon="menuTitle.icon"
           expand-separator
           :label="menuTitle.groupName"
+          :icon="menuTitle.icon"
         >
-          <!-- {{ menuTitle.role }} -->
-          <span v-for="menu in users_menu" :key="menu.index">
-            <span v-if="menu.meta.groupName == menuTitle.groupName">
-              <q-item
-                :to="{ name: menu.name }"
-                clickable
-                v-ripple
-                :active="currentRouteName == menu.name"
-                @click="setActiveRoute(menu.name)"
-                active-class="bg-indigo-1 rounded-borders"
-                class="text-weight-regular"
-              >
-                <q-item-section avatar>
-                  <div class="q-pl-xl">
-                    <q-icon name="horizontal_rule" />
-                    {{ menu.meta.linkLabel }}
-                  </div>
-                </q-item-section>
-              </q-item>
-            </span>
-          </span>
+          <template v-for="menu in users_menu" :key="menu.index">
+            <template v-if="menu.groupName === menuTitle.groupName">
+              <template v-for="parent in menu.items" :key="parent.index">
+                <template v-if="parent?.items.length == 1"
+                  ><q-item :to="{ name: parent?.items[0]?.name }" clickable>
+                    <q-item-section side>
+                      <q-icon
+                        name="remove"
+                        size="24px"
+                        color="black"
+                        class="icon-section"
+                      />
+                    </q-item-section>
+                    <q-item-section>
+                      {{ parent?.items[0]?.label || 'Not Defined' }}
+                    </q-item-section>
+                  </q-item></template
+                >
+                <template v-else>
+                  <q-expansion-item
+                    expand-separator
+                    :label="parent.parentMenu"
+                    icon="remove"
+                  >
+                    <q-list>
+                      <q-item
+                        v-for="nav in parent.items"
+                        :key="nav.index"
+                        :to="{ name: nav.name }"
+                        :active="currentRouteName === nav.name"
+                        clickable
+                      >
+                        <template v-if="nav.childMenu && nav.childMenu !== ''">
+                          <q-expansion-item
+                            class="q-pl-md icon-section"
+                            expand-separator
+                            :label="nav.label"
+                          >
+                            <q-list>
+                              <q-item
+                                v-for="subNav in nav.childMenu"
+                                :key="subNav.index"
+                                :to="{ name: subNav.name }"
+                                clickable
+                              >
+                                <q-item-section>
+                                  {{ subNav.label }}
+                                </q-item-section>
+                              </q-item>
+                            </q-list>
+                          </q-expansion-item>
+                        </template>
+                        <!-- Otherwise, render it as a simple item -->
+                        <template v-else>
+                          <q-item :to="{ name: nav.name }" clickable>
+                            <q-item-section side>
+                              <q-icon name="arrow_forward_ios" size="12px" />
+                            </q-item-section>
+                            <q-item-section>
+                              {{ nav.label }}
+                            </q-item-section>
+                          </q-item>
+                        </template>
+                      </q-item>
+                    </q-list>
+                  </q-expansion-item></template
+                >
+              </template>
+            </template>
+          </template>
         </q-expansion-item>
       </div>
     </q-list>
