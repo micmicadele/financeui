@@ -1,56 +1,60 @@
-export const accounts_receivable: { routes: any[] } = {
+export const crjsjcrm: { routes: any[] } = {
   routes: [
     {
-      path: '/forwarded-balance',
-      name: 'finance-route-forwarded-balance-page',
+      path: '/crj',
+      name: 'finance-route-crj-page',
       meta: {
-        // requiresAuth: true,
+        requiresAuth: true,
+        menu_creator_show: true,
         role: 'all',
-        title: 'Forwarded Balance',
-        NavCode: '100-03',
+        title: 'Cash Receipts Journal',
+        NavCode: '200-01-01',
         show: true,
-        groupName: 'Advances To OE',
-        linkLabel: 'Forwarded Balance',
-        icon: 'account_balance',
+        groupName: 'Accounts Receivable',
+        parentMenu: 'CRJ | SJ | CRM',
+        linkLabel: 'Cash Receipts Journal',
+        MenuCreatorTitle: 'Cash Receipts Journal',
+        icon: 'sticky_note_2',
       },
-      component: () =>
-        import(
-          'pages/AccountsReceivable/ForwardedBalance/ForwardedBalance.vue'
-        ),
+      component: () => import('pages/CRJ/CashReceiptJournal.vue'),
     },
 
     {
-      path: '/outstanding-balance',
-      name: 'finance-route-outstanding-balance-page',
+      path: '/sj',
+      name: 'finance-route-sj-page',
       meta: {
-        // requiresAuth: true,
+        requiresAuth: true,
+        menu_creator_show: true,
         role: 'all',
-        title: 'Outstanding Balance',
-        NavCode: '100-04',
+        title: 'Sales Journal',
+        NavCode: '200-01-02',
         show: true,
-        groupName: 'Advances To OE',
-        linkLabel: 'Outstanding Balance',
-        icon: 'account_balance',
+        groupName: 'Accounts Receivable',
+        parentMenu: 'CRJ | SJ | CRM',
+        linkLabel: 'Sales Journal',
+        MenuCreatorTitle: 'Sales Journal',
+        icon: 'sticky_note_2',
       },
-      component: () =>
-        import('pages/AccountsReceivable/OBR/OutstandingBalanceReport.vue'),
+      component: () => import('pages/SJ/SalesJournal.vue'),
     },
 
     {
-      path: '/working-paper',
-      name: 'finance-route-working-paper-page',
+      path: '/crm',
+      name: 'finance-route-crm-page',
       meta: {
-        // requiresAuth: true,
+        requiresAuth: true,
+        menu_creator_show: true,
         role: 'all',
-        title: 'Working Paper',
-        NavCode: '100-05',
+        title: 'Contract Receivable Monitoring',
+        NavCode: '200-01-03',
         show: true,
-        groupName: 'Advances To OE',
-        linkLabel: 'Working Paper',
-        icon: 'account_balance',
+        groupName: 'Accounts Receivable',
+        parentMenu: 'CRJ | SJ | CRM',
+        linkLabel: 'Contract Receivable Monitoring',
+        MenuCreatorTitle: 'Contract Receivable Monitoring',
+        icon: 'sticky_note_2',
       },
-      component: () =>
-        import('pages/AccountsReceivable/WorkingPaper/WorkingPaper.vue'),
+      component: () => import('pages/CRM/ContractReceiveableMonitoring.vue'),
     },
   ],
 };

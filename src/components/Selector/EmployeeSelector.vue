@@ -1,52 +1,79 @@
-<script setup>
-import { toRefs } from 'vue';
-import { onMounted, ref } from 'vue';
-import { useUtilityStore } from 'src/stores/Others/Utilities/utility-store';
-const props = defineProps({
-  data: Object,
-  columnSize: Number,
-  customLabel: String,
-});
-const options = ref([]);
-const employees = ref([]);
-const utilityStore = useUtilityStore();
-const { data, columnSize, customLabel } = toRefs(props);
+<script setup lang="ts">
+import { reactive, toRefs } from 'vue';
+import { onMounted } from 'vue';
+import { useLibraryStore } from 'src/stores/libraries/libraries-store';
+import { EmployeeSelector } from 'src/hooks/models';
+import { AxiosResponse } from 'axios';
 
-const getDetails = async () => {
-  const response = await utilityStore.getActiveEmployees();
-  return response;
+interface Data {
+  codes: string | null | undefined;
+  Employee: string | null | number;
+  user_access: number | null | undefined;
+}
+
+const props = defineProps({
+  data: {
+    type: Object as () => Data,
+    default: () => ({
+      codes: null,
+      Employee: null,
+      user_access: null,
+    }),
+  },
+  css: { String, default: 'q-pa-md' },
+  label: { String, default: 'Search Employees' },
+});
+
+interface Employee {
+  wname: string;
+  EmpID: string | number;
+}
+
+const employees: EmployeeSelector = reactive({
+  main: [],
+  dump: [],
+});
+
+const librarStore = useLibraryStore();
+
+const { data, css, label } = toRefs(props);
+
+const getDetails = async (): Promise<Employee[]> => {
+  const response: AxiosResponse<Employee[]> = await librarStore.fetchAll(
+    'employees'
+  );
+
+  return response.data;
 };
 
-const filterFn = (val, update, abort) => {
+type UpdateFn = (callback: () => void) => void;
+type AbortFn = () => void;
+
+const filterFn = (val: string, update: UpdateFn, abort: AbortFn) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    options.value = employees.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    employees.main = employees.dump.filter(
+      (v: Employee) =>
+        v.wname.toLocaleLowerCase().indexOf(needle) > -1 ||
+        v.EmpID.toString().toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
 
 onMounted(async () => {
-  employees.value = options.value = await getDetails();
+  employees.main = employees.dump = await getDetails();
 });
 </script>
 <template>
   <q-select
     use-input
     outlined
-    v-bind:class="
-      columnSize == 1
-        ? 'col-xs-12 col-md-6'
-        : columnSize == 2
-        ? 'col-xs-12 col-md-4'
-        : 'col-12'
-    "
-    class="q-py-md q-px-md"
-    :options="options"
+    v-bind:class="css"
+    :options="employees.main"
     hide-selected
     fill-input
-    :label="customLabel"
+    :label="label"
     v-model="data.Employee"
     @filter="filterFn"
     option-label="wname"

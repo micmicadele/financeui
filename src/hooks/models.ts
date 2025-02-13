@@ -12,14 +12,24 @@ export interface BranchArray {
   brloc: string;
 }
 
-export interface ICurrentUser {
-  user: {
-    EmpId: number | string;
-    brcode: number | string;
-    Department: string;
-  };
+export interface User {
+  EmpId: string | number;
+  brcode: string;
+  Department: string;
+  // Add other properties as needed
 }
 
+export interface ICurrentUser {
+  userid: string | number;
+  user: User;
+  // Add other properties as needed
+}
+
+export interface UserSession {
+  userid: string | number;
+  user: User;
+  // Add other properties as needed
+}
 export interface ICancelContract {
   contract_no: string | number;
   date_from: string | number;
@@ -75,14 +85,14 @@ export interface Menu {
   parentMenu: string;
 }
 
-export interface UserSession {
-  userid: string;
-  // Add other properties if needed
-}
-
 export interface MenuCreatorVal {
   codes: string | null | undefined;
-  Employee: string | null | undefined;
+  Employee: string | null | number;
   user_access: number | null | undefined;
-  modified_by: string | null | undefined;
+  modified_by: string | null | number;
+}
+
+export interface EmployeeSelector {
+  main: Array<{ wname: string; EmpID: string | number }>;
+  dump: Array<{ wname: string; EmpID: string | number }>;
 }

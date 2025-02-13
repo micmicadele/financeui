@@ -1,6 +1,7 @@
 import { RouteRecordRaw } from 'vue-router';
-import { accounts_receivable } from './accounts-receivables/accounts-receivable.routes';
+import { crjsjcrm } from './accounts-receivables/crj-sj-crm/crj-sj-crm.routes';
 import { print_routes } from './financial-statements/print/financial-statement.routes';
+import { advances } from './accounts-receivables/advances-to-oe/advances-to-oe.routes';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -14,6 +15,7 @@ const routes: RouteRecordRaw[] = [
         path: '/user/:id',
         name: 'finance-route-switch-user',
         meta: {
+          show: false,
           requiresAuth: false,
           role: 'all',
           title: 'New Request',
@@ -21,7 +23,6 @@ const routes: RouteRecordRaw[] = [
         },
         component: () => import('pages/IndexPage.vue'),
       },
-
       {
         path: '/dashboard',
         name: 'finance-route-dashboard-page',
@@ -30,7 +31,7 @@ const routes: RouteRecordRaw[] = [
           role: 'all',
           title: 'Dashboard',
           NavCode: '000-01',
-          show: true,
+          menu_creator_show: false,
           groupName: 'Dashboard',
           linkLabel: 'Dashboard',
           icon: 'dashboard',
@@ -39,7 +40,12 @@ const routes: RouteRecordRaw[] = [
       },
 
       //financial statements
-      ...(accounts_receivable.routes?.map((route: any) => ({
+      ...(advances.routes?.map((route: any) => ({
+        ...route,
+        path: `accounts-receivable${route.path}`,
+      })) ?? []),
+
+      ...(crjsjcrm.routes?.map((route: any) => ({
         ...route,
         path: `accounts-receivable${route.path}`,
       })) ?? []),
@@ -55,6 +61,7 @@ const routes: RouteRecordRaw[] = [
 
         meta: {
           requiresAuth: true,
+          menu_creator_show: true,
           groupName: 'Settings',
           parentMenu: 'Menu Creator',
           show: true,
@@ -75,6 +82,7 @@ const routes: RouteRecordRaw[] = [
         name: 'finance-route-error-page',
         meta: {
           // requiresAuth: true,
+          menu_creator_show: false,
           role: 'all',
           title: 'Error Page',
           NavCode: '000-01',

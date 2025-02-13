@@ -5,10 +5,10 @@ import { useQuasar } from 'quasar';
 import { onMounted, ref, reactive, watch } from 'vue';
 import routes from 'src/router/routes';
 import { columns } from 'src/pages/Settings/MenuCreator/constants/columns';
-import LoadingComponent from 'src/components/LoadingComponent.vue';
-import EmployeeSelector from 'src/components/Selectors/EmployeeSelector.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { MenuCreatorVal } from 'src/hooks/models';
+import { ICurrentUser, MenuCreatorVal } from 'src/hooks/models';
+import EmployeeSelector from 'src/components/Selector/EmployeeSelector.vue';
+import LoadingComponent from 'src/components/LoadingComponent.vue';
 
 const rows = ref<Array<{ menu_code: string; menu_title: string }>>([]);
 const $q = useQuasar();
@@ -16,7 +16,7 @@ const filter = ref('');
 const authStore = useAuthStore();
 const isSubmitting = ref(false);
 const selected = ref<Array<{ menu_code: string; menu_title: string }>>([]);
-const currentUser = authStore.getSessionStorage();
+const currentUser = <ICurrentUser>authStore.getSessionStorage();
 
 const menus = ref<any>();
 
@@ -28,7 +28,7 @@ const initialValue: MenuCreatorVal = {
   codes: '',
   Employee: '',
   user_access: 0,
-  modified_by: '',
+  modified_by: currentUser.user.EmpId,
 };
 
 const data = reactive<MenuCreatorVal>(initialValue);
@@ -113,8 +113,12 @@ const populateMenus = () => {
   )[0]?.children;
 
   const filteredMenus = menus.value.filter(
-    (item: { meta: { NavCode: string | null } }) =>
-      item.meta.NavCode !== undefined && item.meta.NavCode !== null
+    (item: {
+      meta: { NavCode: string | null; menu_creator_show: boolean | null };
+    }) =>
+      item.meta.NavCode !== undefined &&
+      item.meta.NavCode !== null &&
+      item.meta.menu_creator_show == true
   );
 
   rows.value = filteredMenus.map(
@@ -135,7 +139,7 @@ const populateMenus = () => {
 
 onMounted(async () => {
   populateMenus();
-  data.Employee = data.modified_by = currentUser?.userid;
+  data.Employee = data.modified_by = currentUser.user.EmpId;
 });
 </script>
 <template>
@@ -158,15 +162,14 @@ onMounted(async () => {
         <EmployeeSelector
           :data="data"
           :css="'col-xs-12 col-md-6 q-pa-md'"
-          :customLabel="'Employee'"
+          :label="'Select Employee'"
         />
 
         <div class="col-xs-12 col-md-1" align="right">
           <q-btn
             :disable="selected.length == 0"
-            class="q-ma-md"
+            class="q-ma-md q-pa-md"
             icon="save"
-            label="Save"
             color="primary"
             @click="saveMenu"
             ><q-tooltip v-if="selected?.length == 0">{{
