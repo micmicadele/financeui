@@ -38,6 +38,7 @@ const useFSStore = defineStore(storeName, () => {
     try {
       const response = await api.get('fs/viewAnnual', {
         params: { ...formData },
+        responseType: 'blob',
       });
       return response;
     } catch (error) {
@@ -65,6 +66,7 @@ const useFSStore = defineStore(storeName, () => {
   const updateChart = async (row: object, type: any, brcode: any) => {
     try {
       console.log(` BrCode: ${brcode} `);
+      console.log(` row: ${row} `);
 
       const response = await api.post('fs/updateChart', {
         row,
@@ -76,14 +78,9 @@ const useFSStore = defineStore(storeName, () => {
       console.error('Error updating chart details:', error);
     }
   };
-  const saveChartDetails = async (details: any) => {
-    try {
-      const response = await api.post('fs/addChart', details);
-      return response;
-    } catch (error) {
-      console.error('Error saving chart details:', error);
-    }
-  };
+  const saveChartDetails = async (details: any) =>
+    await api.post('fs/addChart', details);
+
   return {
     extractGeneralLedgerBalance,
     printGeneralLedgerBalance,

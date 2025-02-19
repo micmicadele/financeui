@@ -2,7 +2,7 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import SelectFilter from 'src/components/SelectFilter.vue';
@@ -10,16 +10,22 @@ import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar } from 'quasar';
 import useFSStore from 'src/stores/FinancialStatement/gl-transaction';
+import LoadingComponent from 'src/components/LoadingComponent.vue';
+import moment from 'moment';
+
+const isLoading = ref(false);
 const authStore = useAuthStore();
 const fsStore = useFSStore();
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const isViewing = ref(false);
-const disableButton = ref(false);
+const dateFromPopUp = ref(false);
+const dateToPopUp = ref(false);
+const $q = useQuasar();
 
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
-const $q = useQuasar();
+
 const confirmDialogProps = reactive({
   title: '',
   show: false,
@@ -41,6 +47,18 @@ const modalDialogProps = reactive({
   key: '',
   action: null as ActionsFunction | null | any, // Specify the type explicitly
 });
+
+watch(
+  () => [
+    legder.dateFrom
+  ],
+  async () => {
+    if (legder.dateFrom != '') {
+      const enddate = moment(legder.dateFrom, 'YYYY/MM/DD').endOf('month').format('YYYY/MM/DD');
+      legder.dateTo = enddate;
+    }
+  }
+);
 
 onMounted(async () => {
   console.log($q);
@@ -69,8 +87,13 @@ const handleBranchOnChange = (data: any) => {
   legder.brcode = data.brcode;
 };
 
+const dateFunction = () => {
+  dateFromPopUp.value = false;
+  dateToPopUp.value = false;
+};
+
 const view = async () => {
-  isViewing.value = true;
+  isLoading.value = true;
   try {
     if (legder.brcode && legder.dateFrom && legder.dateTo) {
       // const handleAction = async () => {
@@ -83,13 +106,13 @@ const view = async () => {
 
       const response = await fsStore.viewGeneralLedgerTrans(formData);
 
-      console.log(response);
+      // console.log(response);
       // const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
       // const openGLransact = viewGLTrans?.request.responseURL;
       // window.open(openGLransact, 'GL Transaction');
       // };
 
-      console.log('extract');
+      // console.log('extract');
       // confirmDialogProps.show = true;
       // confirmDialogProps.title =
       //   'Are you sure you want to extract the selected data?';
@@ -108,97 +131,63 @@ const view = async () => {
       type: 'negative',
     });
   }
-  isViewing.value = false;
+  isLoading.value = false;
 };
 </script>
 
 <template>
   <PageWrapper>
+    <LoadingComponent :isLoading="isLoading" />
+
     <PageTittle />
     <CardCntainer>
       <div class="row">
-        <SelectFilter
-          design="col-xs-12 col-md-3 q-px-sm"
-          :optionProps="optionBranch"
-          :action="handleBranchOnChange"
-          icon="location_on"
-          :single="false"
-          :loading="branchLoading"
-        />
+        <SelectFilter design="col-xs-12 col-md-6 q-px-sm q-pb-md" :optionProps="optionBranch"
+          :action="handleBranchOnChange" icon="location_on" :single="false" :loading="branchLoading" />
 
-        <div class="col-xs-12 col-md-3 q-px-sm">
-          <q-input filled v-model="legder.account_code" label="Account Code">
+        <div class="col-xs-12 col-md-6 q-px-sm q-pb-md">
+          <q-input outlined v-model="legder.account_code" label="Account Code">
             <template v-slot:prepend>
               <q-icon name="pin" class="cursor-pointer"> </q-icon>
             </template>
           </q-input>
         </div>
+      </div>
 
-        <div class="col-xs-12 col-md-3 q-px-sm">
-          <q-input
-            filled
-            v-model="legder.dateFrom"
-            mask="date"
-            :rules="['date']"
-            label="Date From"
-          >
-            <template v-slot:prepend>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date v-model="legder.dateFrom" minimal>
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </div>
+      <div class="row">
+        <q-input required outlined readonly v-model="legder.dateFrom" class="col-xs-12 col-md-6 q-px-sm q-pb-md"
+          label="Date From" :rules="['date']">
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer" />
+          </template>
+          <q-popup-proxy anchor="center middle" self="center middle" transition-show="scale" transition-hide="scale"
+            v-model="dateFromPopUp">
+            <div class="row">
+              <q-date v-model="legder.dateFrom" mask="YYYY/MM/DD" class="custom-popup" color="green-8" flat
+                @update:model-value="dateFunction" />
+            </div>
+          </q-popup-proxy>
+        </q-input>
 
-        <div class="col-xs-12 col-md-3 q-px-sm">
-          <q-input
-            filled
-            v-model="legder.dateTo"
-            mask="date"
-            :rules="['date']"
-            label="Date To"
-          >
-            <template v-slot:prepend>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date v-model="legder.dateTo" minimal>
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </div>
-
-        <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
-          <q-btn-group push>
-            <q-btn
-              push
-              label="View"
-              color="green"
-              icon="visibility"
-              @click="view"
-              :loading="isViewing"
-            >
-            </q-btn>
-          </q-btn-group>
-        </div>
+        <q-input required outlined readonly v-model="legder.dateTo" class="col-xs-12 col-md-6 q-px-sm q-pb-md"
+          label="Date To" :rules="['date']">
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer" />
+          </template>
+          <q-popup-proxy anchor="center middle" self="center middle" transition-show="scale" transition-hide="scale"
+            v-model="dateToPopUp">
+            <div class="row">
+              <q-date v-model="legder.dateTo" mask="YYYY/MM/DD" class="custom-popup" color="green-8" flat
+                @update:model-value="dateFunction" />
+            </div>
+          </q-popup-proxy>
+        </q-input>
+      </div>
+      <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm ">
+        <q-btn-group push>
+          <q-btn push label="View" color="green" icon="visibility" @click="view" :loading="isViewing">
+          </q-btn>
+        </q-btn-group>
       </div>
     </CardCntainer>
 
