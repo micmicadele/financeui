@@ -63,8 +63,8 @@ export interface TrialBalanceTable {
   jv_credit: number;
   sj_debit: number;
   sj_credit: number;
-  vrb_debit: number;
-  vrb_credit: number;
+  crb_debit: number;
+  crb_credit: number;
   end_debit: number;
   end_credit: number;
 }
