@@ -26,20 +26,20 @@ export const useTBStore = defineStore(storeName, () => {
         const jv_credit = obj.jv_credit ?? 0;
         const sj_debit = obj.sj_debit ?? 0;
         const sj_credit = obj.sj_credit ?? 0;
-        const vrb_debit = obj.vrb_debit ?? 0;
-        const vrb_credit = obj.vrb_credit ?? 0;
+        const crb_debit = obj.crb_debit ?? 0;
+        const crb_credit = obj.crb_credit ?? 0;
         let end_debit = 0;
         let end_credit = 0;
 
         const total_debit =
-          coa_debit + dv_debit + crj_debit + jv_debit + sj_debit + vrb_debit;
+          coa_debit + dv_debit + crj_debit + jv_debit + sj_debit + crb_debit;
         const total_credit =
           coa_credit +
           dv_credit +
           crj_credit +
           jv_credit +
           sj_credit +
-          vrb_credit;
+          crb_credit;
 
         const result = parseFloat((total_credit - total_debit).toFixed(2));
 
@@ -62,8 +62,8 @@ export const useTBStore = defineStore(storeName, () => {
           jv_credit: jv_credit.toFixed(2),
           sj_debit: sj_debit.toFixed(2),
           sj_credit: sj_credit.toFixed(2),
-          vrb_debit: vrb_debit.toFixed(2),
-          vrb_credit: vrb_credit.toFixed(2),
+          crb_debit: crb_debit.toFixed(2),
+          crb_credit: crb_credit.toFixed(2),
           end_debit: end_debit.toFixed(2),
           end_credit: end_credit.toFixed(2),
         };
