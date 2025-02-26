@@ -40,7 +40,7 @@ const { data } = toRefs(props);
       </q-btn>
     </template>
     <template v-slot:body-cell-view="props">
-      <q-td>
+      <q-td v-if="props.row.sched != ''">
         <q-btn
           dense
           round
