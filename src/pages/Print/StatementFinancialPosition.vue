@@ -4,6 +4,7 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import StatementFinancialPositionTable from './components/StatementFinancialPositionTable.vue';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
+import ChoicesDialog from './components/ChoicesDialog.vue';
 import { useQuasar } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
@@ -18,6 +19,12 @@ const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const isExtract = ref(false);
 const showTable = ref(false);
 const sfpTable = ref<FinancialPosition[]>([]);
+
+const dialog = reactive({
+  show: false,
+  choice: '',
+});
+
 const formdata = reactive({
   choice: 0,
   dvno: '',
@@ -141,4 +148,6 @@ onMounted(async () => {
       @show="showModify"
     />
   </PageWrapper>
+
+  <ChoicesDialog :dialog="dialog" />
 </template>
