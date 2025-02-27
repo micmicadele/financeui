@@ -69,8 +69,6 @@ const optionBranch = reactive({
 });
 
 const filterRows = computed(() => {
-  console.log(rows.value);
-
   return rows.value.filter((row: any) => {
     return row.acctcode.includes(tableModel.accountCode) || row.acctname.toLowerCase().includes(tableModel.accountCode.toLocaleLowerCase());
   });
@@ -228,9 +226,17 @@ const addChart = async () => {
 const saveChartDetails = async (details: any) => {
   ///Add new Chart
   try {
+    isLoading.value = true;
     const response = await fsStore.saveChartDetails(details);
     if (response?.status === 200) {
+      inputs.forEach((input, index) => {
+        input.model = index == 3 || index == 4 ? 0 : '';
+      });
       notify.success(response?.data.message);
+      setTimeout(() => {
+        location.reload();
+      }, 1500);
+      isLoading.value = false;
     }
   } catch (error) {
     notify.danger('An unexpected error occurred.');
