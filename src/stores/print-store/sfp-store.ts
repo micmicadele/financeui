@@ -17,7 +17,8 @@ export const useSFPStore = defineStore(storeName, () => {
       );
 
       await printAssetFinancialPosition(brcode, cutoffdate);
-      // YUNG LIABILITIES NA LANG KAY KERBS
+      await printLialibitiesFinancialPosition(brcode, cutoffdate);
+
       return response.data;
     } catch (e) {
       console.log(e);
@@ -41,6 +42,41 @@ export const useSFPStore = defineStore(storeName, () => {
           'width=1250,height=500,top=100,left=150'
         );
       }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const printLialibitiesFinancialPosition = async (
+    brcode: string,
+    cutoffdate: string
+  ) => {
+    const choice = '1';
+    let print_name = '';
+    let pdf_name = '';
+
+    try {
+      switch (choice) {
+        case '1':
+          pdf_name = `BALANCE_SHEET_LE1_${cutoffdate}`;
+          print_name = 'balsheet_liabities_print1';
+          break;
+        // case '2':
+        //   pdf_name = `BALANCE_SHEET_LE1_${cutoffdate}`;
+        //   print_name = 'balsheet_liabities_print1';
+        //   break;
+        // case '3':
+        //   pdf_name = `BALANCE_SHEET_LE1_${cutoffdate}`;
+        //   print_name = 'balsheet_liabities_print1';
+        //   break;
+      }
+
+      const response = await api.get(
+        `/financial-position/liabilities/${print_name}/${brcode}/${cutoffdate}`
+      );
+      const { responseURL: formurl } = response.request;
+
+      window.open(formurl, pdf_name, 'status=1,toolbar=1,menubar=1');
     } catch (e) {
       console.log(e);
     }

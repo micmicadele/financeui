@@ -17,6 +17,8 @@ const api = axios.create({
   baseURL: `${prod_mode ? prod_host : dev_host}`,
 });
 
+const APIUrl = prod_mode ? prod_host : dev_host;
+
 export default boot(({ app }) => {
   // for use inside Vue files (Options API) through this.$axios and this.$api
 
@@ -29,4 +31,4 @@ export default boot(({ app }) => {
   //       so you can easily perform requests against your app's API
 });
 
-export { api };
+export { api, APIUrl };
