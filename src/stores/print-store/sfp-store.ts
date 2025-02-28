@@ -16,8 +16,8 @@ export const useSFPStore = defineStore(storeName, () => {
         `/fs/financial_position/extract/${brcode}/${cutoffdate}`
       );
 
-      await printAssetFinancialPosition(brcode, cutoffdate);
       await printLialibitiesFinancialPosition(brcode, cutoffdate);
+      await printAssetFinancialPosition(brcode, cutoffdate);
 
       return response.data;
     } catch (e) {
