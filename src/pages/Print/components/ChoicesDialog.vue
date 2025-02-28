@@ -7,44 +7,66 @@ const props = defineProps({
 });
 
 const { dialog } = toRefs(props);
+
+const buttonType = (type) => {
+  if (type == 'before') {
+    dialog.value.choice = '1';
+  } else if (type == 'after') {
+    dialog.value.choice = '2';
+  } else if (type == 'consolidated') {
+    dialog.value.choice = '3';
+  }
+
+  dialog.value.action();
+
+  dialog.value.show = false;
+};
+
+console.log(dialog.value.brcode);
 </script>
 <template>
   <!--Confirmation Dialog-->
-  <q-dialog v-model="dialog.show" persistent>
-    <CardContainer>
-      <q-card-section class="row items-center justify-center text-center">
-        <div class="col">
-          <span class="q-ml-sm text-h6">{{ dialog.title }}</span>
+  <q-dialog v-model="dialog.show">
+    <q-card class="q-py-md">
+      <q-card-section class="q-pt-none">
+        <div class="row">
+          <q-space />
+          <div class="text-small text-bold text-center q-mt-sm q-mr-md">
+            STATEMENT OF FINACIAL POSITION TO PRINT?
+          </div>
+          <q-space />
+          <q-btn
+            flat
+            dense
+            label="x"
+            color="red"
+            @click="dialog.show = !dialog.show"
+          />
         </div>
       </q-card-section>
-      <div class="row">
-        <q-input
-          type="number"
-          class="col-12"
-          label="RS Number"
-          outlined
-          v-model="dialog.rsnumber"
-        />
-
-        <q-card-actions class="col-12" align="right">
+      <q-card-section>
+        <div class="row">
           <q-btn
-            dense
-            flat
-            label="Cancel"
-            color="red"
-            v-close-popup
-            @click="() => (dialog.show = !dialog.show)"
+            label="BEFORE CLOSING"
+            color="green"
+            @click="buttonType('before')"
+            class="q-mx-sm"
           />
           <q-btn
-            :disable="dialog.rsnumber == ''"
-            dense
-            flat
-            label="Submit"
-            color="primary"
-            @click="dialog.action"
+            label="AFTER CLOSING"
+            color="green"
+            @click="buttonType('after')"
+            class="q-mx-sm"
           />
-        </q-card-actions>
-      </div>
-    </CardContainer>
+          <q-btn
+            color="green"
+            class="q-mx-sm"
+            label="CONSOLIDATED"
+            @click="buttonType('consolidated')"
+            v-if="dialog.brcode == `011` || dialog.brcode == `004`"
+          />
+        </div>
+      </q-card-section>
+    </q-card>
   </q-dialog>
 </template>
