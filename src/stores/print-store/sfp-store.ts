@@ -16,9 +16,6 @@ export const useSFPStore = defineStore(storeName, () => {
         `/fs/financial_position/extract/${brcode}/${cutoffdate}`
       );
 
-      await printAssetFinancialPosition(brcode, cutoffdate);
-      await printLialibitiesFinancialPosition(brcode, cutoffdate);
-
       return response.data;
     } catch (e) {
       console.log(e);
@@ -47,41 +44,6 @@ export const useSFPStore = defineStore(storeName, () => {
     }
   };
 
-  const printLialibitiesFinancialPosition = async (
-    brcode: string,
-    cutoffdate: string
-  ) => {
-    const choice = '1';
-    let print_name = '';
-    let pdf_name = '';
-
-    try {
-      switch (choice) {
-        case '1':
-          pdf_name = `BALANCE_SHEET_LE1_${cutoffdate}`;
-          print_name = 'balsheet_liabities_print1';
-          break;
-        // case '2':
-        //   pdf_name = `BALANCE_SHEET_LE1_${cutoffdate}`;
-        //   print_name = 'balsheet_liabities_print1';
-        //   break;
-        // case '3':
-        //   pdf_name = `BALANCE_SHEET_LE1_${cutoffdate}`;
-        //   print_name = 'balsheet_liabities_print1';
-        //   break;
-      }
-
-      const response = await api.get(
-        `/financial-position/liabilities/${print_name}/${brcode}/${cutoffdate}`
-      );
-      const { responseURL: formurl } = response.request;
-
-      window.open(formurl, pdf_name, 'status=1,toolbar=1,menubar=1');
-    } catch (e) {
-      console.log(e);
-    }
-  };
-
   const modifyRecord = async (formdata: FinancialPositionForm) => {
     try {
       const response = await api.post(
@@ -95,5 +57,21 @@ export const useSFPStore = defineStore(storeName, () => {
     }
   };
 
-  return { extractStatementOfFinancialPosition, modifyRecord };
+  const printLialibitiesFinancialPosition = async (url: string) => {
+    const response = await api.get(url);
+    return response;
+  };
+
+  const printBalSheetScheduled = async (url: string) => {
+    const response = await api.get(url);
+    return response;
+  };
+
+  return {
+    extractStatementOfFinancialPosition,
+    printAssetFinancialPosition,
+    printLialibitiesFinancialPosition,
+    printBalSheetScheduled,
+    modifyRecord,
+  };
 });
