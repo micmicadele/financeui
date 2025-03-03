@@ -32,7 +32,7 @@ const { data } = toRefs(props);
     :rows="data"
     :columns="sfp_columns"
     row-key="acctcode"
-    :rows-per-page-options="[10]"
+    selection="single"
     no-data-label="No Records Available."
   >
     <template v-slot:top v-if="data.length > 0">

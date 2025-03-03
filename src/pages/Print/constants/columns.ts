@@ -52,14 +52,6 @@ export const sfp_columns: BaseColumn[] = [
     sortable: false,
   },
   {
-    name: 'sched',
-    required: true,
-    label: 'Schedule',
-    align: 'center',
-    field: 'sched',
-    sortable: false,
-  },
-  {
     name: 'action',
     required: true,
     label: 'Action',
