@@ -16,8 +16,10 @@ export const useSFPStore = defineStore(storeName, () => {
         `/fs/financial_position/extract/${brcode}/${cutoffdate}`
       );
 
+      await printLialibitiesFinancialPosition(brcode, cutoffdate);
       await printAssetFinancialPosition(brcode, cutoffdate);
-      // YUNG LIABILITIES NA LANG KAY KERBS
+
+
       return response.data;
     } catch (e) {
       console.log(e);
@@ -59,5 +61,21 @@ export const useSFPStore = defineStore(storeName, () => {
     }
   };
 
-  return { extractStatementOfFinancialPosition, modifyRecord };
+  const printLialibitiesFinancialPosition = async (url: string) => {
+    const response = await api.get(url);
+    return response;
+  };
+
+  const printBalSheetScheduled = async (url: string) => {
+    const response = await api.get(url);
+    return response;
+  };
+
+  return {
+    extractStatementOfFinancialPosition,
+    printAssetFinancialPosition,
+    printLialibitiesFinancialPosition,
+    printBalSheetScheduled,
+    modifyRecord,
+  };
 });
