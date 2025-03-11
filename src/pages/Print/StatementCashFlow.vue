@@ -106,7 +106,31 @@ const printStatement = async () => {
 };
 
 const postStatement = async () => {
-  console.log('post');
+  const formData = {
+    date_from: cashflow.dateFrom,
+    brcode: cashflow.brcode ? cashflow.brcode.trim() : '',
+    UserID: currentUser?.user?.EmpId,
+  };
+
+  try {
+    const response = await cashflowStore.postStatementofCashflow(formData);
+
+    if (response) {
+      await printStatement();
+    }
+
+    $q.notify({
+      type: 'positive',
+      message: `${response?.data?.message}`,
+    });
+  } catch (err: any) {
+    $q.notify({
+      type: 'negative',
+      message: `${err?.response?.data?.message || 'An Error Occured'}`,
+    });
+  }
+  loading.value = false;
+  return;
 };
 
 const validate = () => {
@@ -144,7 +168,7 @@ const confirmAction = (type: string) => {
       if (is_not_valid) {
         return;
       }
-
+      loading.value = true;
       switch (type) {
         case 'Extract':
           extract();
