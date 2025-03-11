@@ -6,7 +6,7 @@ import { ref, onMounted, reactive } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
-import BranchAndCutif from 'src/components/BranchAndCutoff.vue';
+import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import useUGPStore from 'src/stores/print-store/ugp-store';
 
 const $q = useQuasar();
@@ -52,10 +52,10 @@ const extract = async () => {
   const brcode = ugp.brcode;
 
   try {
-    const response = await ugpStore.extract(brcode, month, year);
+    const response = await ugpStore.extract(brcode.trim(), month, year);
     if (response.status === 200) {
       const openUGPPrint = response.request.responseURL;
-      window.open(openUGPPrint, '_blank');
+      window.open(openUGPPrint, `ugp_analysis_${brcode}_${month}_${year}`);
     }
   } catch (error: any) {
     $q.notify({
@@ -72,7 +72,7 @@ const extract = async () => {
     <PageTittle />
     <CardCntainer>
       <div class="row">
-        <BranchAndCutif
+        <BranchAndCutoff
           :data="ugp"
           :branchLoading="branchLoading"
           :optionBranch="optionBranch"
