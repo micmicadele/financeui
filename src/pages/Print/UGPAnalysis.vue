@@ -59,11 +59,11 @@ const extract = async () => {
     }
   } catch (error: any) {
     $q.notify({
-      message: `${error.response.data.message}`,
+      message: 'Current Record Empty!',
       type: 'negative',
     });
   }
-  isExtract.value = true;
+  isExtract.value = false;
 };
 </script>
 
