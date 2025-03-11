@@ -5,11 +5,15 @@ import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
 import useCRMStore from 'src/stores/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import { useQuasar } from 'quasar';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useCRJStore } from 'src/stores/AccountsReceivable/CRJ/crj-store';
+import { crj_columns } from './constants/columns';
 
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 
+const $q = useQuasar();
+const rows = ref([]);
 const crjStore = useCRJStore();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -21,6 +25,7 @@ const crjData = reactive({
   contract_no: '',
 });
 
+const filter = ref('');
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
 const crmStore = useCRMStore();
@@ -46,8 +51,32 @@ const optionBranch = reactive({
   model: crjData,
 });
 
-const extract = () => {
-  console.log('extract');
+const extract = async () => {
+  const data_check = [
+    { name: 'branch code', value: crjData.brcode },
+    { name: 'date from', value: crjData.dateFrom },
+    { name: 'date to', value: crjData.dateTo },
+  ];
+
+  for (const check of data_check) {
+    if (check.value == null || check.value == '') {
+      $q.notify({
+        message: 'Please provide ' + check.name + '.',
+        type: 'negative',
+      });
+
+      return;
+    }
+  }
+
+  const formData = {
+    brcode: crjData.brcode.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+
+  const response = await crjStore.extractionCRJ(formData);
+  rows.value = response;
 };
 
 const print = async () => {
@@ -64,14 +93,34 @@ const print = async () => {
   }
 };
 
-const post = () => {
-  console.log('post');
+const post = async () => {
+  const formData = {
+    brcode: crjData.brcode.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+
+  try {
+    await crjStore.postCRJ(formData);
+  } catch (e) {
+    console.log(e);
+  }
 };
-const unpost = () => {
-  console.log('unpost');
+
+const unpost = async () => {
+  const formData = {
+    brcode: crjData.brcode.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+
+  try {
+    await crjStore.unpostCRJ(formData);
+  } catch (e) {
+    console.log(e);
+  }
 };
 </script>
-
 <template>
   <PageWrapper>
     <PageTittle />
@@ -122,5 +171,43 @@ const unpost = () => {
         </div>
       </div>
     </CardCntainer>
+
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="crj_columns"
+      row-key="uid"
+      :filter="filter"
+      :loading="isExtract"
+      :rows-per-page-options="[5, 10]"
+      no-data-label="No Records Available."
+      v-if="rows.length > 0"
+    >
+      <template v-slot:top>
+        <q-space />
+        <q-input dense debounce="300" v-model="filter" placeholder="Search">
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </template>
+
+      <!-- <template v-slot:body-cell-action="props">
+          <q-td>
+            <q-btn
+              dense
+              round
+              flat
+              icon="print"
+              align="right"
+              @click="print(props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                Print
+              </q-tooltip>
+            </q-btn>
+          </q-td>
+        </template> -->
+    </q-table>
   </PageWrapper>
 </template>
