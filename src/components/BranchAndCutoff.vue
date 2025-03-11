@@ -14,7 +14,7 @@ const handleBranchOnChange = (branch) => {
 </script>
 <template>
   <SelectFilter
-    design="col-xs-12 col-md-4 q-px-sm "
+    design="col-xs-12 col-md-6 q-px-sm "
     :optionProps="optionBranch"
     :action="handleBranchOnChange"
     icon="location_on"
@@ -22,14 +22,8 @@ const handleBranchOnChange = (branch) => {
     :loading="branchLoading"
   />
 
-  <div class="col-xs-12 col-md-4 q-px-sm">
-    <q-input
-      filled
-      use-input
-      fill-input
-      v-model="data.dateFrom"
-      label="Date From"
-    >
+  <div class="col-xs-12 col-md-6 q-px-sm">
+    <q-input outlined use-input fill-input v-model="data.dateFrom" label="Date">
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">

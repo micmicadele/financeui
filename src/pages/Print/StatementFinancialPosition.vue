@@ -231,31 +231,6 @@ const printSched = async (acctcode: string) => {
 
 const showModify = (choice: number) => {
   formdata.choice = choice;
-
-  $q.dialog({
-    title: choice == 1 ? 'ADD RECORD' : 'DELETE RECORD',
-    message: 'Enter dv number: ',
-    prompt: {
-      model: formdata.dvno,
-      type: 'text',
-    },
-    cancel: true,
-    persistent: true,
-  }).onOk(async (dvnumber) => {
-    formdata.dvno = dvnumber;
-    const response = await sfpStore.modifyRecord(formdata);
-
-    const { status, message } = response;
-
-    if (status == 201) {
-      print();
-    } else {
-      $q.notify({
-        message: message,
-        type: 'negative',
-      });
-    }
-  });
 };
 
 onMounted(async () => {
