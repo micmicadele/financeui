@@ -24,7 +24,20 @@ const useCashFlowStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { extractStatementOfCashflow, printStatementOfCashflow };
+  const postStatementofCashflow = async (formData: object) => {
+    const response = await api.post(
+      'financial-statement/post-statement',
+      formData
+    );
+
+    return response;
+  };
+
+  return {
+    extractStatementOfCashflow,
+    printStatementOfCashflow,
+    postStatementofCashflow,
+  };
 });
 
 export default useCashFlowStore;

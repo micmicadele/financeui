@@ -207,19 +207,5 @@ onMounted(async () => {
         </q-expansion-item>
       </div>
     </q-list>
-
-    <div style="position: absolute; bottom: 0; width: 100%">
-      <q-separator width="100%" />
-      <q-card>
-        <q-card-section class="q-flex q-items-center">
-          <q-avatar size="15px">
-            <!-- <img src="../assets/copyright.png" /> -->
-          </q-avatar>
-          <span class="text-caption text-bold text-size-sm">
-            Eternal Gardens MIS {{ new Date().getFullYear() }}
-          </span>
-        </q-card-section>
-      </q-card>
-    </div>
   </q-scroll-area>
 </template>

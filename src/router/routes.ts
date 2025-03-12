@@ -58,10 +58,9 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/settings/menu-creator',
         name: 'finance-route-menu-creator-page',
-
         meta: {
           requiresAuth: true,
-          menu_creator_show: true,
+          menu_creator_show: false,
           groupName: 'Settings',
           parentMenu: 'Menu Creator',
           show: true,
