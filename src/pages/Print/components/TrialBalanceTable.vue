@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { toRefs } from 'vue';
-import { TrialBalanceTable } from '../constants/interface';
+import { TrialBalanceTable, TrialBalanceTotal } from '../constants/interface';
 import { tb_columns } from '../constants/columns';
 
 const props = defineProps<{
   data: TrialBalanceTable[];
+  total?: TrialBalanceTotal;
 }>();
 const { data } = toRefs(props);
 const $q = useQuasar();
@@ -17,7 +18,8 @@ const $q = useQuasar();
     :rows="data"
     :columns="tb_columns"
     row-key="acctcode"
-    :rows-per-page-options="[10, 20, 50]"
+    virtual-scroll
+    :pagination="{ rowsPerPage: 0 }"
     no-data-label="No Records Available."
   >
     <template v-slot:header="props">
@@ -43,6 +45,27 @@ const $q = useQuasar();
           {{ props.row.acctcode }}<br />{{ props.row.acctname }}
         </div>
       </q-td>
+    </template>
+    <template v-slot:bottom-row>
+      <q-tr>
+        <q-td class="text-left">
+          <strong>Total:</strong>
+        </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tcoa_debit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tcoa_credit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tcrj_debit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tcrj_credit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tcrb_debit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tcrb_credit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tsj_debit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tsj_credit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tdv_debit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tdv_credit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tjv_debit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tjv_credit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tend_debit }} </q-td>
+        <q-td class="text-right font-bold"> {{ total?.tend_credit }} </q-td>
+      </q-tr>
     </template>
   </q-table>
 </template>

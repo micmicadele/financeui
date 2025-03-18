@@ -8,15 +8,16 @@ import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar, exportFile } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import { useTBStore } from 'src/stores/print-store/tb-store';
-import { exportTable, wrapCsvValue } from 'src/hooks/useCsv';
+import { wrapCsvValue } from 'src/hooks/useCsv';
 import { tb_columns } from './constants/columns';
-import { TrialBalanceTable } from './constants/interface';
+import { TrialBalanceTable, TrialBalanceTotal } from './constants/interface';
 import TrialBalanceTableDisplay from './components/TrialBalanceTable.vue';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const tbStore = useTBStore();
 const tableData = ref<TrialBalanceTable[]>([]);
+const tableTotals = ref<TrialBalanceTotal>();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const isExtract = ref(false);
 const ugp = reactive({
@@ -59,11 +60,13 @@ const extract = async () => {
     eoy: '',
   };
 
-  const list = await tbStore.extractTrialBalance(fromData);
+  const response = await tbStore.extractTrialBalance(fromData);
+  const { list, total } = response;
   if (list.length == 0) {
     $q.notify({ message: 'No data found', type: 'negative' });
   }
 
+  tableTotals.value = total;
   tableData.value = list;
   $q.loading.hide();
 };
@@ -255,6 +258,6 @@ const print = async () => {
         </q-btn-group>
       </div>
     </CardCntainer>
-    <TrialBalanceTableDisplay :data="tableData" />
+    <TrialBalanceTableDisplay :data="tableData" :total="tableTotals" />
   </PageWrapper>
 </template>
