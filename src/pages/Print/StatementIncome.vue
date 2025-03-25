@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import StatementIncomeTable from './components/StatementIncomeTable.vue';
 import { ref, onMounted, reactive } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useSOIStore } from 'src/stores/print-store/soi-store';
+import LoadingComponent from 'src/components/LoadingComponent.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
-import BranchAndCutif from 'src/components/BranchAndCutoff.vue';
+import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import { Schedule, StatementIncomeForm } from './constants/interface';
 
 const $q = useQuasar();
@@ -107,45 +108,33 @@ const print = async () => {
 <template>
   <PageWrapper>
     <PageTittle />
-    <CardCntainer>
-      <div class="row q-gutter-sm">
-        <BranchAndCutif
+    <CardContainer>
+      <div class="row">
+        <BranchAndCutoff
           :data="income"
           :branchLoading="branchLoading"
           :optionBranch="optionBranch"
         />
+      </div>
+      <div align="right" class="q-gutter-md">
         <q-btn
-          class="col q-ma-sm"
+          class="q-ma-sm"
           label="PRINT"
           color="green"
           icon="print"
           @click="print"
-          :loading="isExtract"
         >
           <q-tooltip> PRINT ALL </q-tooltip>
         </q-btn>
       </div>
-
-      <!-- <div class="q-gutter-y-md column items-start col-xs-12 col-md-12 q-px-sm">
-        <q-btn-group push>
-          <q-btn
-            push
-            label="PRINT"
-            color="green"
-            icon="print"
-            @click="print"
-            :loading="isExtract"
-          >
-          </q-btn>
-        </q-btn-group>
-      </div> -->
-    </CardCntainer>
-
-    <StatementIncomeTable
-      v-show="showTable"
-      :data="soiTable"
-      @print="printSched"
-      @printall="print"
-    />
+    </CardContainer>
+    <CardContainer v-show="showTable">
+      <StatementIncomeTable
+        :data="soiTable"
+        @print="printSched"
+        @printall="print"
+      />
+    </CardContainer>
+    <LoadingComponent :isLoading="isExtract" />
   </PageWrapper>
 </template>

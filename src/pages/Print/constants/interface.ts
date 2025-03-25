@@ -68,3 +68,20 @@ export interface TrialBalanceTable {
   end_debit: number;
   end_credit: number;
 }
+
+export interface TrialBalanceTotal {
+  tcoa_debit: number | string;
+  tcoa_credit: number | string;
+  tcrj_debit: number | string;
+  tcrj_credit: number | string;
+  tdv_debit: number | string;
+  tdv_credit: number | string;
+  tjv_debit: number | string;
+  tjv_credit: number | string;
+  tsj_debit: number | string;
+  tsj_credit: number | string;
+  tcrb_debit: number | string;
+  tcrb_credit: number | string;
+  tend_debit: number | string;
+  tend_credit: number | string;
+}

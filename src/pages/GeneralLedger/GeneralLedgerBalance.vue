@@ -70,7 +70,12 @@ const optionBranch = reactive({
 
 const filterRows = computed(() => {
   return rows.value.filter((row: any) => {
-    return row.acctcode.includes(tableModel.accountCode) || row.acctname.toLowerCase().includes(tableModel.accountCode.toLocaleLowerCase());
+    return (
+      row.acctcode.includes(tableModel.accountCode) ||
+      row.acctname
+        .toLowerCase()
+        .includes(tableModel.accountCode.toLocaleLowerCase())
+    );
   });
 });
 const filteredAccountList = computed(() => {
@@ -159,6 +164,7 @@ const extract = async () => {
       ///Posted
       if (response?.data.success == false) {
         isExtracting.value = false;
+        isLoading.value = false;
         notify.danger(response?.data.message);
         return;
       }
@@ -176,13 +182,18 @@ const extract = async () => {
         message: `${response?.data.message}`,
         type: 'positive',
       });
+      isExtracting.value = false;
+      isLoading.value = false;
     } else {
+      isExtracting.value = false;
+      isLoading.value = false;
       $q.notify({
         message: "'Please fill all required details'",
         type: 'negative',
       });
     }
   } catch (error: any) {
+    isExtracting.value = false;
     $q.notify({
       message: error.response?.data?.message || 'An unexpected error occurred.',
       type: 'negative',
@@ -241,7 +252,6 @@ const saveChartDetails = async (details: any) => {
   } catch (error) {
     notify.danger('An unexpected error occurred.');
   }
-
 };
 
 const print = async () => {
@@ -261,7 +271,7 @@ const print = async () => {
         type: 'negative',
       });
     }
-  } catch (error) { }
+  } catch (error) {}
 
   isPrinting.value = false;
 };
@@ -274,19 +284,43 @@ const print = async () => {
     <PageTittle />
     <CardCntainer>
       <div class="row">
-        <SelectFilter design="col-xs-12 col-md-6 q-px-sm " :optionProps="optionBranch" :action="handleBranchOnChange"
-          icon="location_on" :single="false" :loading="branchLoading" />
+        <SelectFilter
+          design="col-xs-12 col-md-6 q-px-sm "
+          :optionProps="optionBranch"
+          :action="handleBranchOnChange"
+          icon="location_on"
+          :single="false"
+          :loading="branchLoading"
+        />
 
-        <q-input required outlined readonly v-model="fsData.dateFrom" class="col-xs-12 col-md-6 q-px-sm q-pb-md"
-          label="Date From" :rules="['date']">
+        <q-input
+          required
+          outlined
+          readonly
+          v-model="fsData.dateFrom"
+          class="col-xs-12 col-md-6 q-px-sm q-pb-md"
+          label="Date From"
+          :rules="['date']"
+        >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer" />
           </template>
-          <q-popup-proxy anchor="center middle" self="center middle" transition-show="scale" transition-hide="scale"
-            v-model="dateFromPopUp">
+          <q-popup-proxy
+            anchor="center middle"
+            self="center middle"
+            transition-show="scale"
+            transition-hide="scale"
+            v-model="dateFromPopUp"
+          >
             <div class="row">
-              <q-date v-model="fsData.dateFrom" mask="YYYY/MM/DD" class="custom-popup" color="green-8" flat
-                @update:model-value="dateFunction" />
+              <q-date
+                v-model="fsData.dateFrom"
+                mask="YYYY/MM/DD"
+                class="custom-popup"
+                color="green-8"
+                flat
+                @update:model-value="dateFunction"
+              />
             </div>
           </q-popup-proxy>
         </q-input>
@@ -294,8 +328,22 @@ const print = async () => {
 
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
         <q-btn-group push>
-          <q-btn push label="EXTRACT" color="green" icon="system_update_alt" @click="extract" :loading="isExtracting" />
-          <q-btn push label="PRINT" color="cyan-7" icon="print" @click="print" :loading="isPrinting" />
+          <q-btn
+            push
+            label="EXTRACT"
+            color="green"
+            icon="system_update_alt"
+            @click="extract"
+            :loading="isExtracting"
+          />
+          <q-btn
+            push
+            label="PRINT"
+            color="cyan-7"
+            icon="print"
+            @click="print"
+            :loading="isPrinting"
+          />
         </q-btn-group>
       </div>
 
@@ -326,40 +374,104 @@ const print = async () => {
     <CardCntainer v-if="isExtracted">
       <div class="q-my-md">
         <font style="padding-left: 10px; font-size: 12px" color="red">
-          <b><i>Note:</i> Entry must be ending balance from previous month and
-            beginning balance of selected cutoff date.</b>
+          <b
+            ><i>Note:</i> Entry must be ending balance from previous month and
+            beginning balance of selected cutoff date.</b
+          >
         </font>
       </div>
 
       <div class="row q-pb-md">
-        <q-select v-model="inputs[0].model" use-input fill-input hide-selected :label="inputs[0].label"
-          :disable="inputs[0].disable || isExtracting || isPrinting" :options="filteredAccountList" :filter="(val: any, update: Function) => {
+        <q-select
+          v-model="inputs[0].model"
+          use-input
+          fill-input
+          hide-selected
+          :label="inputs[0].label"
+          :disable="inputs[0].disable || isExtracting || isPrinting"
+          :options="filteredAccountList"
+          :filter="(val: any, update: Function) => {
             console.log('Filter typed value:', val); update(() => { });
           }
-            " @update:model-value="(val) => { inputs[0].model = val; }
-            " @input-value="setModel" option-label="acctcode" option-value="acctcode" input-debounce="0" emit-value
-          map-options outlined class="col-xs-12 col-md-2 q-px-xs q-pb-md" debounce="300" />
+            "
+          @update:model-value="
+            (val) => {
+              inputs[0].model = val;
+            }
+          "
+          @input-value="setModel"
+          option-label="acctcode"
+          option-value="acctcode"
+          input-debounce="0"
+          emit-value
+          map-options
+          outlined
+          class="col-xs-12 col-md-2 q-px-xs q-pb-md"
+          debounce="300"
+        />
 
-        <q-input readonly outlined class="col-xs-12 col-md-3 q-px-xs q-pb-md" :label="inputs[1].label"
-          v-model="inputs[1].model" />
+        <q-input
+          readonly
+          outlined
+          class="col-xs-12 col-md-3 q-px-xs q-pb-md"
+          :label="inputs[1].label"
+          v-model="inputs[1].model"
+        />
 
-        <q-input outlined class="col-xs-12 col-md-2 q-px-xs q-pb-md" :label="inputs[2].label"
-          v-model="inputs[2].model" />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-2 q-px-xs q-pb-md"
+          :label="inputs[2].label"
+          v-model="inputs[2].model"
+        />
 
-        <q-input outlined class="col-xs-12 col-md-2 q-px-xs q-pb-md" :label="inputs[3].label" v-model="inputs[3].model"
-          type="number" step="0.1" />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-2 q-px-xs q-pb-md"
+          :label="inputs[3].label"
+          v-model="inputs[3].model"
+          type="number"
+          step="0.1"
+        />
 
-        <q-input outlined class="col-xs-12 col-md-2 q-px-xs q-pb-md" :label="inputs[4].label" v-model="inputs[4].model"
-          type="number" />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-2 q-px-xs q-pb-md"
+          :label="inputs[4].label"
+          v-model="inputs[4].model"
+          type="number"
+        />
 
-        <q-btn dense size="md" class="col-xs-12 col-md-1 q-px-none q-mb-md" color="green" icon="add" type="submit"
-          :isLoading="isLoading" :disable="isLoading" step="0.1" @click="addChart()" />
-
+        <q-btn
+          dense
+          size="md"
+          class="col-xs-12 col-md-1 q-px-none q-mb-md"
+          color="green"
+          icon="add"
+          type="submit"
+          :isLoading="isLoading"
+          :disable="isLoading"
+          step="0.1"
+          @click="addChart()"
+        />
       </div>
 
-      <q-table v-if="isExtracted" :rows="filterRows" :columns="bal_columns" row-key="no" :rows-per-page-options="[10]">
+      <q-table
+        v-if="isExtracted"
+        :rows="filterRows"
+        :columns="bal_columns"
+        row-key="no"
+        :rows-per-page-options="[10]"
+      >
         <template v-slot:top>
-          <q-input borderless dense debounce="300" color="primary" v-model="tableModel.accountCode" class="q-ml-auto">
+          <q-input
+            borderless
+            dense
+            debounce="300"
+            color="primary"
+            v-model="tableModel.accountCode"
+            class="q-ml-auto"
+          >
             <template v-slot:append>
               <q-icon name="search" />
             </template>
@@ -370,12 +482,19 @@ const print = async () => {
           <q-tr :props="props">
             <q-td v-for="col in props.cols" :key="col.name" :props="props">
               <template v-if="col.name === 'debit' || col.name === 'credit'">
-                <q-input v-model="props.row[col.name]" type="number" :disable="isExtracting || isPrinting" outlined
-                  dense class="q-mt-md" @blur="
+                <q-input
+                  v-model="props.row[col.name]"
+                  type="number"
+                  :disable="isExtracting || isPrinting"
+                  outlined
+                  dense
+                  class="q-mt-md"
+                  @blur="
                     () => {
                       updateAmount(props.row, col.name);
                     }
-                  " />
+                  "
+                />
               </template>
               <template v-else>
                 {{ props.row[col.field] }}
