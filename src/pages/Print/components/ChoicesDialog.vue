@@ -21,8 +21,6 @@ const buttonType = (type) => {
 
   dialog.value.show = false;
 };
-
-console.log(dialog.value.brcode);
 </script>
 <template>
   <!--Confirmation Dialog-->
