@@ -30,7 +30,7 @@ const buttonType = (type) => {
         <div class="row">
           <q-space />
           <div class="text-small text-bold text-center q-mt-sm q-mr-md">
-            STATEMENT OF FINACIAL POSITION TO PRINT?
+            STATEMENT OF FINANCIAL POSITION TO PRINT?
           </div>
           <q-space />
           <q-btn
