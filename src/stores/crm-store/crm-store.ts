@@ -41,7 +41,13 @@ const useCRMStore = defineStore(storeName, () => {
     date_from: string,
     date_to: string
   ) => {
-    const response = await api.get(`crm/lot/${brcode}/${date_from}/${date_to}`);
+    // const response = await api.get(`crm/lot/${brcode}/${date_from}/${date_to}`);
+    // const response = await api.get(
+    //   `crm/head-office/crm-print-5/${brcode}/${date_from}/${date_to}`
+    // );
+    const response = await api.get(
+      `crm/branch/crm-print-1/${brcode}/${date_from}/${date_to}`
+    );
     return response;
   };
 
@@ -52,16 +58,42 @@ const useCRMStore = defineStore(storeName, () => {
     empid: string | number
   ) => {
     const response = await api.get(
-      `crm/summary/${brcode}/${date_from}/${date_to}/${empid}`
+      `crm/branch/crm-print-3/${brcode}/${date_from}/${date_to}/${empid}`
     );
     return response;
   };
+
+  const printEPI = async (
+    brcode: string | number,
+    date_from: string,
+    date_to: string,
+    empid: string | number
+  ) => {
+    const response = await api.get(
+      `crm/branch/crm-epi/${brcode}/${date_from}/${date_to}/${empid}`
+    );
+    return response;
+  };
+
   const printCRMExp = async (
     brcode: string | number,
     date_from: string,
     date_to: string
   ) => {
-    const response = await api.get(`crm/exp/${brcode}/${date_from}/${date_to}`);
+    const response = await api.get(
+      `crm/branch/crm-expn/${brcode}/${date_from}/${date_to}`
+    );
+    return response;
+  };
+
+  const printCRMPlan = async (
+    brcode: string | number,
+    date_from: string,
+    date_to: string
+  ) => {
+    const response = await api.get(
+      `crm/branch/crm-print-2/${brcode}/${date_from}/${date_to}`
+    );
     return response;
   };
 
@@ -71,7 +103,7 @@ const useCRMStore = defineStore(storeName, () => {
     date_to: string
   ) => {
     const response = await api.get(
-      `crm/checker/${brcode}/${date_from}/${date_to}`
+      `crm/branch/crm-print-4/${brcode}/${date_from}/${date_to}`
     );
     return response;
   };
@@ -87,6 +119,8 @@ const useCRMStore = defineStore(storeName, () => {
     printCRMSummary,
     printCRMExp,
     printCRMChecker,
+    printEPI,
+    printCRMPlan,
   };
 });
 export default useCRMStore;
