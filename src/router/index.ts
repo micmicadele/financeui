@@ -10,7 +10,7 @@ import {
 
 import routes from './routes';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { Dialog } from 'quasar';
+import { Dialog, SessionStorage } from 'quasar';
 
 /*
  * If not building with SSR mode, you can
@@ -42,7 +42,7 @@ export default route(function (/* { store, ssrContext } */) {
     const authStore = useAuthStore();
     const menu_code = ref([]);
     const userid = ref<string | null>();
-
+    const company = ref<string | null>('');
     const path = to.path;
 
     if (path.includes('/user')) {
@@ -50,16 +50,14 @@ export default route(function (/* { store, ssrContext } */) {
 
       try {
         await authStore.getUser(userid.value);
-
-        next({ name: 'finance-route-dashboard-page' });
-      } catch (error) {
-        console.log(error);
+        next(true);
+      } catch (err) {
         next({ name: 'finance-route-error-page-main' });
       }
     } else {
       const current_user = <any>authStore.getSessionStorage();
-
-      userid.value = current_user.user.EmpId;
+      company.value = SessionStorage.getItem('company');
+      userid.value = current_user?.user?.EmpId;
     }
 
     // Check if the route requires authentication
@@ -71,10 +69,12 @@ export default route(function (/* { store, ssrContext } */) {
 
       if (menu_code.value.length > 0) {
         const result = menu_code.value.filter(
-          (menu: { code: string }) => menu.code === to.meta.NavCode
+          (menu: { code: string }) =>
+            menu.code === to.meta.NavCode &&
+            (to.meta.role === company.value || to.meta.role === 'all')
         );
         if (result.length > 0 || to.meta.NavCode == '000-01') {
-          next(); // Proceed with navigation if the user has access
+          next(true); // Proceed with navigation if the user has access
         } else {
           try {
             await Dialog.create({

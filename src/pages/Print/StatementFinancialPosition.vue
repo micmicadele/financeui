@@ -250,12 +250,14 @@ onMounted(async () => {
     <PageTittle />
 
     <CardContainer>
-      <div class="row q-gutter-sm">
+      <div class="row">
         <BranchAndCutoff
           :data="formdata"
           :branchLoading="branchLoading"
           :optionBranch="optionBranch"
         />
+      </div>
+      <div align="right" class="q-gutter-md">
         <q-btn
           class="col q-ma-sm"
           label="PRINT"

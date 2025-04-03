@@ -137,8 +137,6 @@ const view = async () => {
 
 <template>
   <PageWrapper>
-    <LoadingComponent :isLoading="isLoading" />
-
     <PageTittle />
     <CardCntainer>
       <div class="row">
@@ -233,7 +231,6 @@ const view = async () => {
             color="green"
             icon="visibility"
             @click="view"
-            :loading="isViewing"
           >
           </q-btn>
         </q-btn-group>
@@ -243,6 +240,7 @@ const view = async () => {
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />
     <ModalDialog :dialog="modalDialogProps"> </ModalDialog>
+    <LoadingComponent :isLoading="isLoading" />
   </PageWrapper>
 </template>
 src/hooks/models

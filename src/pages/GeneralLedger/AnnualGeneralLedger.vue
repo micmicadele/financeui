@@ -78,7 +78,7 @@ const view = async () => {
     if (fssData.brcode && fssData.yearFrom) {
       const response = await fsStore.viewAnnualLedger(formData);
       const openPrint = response?.request.responseURL;
-      window.open(openPrint, 'annualGL');
+      window.open(openPrint, 'annual-general-ledger', 'width=800,height=600');
     } else {
       $q.notify({
         message: 'Please fill all required details',
@@ -95,17 +95,35 @@ const view = async () => {
 
 <template>
   <PageWrapper>
-    <LoadingComponent :isLoading="isLoading" />
     <PageTittle />
     <CardCntainer>
       <div class="row">
-        <SelectFilter design="col-xs-12 col-md-6 q-px-sm " :optionProps="optionBranch" :action="handleBranchOnChange"
-          icon="location_on" :single="false" :loading="branchLoading" />
+        <SelectFilter
+          design="col-xs-12 col-md-6 q-px-sm "
+          :optionProps="optionBranch"
+          :action="handleBranchOnChange"
+          icon="location_on"
+          :single="false"
+          :loading="branchLoading"
+        />
 
-        <q-select outlined class="col-xs-12 col-md-6 q-px-sm q-pb-md" :options="yearOptions" label="Year"
-          v-model="fssData.yearFrom" option-label="label" option-value="value" emit-value map-options lazy-rules :rules="[
-            (val) => (val !== null && val !== undefined && val !== '') || 'Year is Required'
-          ]">
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-px-sm q-pb-md"
+          :options="yearOptions"
+          label="Year"
+          v-model="fssData.yearFrom"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+          lazy-rules
+          :rules="[
+            (val) =>
+              (val !== null && val !== undefined && val !== '') ||
+              'Year is Required',
+          ]"
+        >
           <template v-slot:prepend>
             <q-icon name="event" />
           </template>
@@ -113,9 +131,10 @@ const view = async () => {
       </div>
 
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
-        <q-btn push label="VIEW" color="green" icon="visibility" @click="view" :loading="isViewing">
+        <q-btn push label="PRINT" color="green" icon="print" @click="view">
         </q-btn>
       </div>
     </CardCntainer>
   </PageWrapper>
+  <LoadingComponent :isLoading="isLoading" />
 </template>

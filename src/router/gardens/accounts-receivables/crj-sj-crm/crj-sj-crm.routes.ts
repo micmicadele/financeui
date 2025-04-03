@@ -6,7 +6,7 @@ export const crjsjcrm: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Cash Receipts Journal',
         NavCode: '200-01-01',
         show: true,
@@ -25,7 +25,7 @@ export const crjsjcrm: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Sales Journal',
         NavCode: '200-01-02',
         show: true,
@@ -44,7 +44,7 @@ export const crjsjcrm: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Contract Receivable Monitoring',
         NavCode: '200-01-03',
         show: true,
