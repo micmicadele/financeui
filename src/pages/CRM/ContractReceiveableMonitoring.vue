@@ -110,6 +110,8 @@ const extract = () => {
           message: `${response.data.message}`,
           type: 'positive',
         });
+
+        await hanlePrint();
       }
     } catch (error: any) {
       $q.notify({
@@ -130,100 +132,100 @@ const extract = () => {
   confirmDialogProps.icon = 'question_mark';
   confirmDialogProps.action = async () => await handleAction();
 };
-const print = async () => {
-  const handleAction = async () => {
-    if (!validations()) return;
-    const startDate = crmData.dateFrom.replace(/\//g, '-');
-    const endDate = crmData.dateTo.replace(/\//g, '-');
 
-    try {
-      pageLoading(true);
-      isPrinting.value = true;
-      disableButton.value = true;
+const hanlePrint = async () => {
+  if (!validations()) return;
+  const startDate = crmData.dateFrom.replace(/\//g, '-');
+  const endDate = crmData.dateTo.replace(/\//g, '-');
 
-      const printRequests = [
-        {
-          name: 'CRM Lot',
-          request: crmStore.printCRMLot(crmData.brcode, startDate, endDate),
-        },
-        {
-          name: 'CRM Summary',
-          request: crmStore.printCRMSummary(
-            crmData.brcode,
-            startDate,
-            endDate,
-            currentUser.user.EmpId
-          ),
-        },
-        {
-          name: 'EPI Report',
-          request: crmStore.printEPI(
-            crmData.brcode,
-            startDate,
-            endDate,
-            currentUser.user.EmpId
-          ),
-        },
-        {
-          name: 'CRM Expansion',
-          request: crmStore.printCRMExp(crmData.brcode, startDate, endDate),
-        },
-        {
-          name: 'CRM Checker',
-          request: crmStore.printCRMChecker(crmData.brcode, startDate, endDate),
-        },
-        {
-          name: 'CRM Plan',
-          request: crmStore.printCRMPlan(crmData.brcode, startDate, endDate),
-        },
-      ];
+  try {
+    pageLoading(true);
+    isPrinting.value = true;
+    disableButton.value = true;
 
-      const responses = await Promise.allSettled(
-        printRequests.map((p) => p.request)
-      );
+    const printRequests = [
+      {
+        name: 'CRM Lot',
+        request: crmStore.printCRMLot(crmData.brcode, startDate, endDate),
+      },
+      {
+        name: 'CRM Summary',
+        request: crmStore.printCRMSummary(
+          crmData.brcode,
+          startDate,
+          endDate,
+          currentUser.user.EmpId
+        ),
+      },
+      {
+        name: 'EPI Report',
+        request: crmStore.printEPI(
+          crmData.brcode,
+          startDate,
+          endDate,
+          currentUser.user.EmpId
+        ),
+      },
+      {
+        name: 'CRM Expansion',
+        request: crmStore.printCRMExp(crmData.brcode, startDate, endDate),
+      },
+      {
+        name: 'CRM Checker',
+        request: crmStore.printCRMChecker(crmData.brcode, startDate, endDate),
+      },
+      {
+        name: 'CRM Plan',
+        request: crmStore.printCRMPlan(crmData.brcode, startDate, endDate),
+      },
+    ];
 
-      responses.forEach((result, index) => {
-        const { name } = printRequests[index]; // Get the corresponding print type name
-        const delay = index * 1200; // Add a delay (e.g., 500ms for each notification)
+    const responses = await Promise.allSettled(
+      printRequests.map((p) => p.request)
+    );
 
-        setTimeout(() => {
-          if (result.status === 'fulfilled') {
-            const url = result.value.request.responseURL;
+    responses.forEach((result, index) => {
+      const { name } = printRequests[index]; // Get the corresponding print type name
+      const delay = index * 1200; // Add a delay (e.g., 500ms for each notification)
 
-            if (url) {
-              window.open(url, '_blank');
-              success(`${name} report printed successfully.`);
-            } else {
-              danger(`No records found for ${name}.`);
-            }
+      setTimeout(() => {
+        if (result.status === 'fulfilled') {
+          const url = result.value.request.responseURL;
+
+          if (url) {
+            window.open(url, '_blank');
+            success(`${name} report printed successfully.`);
           } else {
-            // Get the error message from the API response
-            const errorMessage =
-              result.reason?.response?.data?.message ||
-              'Unknown error occurred';
-            console.error(`Print request for ${name} failed:`, result.reason);
-            danger(`Failed to fetch ${name}: ${errorMessage}`);
+            danger(`No records found for ${name}.`);
           }
-        }, delay);
-      });
-    } catch (error: any) {
-      // Capture any global errors, including network issues
-      console.error('Error during printing:', error);
-      danger(
-        `An error occurred while fetching print data: ${
-          error.message || 'Unknown error'
-        }`
-      );
-    } finally {
-      disableButton.value = false;
-      isPrinting.value = false;
-      pageLoading(false);
-    }
-  };
+        } else {
+          // Get the error message from the API response
+          const errorMessage =
+            result.reason?.response?.data?.message || 'Unknown error occurred';
+          console.error(`Print request for ${name} failed:`, result.reason);
+          danger(`Failed to fetch ${name}: ${errorMessage}`);
+        }
+      }, delay);
+    });
+  } catch (error: any) {
+    // Capture any global errors, including network issues
+    console.error('Error during printing:', error);
+    danger(
+      `An error occurred while fetching print data: ${
+        error.message || 'Unknown error'
+      }`
+    );
+  } finally {
+    disableButton.value = false;
+    isPrinting.value = false;
+    pageLoading(false);
+  }
+};
+const print = async () => {
   confirmDialogProps.icon = 'print';
   confirmDialogProps.show = true;
   confirmDialogProps.title = 'Are you sure you want to print?';
-  confirmDialogProps.action = async () => await handleAction();
+  confirmDialogProps.action = async () => await hanlePrint();
 };
 
 const addRecall = () => {
