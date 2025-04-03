@@ -13,20 +13,14 @@ export const useNotify = () => {
     });
   };
 
-  const notifyObj = {
-    timeout: 3000,
-    progress: true,
-  };
   const success = (message) => {
     $q.notify({
-      ...notifyObj,
       message: message,
       type: 'positive',
     });
   };
   const danger = (message) => {
     $q.notify({
-      ...notifyObj,
       message: message,
       type: 'negative',
     });
@@ -34,9 +28,17 @@ export const useNotify = () => {
   const warning = (message) => {
     $q.notify({
       message: message,
-      ...notifyObj,
+
       type: 'warning',
     });
+  };
+
+  const pageLoading = (isloading, message = '') => {
+    isloading
+      ? $q.loading.show({
+          message: message ? message : 'Loading please wait ...',
+        })
+      : $q.loading.hide();
   };
 
   return {
@@ -44,5 +46,6 @@ export const useNotify = () => {
     success,
     danger,
     warning,
+    pageLoading,
   };
 };

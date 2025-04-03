@@ -10,6 +10,7 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar } from 'quasar';
+import { useNotify } from 'src/hooks/useNotify';
 
 const crmStore = useCRMStore();
 const authStore = useAuthStore();
@@ -68,11 +69,29 @@ const optionBranch = reactive({
 });
 
 const handleBranchOnChange = (data: any) => {
-  console.log(data);
-  crmData.brcode = data.brcode;
+  crmData.brcode = data.brcode ? data.brcode.trim() : '';
+  console.log(crmData.brcode);
 };
+const { success, danger, pageLoading } = useNotify();
 
+const validations = () => {
+  if (!crmData.brcode) {
+    danger('Please select a branch.');
+    return false;
+  }
+  if (!crmData.dateFrom) {
+    danger('Please select a start date.');
+    return false;
+  }
+  if (!crmData.dateTo) {
+    danger('Please select an end date.');
+    return false;
+  }
+  return true;
+};
 const extract = () => {
+  if (!validations()) return;
+
   const handleAction = async () => {
     const fromData = {
       contract_no: crmData.contract_no,
@@ -91,6 +110,8 @@ const extract = () => {
           message: `${response.data.message}`,
           type: 'positive',
         });
+
+        await hanlePrint();
       }
     } catch (error: any) {
       $q.notify({
@@ -103,6 +124,7 @@ const extract = () => {
     isExtract.value = false;
     disableButton.value = false;
   };
+
   console.log('extract');
   confirmDialogProps.show = true;
   confirmDialogProps.title =
@@ -110,44 +132,100 @@ const extract = () => {
   confirmDialogProps.icon = 'question_mark';
   confirmDialogProps.action = async () => await handleAction();
 };
+
+const hanlePrint = async () => {
+  if (!validations()) return;
+  const startDate = crmData.dateFrom.replace(/\//g, '-');
+  const endDate = crmData.dateTo.replace(/\//g, '-');
+
+  try {
+    pageLoading(true);
+    isPrinting.value = true;
+    disableButton.value = true;
+
+    const printRequests = [
+      {
+        name: 'CRM Lot',
+        request: crmStore.printCRMLot(crmData.brcode, startDate, endDate),
+      },
+      {
+        name: 'CRM Summary',
+        request: crmStore.printCRMSummary(
+          crmData.brcode,
+          startDate,
+          endDate,
+          currentUser.user.EmpId
+        ),
+      },
+      {
+        name: 'EPI Report',
+        request: crmStore.printEPI(
+          crmData.brcode,
+          startDate,
+          endDate,
+          currentUser.user.EmpId
+        ),
+      },
+      {
+        name: 'CRM Expansion',
+        request: crmStore.printCRMExp(crmData.brcode, startDate, endDate),
+      },
+      {
+        name: 'CRM Checker',
+        request: crmStore.printCRMChecker(crmData.brcode, startDate, endDate),
+      },
+      {
+        name: 'CRM Plan',
+        request: crmStore.printCRMPlan(crmData.brcode, startDate, endDate),
+      },
+    ];
+
+    const responses = await Promise.allSettled(
+      printRequests.map((p) => p.request)
+    );
+
+    responses.forEach((result, index) => {
+      const { name } = printRequests[index]; // Get the corresponding print type name
+      const delay = index * 1200; // Add a delay (e.g., 500ms for each notification)
+
+      setTimeout(() => {
+        if (result.status === 'fulfilled') {
+          const url = result.value.request.responseURL;
+
+          if (url) {
+            window.open(url, '_blank');
+            success(`${name} report printed successfully.`);
+          } else {
+            danger(`No records found for ${name}.`);
+          }
+        } else {
+          // Get the error message from the API response
+          const errorMessage =
+            result.reason?.response?.data?.message || 'Unknown error occurred';
+          console.error(`Print request for ${name} failed:`, result.reason);
+          danger(`Failed to fetch ${name}: ${errorMessage}`);
+        }
+      }, delay);
+    });
+  } catch (error: any) {
+    // Capture any global errors, including network issues
+    console.error('Error during printing:', error);
+    danger(
+      `An error occurred while fetching print data: ${
+        error.message || 'Unknown error'
+      }`
+    );
+  } finally {
+    disableButton.value = false;
+    isPrinting.value = false;
+    pageLoading(false);
+  }
+};
 const print = async () => {
-  const from = crmData.dateFrom.replace(/\//g, '-');
-  const to = crmData.dateTo.replace(/\//g, '-');
-  isPrinting.value = true;
-  disableButton.value = true;
-
-  const printCRMLot = await crmStore.printCRMLot(
-    crmData.brcode?.trim(),
-    from,
-    to
-  );
-
-  const openCRMLot = printCRMLot.request.responseURL;
-
-  // const printCRMSummary = await crmStore.printCRMSummary(
-  //   crmData.brcode,
-  //   from,
-  //   to,
-  //   currentUser.user.EmpId
-  // );
-  // const openCRMSummary = printCRMSummary.request.responseURL;
-
-  // const printCRMExp = await crmStore.printCRMExp(crmData.brcode, from, to);
-  // const openCRMExp = printCRMExp.request.responseURL;
-
-  // const printCRMChecker = await crmStore.printCRMChecker(
-  //   crmData.brcode,
-  //   from,
-  //   to
-  // );
-  // const openCRMChecker = printCRMChecker.request.responseURL;
-
-  window.open(openCRMLot, '_blank');
-  // window.open(openCRMSummary, '_blank');
-  // window.open(openCRMExp, '_blank');
-  // window.open(openCRMChecker, '_blank');
-  disableButton.value = false;
-  isPrinting.value = false;
+  confirmDialogProps.icon = 'print';
+  confirmDialogProps.show = true;
+  confirmDialogProps.title = 'Are you sure you want to print?';
+  confirmDialogProps.action = async () => await hanlePrint();
 };
 
 const addRecall = () => {
