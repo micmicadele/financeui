@@ -16,7 +16,8 @@ export const crjsjcrm: { routes: any[] } = {
         MenuCreatorTitle: 'Cash Receipts Journal',
         icon: 'sticky_note_2',
       },
-      component: () => import('pages/CRJ/CashReceiptJournal.vue'),
+      component: () =>
+        import('pages/Gardens/CRJ-SJ-CRM/CRJ/CashReceiptJournal.vue'),
     },
 
     {
@@ -35,7 +36,7 @@ export const crjsjcrm: { routes: any[] } = {
         MenuCreatorTitle: 'Sales Journal',
         icon: 'sticky_note_2',
       },
-      component: () => import('pages/SJ/SalesJournal.vue'),
+      component: () => import('pages/Gardens/CRJ-SJ-CRM/SJ/SalesJournal.vue'),
     },
 
     {
@@ -54,7 +55,10 @@ export const crjsjcrm: { routes: any[] } = {
         MenuCreatorTitle: 'Contract Receivable Monitoring',
         icon: 'sticky_note_2',
       },
-      component: () => import('pages/CRM/ContractReceiveableMonitoring.vue'),
+      component: () =>
+        import(
+          'pages/Gardens/CRJ-SJ-CRM/CRM/ContractReceiveableMonitoring.vue'
+        ),
     },
   ],
 };

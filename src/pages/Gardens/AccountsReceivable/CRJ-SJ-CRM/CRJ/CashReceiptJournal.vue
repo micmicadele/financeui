@@ -3,16 +3,18 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/crm-store/crm-store';
+import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
+import { useCRJStore } from 'src/stores/gardens/AccountsReceivable/CRJ/crj-store';
 
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 
+const crjStore = useCRJStore();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const isExtract = ref(false);
-const crmData = reactive({
+const crjData = reactive({
   brcode: '',
   dateFrom: '',
   dateTo: '',
@@ -41,15 +43,27 @@ const optionBranch = reactive({
   optionLabel: 'brloc',
   optionValue: 'brcode',
   key: 'brloc',
-  model: crmData,
+  model: crjData,
 });
 
 const extract = () => {
   console.log('extract');
 };
-const print = () => {
-  console.log('print');
+
+const print = async () => {
+  const formData = {
+    brcode: crjData.brcode.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+
+  try {
+    await crjStore.printCRJ(formData);
+  } catch (error) {
+    console.log(error);
+  }
 };
+
 const post = () => {
   console.log('post');
 };
@@ -64,7 +78,7 @@ const unpost = () => {
     <CardCntainer>
       <div class="row">
         <DateRangeAndBranch
-          :data="crmData"
+          :data="crjData"
           :branchLoading="branchLoading"
           :optionBranch="optionBranch"
         />
@@ -105,12 +119,6 @@ const unpost = () => {
               @click="unpost"
             />
           </q-btn-group>
-          <div class="col-xs-12 col-md-12 q-pa-sm">
-            <span class="text-negative text-caption">
-              Note: Please check extracted report before posting this sales
-              journal transactions!</span
-            >
-          </div>
         </div>
       </div>
     </CardCntainer>

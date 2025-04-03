@@ -3,7 +3,7 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/crm-store/crm-store';
+import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import {
   BranchArray,
@@ -14,7 +14,7 @@ import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import { ob_columns } from './constants/columns';
-import useOutstandingBalanceStore from 'src/stores/AccountsReceivable/OutstandingBalance/outstanding-balance';
+import useOutstandingBalanceStore from 'src/stores/gardens/AccountsReceivable/OutstandingBalance/outstanding-balance';
 
 const $q = useQuasar();
 const authStore = useAuthStore();

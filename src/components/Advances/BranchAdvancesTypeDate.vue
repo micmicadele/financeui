@@ -47,7 +47,7 @@ const optionMonths = reactive({
 
   <!-- Type of Advances -->
   <SelectFilter
-    design="col-xs-12 col-md-4 q-px-sm"
+    design="col-xs-12 col-md-3 q-px-sm"
     :optionProps="optionAdvances"
     :action="(e) => handleOnchange(e, 'acctcode')"
     icon="checklist"
@@ -66,7 +66,7 @@ const optionMonths = reactive({
   <!-- Year -->
   <q-select
     outlined
-    class="col-xs-12 col-md-2 q-px-sm"
+    class="col-xs-12 col-md-3 q-px-sm"
     :options="[
       { label: +data.year - 2, value: +data.year - 2 },
       { label: +data.year - 1, value: +data.year - 1 },

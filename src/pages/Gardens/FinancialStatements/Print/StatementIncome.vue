@@ -5,7 +5,7 @@ import CardContainer from 'src/components/CardContainer.vue';
 import StatementIncomeTable from './components/StatementIncomeTable.vue';
 import { ref, onMounted, reactive } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
-import { useSOIStore } from 'src/stores/print-store/soi-store';
+import { useSOIStore } from 'src/stores/gardens/FinancialStatement/print-store/soi-store';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';

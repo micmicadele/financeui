@@ -7,7 +7,7 @@ import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar, exportFile } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
-import { useTBStore } from 'src/stores/print-store/tb-store';
+import { useTBStore } from 'src/stores/gardens/FinancialStatement/print-store/tb-store';
 import { wrapCsvValue } from 'src/hooks/useCsv';
 import { tb_columns } from './constants/columns';
 import { TrialBalanceTable, TrialBalanceTotal } from './constants/interface';

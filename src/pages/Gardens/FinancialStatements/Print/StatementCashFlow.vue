@@ -7,7 +7,7 @@ import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
-import useCashFlowStore from 'src/stores/FinancialStatement/statement-of-cashflow';
+import useCashFlowStore from 'src/stores/gardens/FinancialStatement/print-store/statement-of-cashflow';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 
 const $q = useQuasar();

@@ -4,12 +4,12 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/crm-store/crm-store';
+import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
-import useForwardedBalanceStore from 'src/stores/AccountsReceivable/ForwardedBalance/forwarded-balance';
+import useForwardedBalanceStore from 'src/stores/gardens/AccountsReceivable/ForwardedBalance/forwarded-balance';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
@@ -31,6 +31,9 @@ const confirmDialogProps = reactive({
 
 const advancesData = reactive({
   brcode: '',
+  type: '',
+  month: '',
+  year: new Date().getFullYear(),
 });
 
 const getData = async () => {

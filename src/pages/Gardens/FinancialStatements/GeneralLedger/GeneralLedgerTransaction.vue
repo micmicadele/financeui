@@ -9,7 +9,7 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar } from 'quasar';
-import useFSStore from 'src/stores/FinancialStatement/gl-transaction';
+import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 
 const isLoading = ref(false);

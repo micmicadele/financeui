@@ -9,7 +9,7 @@ import { useQuasar } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { onMounted, reactive, ref } from 'vue';
-import { useSFPStore } from 'src/stores/print-store/sfp-store';
+import { useSFPStore } from 'src/stores/gardens/FinancialStatement/print-store/sfp-store';
 import { FinancialPosition } from './constants/interface';
 
 const $q = useQuasar();

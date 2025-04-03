@@ -3,7 +3,7 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, computed } from 'vue';
-import useFSStore from 'src/stores/FinancialStatement/gl-transaction';
+import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import LoadingComponent from 'src/components/LoadingComponent.vue';

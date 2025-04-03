@@ -18,7 +18,7 @@ export const advances: { routes: any[] } = {
       },
       component: () =>
         import(
-          'pages/AccountsReceivable/ForwardedBalance/ForwardedBalance.vue'
+          'src/pages/Gardens/AccountsReceivable/ForwardedBalance/ForwardedBalance.vue'
         ),
     },
 
@@ -39,7 +39,9 @@ export const advances: { routes: any[] } = {
         icon: 'account_balance',
       },
       component: () =>
-        import('pages/AccountsReceivable/OBR/OutstandingBalanceReport.vue'),
+        import(
+          'src/pages/Gardens/AccountsReceivable/OBR/OutstandingBalanceReport.vue'
+        ),
     },
 
     {
@@ -59,7 +61,9 @@ export const advances: { routes: any[] } = {
         icon: 'account_balance',
       },
       component: () =>
-        import('pages/AccountsReceivable/WorkingPaper/WorkingPaper.vue'),
+        import(
+          'src/pages/Gardens/AccountsReceivable/WorkingPaper/WorkingPaper.vue'
+        ),
     },
   ],
 };

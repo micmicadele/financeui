@@ -16,7 +16,8 @@ export const print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'UGP Analysis',
         icon: 'description',
       },
-      component: () => import('pages/Print/UGPAnalysis.vue'),
+      component: () =>
+        import('src/pages/Gardens/FinancialStatements/Print/UGPAnalysis.vue'),
     },
     ///General Ledger
     {
@@ -35,7 +36,10 @@ export const print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'General Ledger Balance',
         icon: 'description',
       },
-      component: () => import('pages/GeneralLedger/GeneralLedgerBalance.vue'),
+      component: () =>
+        import(
+          'pages/Gardens/FinancialStatements/GeneralLedger/GeneralLedgerBalance.vue'
+        ),
     },
     {
       path: '/gl-transactions',
@@ -54,7 +58,9 @@ export const print_routes: { routes: object[] } = {
         icon: 'description',
       },
       component: () =>
-        import('pages/GeneralLedger/GeneralLedgerTransaction.vue'),
+        import(
+          'pages/Gardens/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
+        ),
     },
     {
       path: '/gl-annual',
@@ -72,7 +78,10 @@ export const print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'Annual General Ledger',
         icon: 'description',
       },
-      component: () => import('pages/GeneralLedger/AnnualGeneralLedger.vue'),
+      component: () =>
+        import(
+          'pages/Gardens/FinancialStatements/GeneralLedger/AnnualGeneralLedger.vue'
+        ),
     },
     // End GL
     // TB
@@ -92,7 +101,8 @@ export const print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'Trial Balance',
         icon: 'description',
       },
-      component: () => import('pages/Print/TrialBalance.vue'),
+      component: () =>
+        import('src/pages/Gardens/FinancialStatements/Print/TrialBalance.vue'),
     },
     {
       path: '/statement-of-income',
@@ -110,7 +120,10 @@ export const print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'Statement of Income',
         icon: 'description',
       },
-      component: () => import('pages/Print/StatementIncome.vue'),
+      component: () =>
+        import(
+          'src/pages/Gardens/FinancialStatements/Print/StatementIncome.vue'
+        ),
     },
     {
       path: '/general-ledger',
@@ -129,7 +142,9 @@ export const print_routes: { routes: object[] } = {
         icon: 'description',
       },
       component: () =>
-        import('pages/GeneralLedger/GeneralLedgerTransaction.vue'),
+        import(
+          'pages/Gardens/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
+        ),
     },
     {
       path: '/statement-of-cashflow',
@@ -147,7 +162,10 @@ export const print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'Statement of Cashflow',
         icon: 'description',
       },
-      component: () => import('pages/Print/StatementCashFlow.vue'),
+      component: () =>
+        import(
+          'src/pages/Gardens/FinancialStatements/Print/StatementCashFlow.vue'
+        ),
     },
     {
       path: '/statement-of-financial-position',
@@ -165,7 +183,10 @@ export const print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'Statement of Financial Position',
         icon: 'description',
       },
-      component: () => import('pages/Print/StatementFinancialPosition.vue'),
+      component: () =>
+        import(
+          'src/pages/Gardens/FinancialStatements/Print/StatementFinancialPosition.vue'
+        ),
     },
   ],
 };

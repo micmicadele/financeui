@@ -2,7 +2,7 @@
 
 import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
-import { FinancialPositionForm } from 'src/pages/Print/constants/interface';
+import { FinancialPositionForm } from 'src/pages/Gardens/FinancialStatements/Print/constants/interface';
 
 const storeName = 'sfp-store';
 
@@ -18,7 +18,6 @@ export const useSFPStore = defineStore(storeName, () => {
 
       await printLialibitiesFinancialPosition(brcode, cutoffdate);
       await printAssetFinancialPosition(brcode, cutoffdate);
-
 
       return response.data;
     } catch (e) {

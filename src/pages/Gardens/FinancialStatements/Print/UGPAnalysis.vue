@@ -7,7 +7,7 @@ import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
-import useUGPStore from 'src/stores/print-store/ugp-store';
+import useUGPStore from 'src/stores/gardens/FinancialStatement/print-store/ugp-store';
 
 const $q = useQuasar();
 const authStore = useAuthStore();

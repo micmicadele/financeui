@@ -4,7 +4,7 @@ import {
   TrialBalance,
   TrialBalanceTable,
   TrialBalanceForm,
-} from 'src/pages/Print/constants/interface';
+} from 'src/pages/Gardens/FinancialStatements/Print/constants/interface';
 import { convertToPHP } from 'src/hooks/useCurrency';
 
 const storeName = ' tb-store';

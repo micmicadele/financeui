@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
-import { StatementIncomeForm } from 'src/pages/Print/constants/interface';
+import { StatementIncomeForm } from 'src/pages/Gardens/FinancialStatements/Print/constants/interface';
 
 const storeName = 'soi-store';
 
