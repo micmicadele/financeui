@@ -6,7 +6,7 @@ export const advances: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Forwarded Balance',
         NavCode: '200-02-01',
         show: true,
@@ -28,7 +28,7 @@ export const advances: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Outstanding Balance',
         NavCode: '200-02-02',
         show: true,
@@ -48,7 +48,7 @@ export const advances: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Working Paper',
         NavCode: '200-02-03',
         show: true,

@@ -1,28 +1,27 @@
 import { RouteRecordRaw } from 'vue-router';
-import { crjsjcrm } from './accounts-receivables/crj-sj-crm/crj-sj-crm.routes';
-import { print_routes } from './financial-statements/print/financial-statement.routes';
-import { advances } from './accounts-receivables/advances-to-oe/advances-to-oe.routes';
+import { crjsjcrm } from './gardens/accounts-receivables/crj-sj-crm/crj-sj-crm.routes';
+import { print_routes } from './gardens/financial-statements/print/financial-statement.routes';
+import { advances } from './gardens/accounts-receivables/advances-to-oe/advances-to-oe.routes';
 
 const routes: RouteRecordRaw[] = [
   {
+    path: '/user/:id',
+    name: 'finance-route-switch-user',
+    meta: {
+      show: false,
+      requiresAuth: false,
+      role: 'all',
+      title: 'New Request',
+    },
+    component: () => import('pages/Settings/Auth/AuthPage.vue'),
+  },
+  {
     path: '/',
     meta: {
-      role: 'all',
+      role: 'EG',
     },
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      {
-        path: '/user/:id',
-        name: 'finance-route-switch-user',
-        meta: {
-          show: false,
-          requiresAuth: false,
-          role: 'all',
-          title: 'New Request',
-          NavCode: '001-01',
-        },
-        component: () => import('pages/IndexPage.vue'),
-      },
       {
         path: '/dashboard',
         name: 'finance-route-dashboard-page',
@@ -54,7 +53,15 @@ const routes: RouteRecordRaw[] = [
         ...route,
         path: `financial-statements${route.path}`,
       })) ?? []),
-
+    ],
+  },
+  {
+    path: '/',
+    meta: {
+      role: 'all',
+    },
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
       {
         path: '/settings/menu-creator',
         name: 'finance-route-menu-creator-page',
@@ -90,7 +97,6 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-
   // Always leave this as last one,
   // but you can also remove it
   {

@@ -6,7 +6,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'UGP Analysis',
         NavCode: '300-01',
         show: true,
@@ -25,7 +25,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'General Ledger Balance',
         NavCode: '300-02',
         show: true,
@@ -43,7 +43,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'General Ledger Transactions',
         NavCode: '300-03',
         show: true,
@@ -62,7 +62,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Annual General Ledger',
         NavCode: '300-04',
         show: true,
@@ -82,7 +82,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Trial Balance',
         NavCode: '300-05',
         show: true,
@@ -100,7 +100,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Statement of Income',
         NavCode: '300-06',
         show: true,
@@ -118,7 +118,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'General Ledger Transactions',
         NavCode: '300-07',
         show: true,
@@ -137,7 +137,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Statement of Cashflow',
         NavCode: '300-08',
         show: true,
@@ -155,7 +155,7 @@ export const print_routes: { routes: object[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'all',
+        role: 'EG',
         title: 'Statement of Financial Position',
         NavCode: '300-09',
         show: true,
