@@ -1,7 +1,4 @@
 import { RouteRecordRaw } from 'vue-router';
-import { crjsjcrm } from './gardens/accounts-receivables/crj-sj-crm/crj-sj-crm.routes';
-import { print_routes } from './gardens/financial-statements/print/financial-statement.routes';
-import { advances } from './gardens/accounts-receivables/advances-to-oe/advances-to-oe.routes';
 import { gardens } from './gardens/gardens.routes';
 
 const routes: RouteRecordRaw[] = [
