@@ -46,10 +46,6 @@ const optionBranch = reactive({
   model: crjData,
 });
 
-const extract = () => {
-  console.log('extract');
-};
-
 const print = async () => {
   const formData = {
     brcode: crjData.brcode.trim(),
@@ -62,13 +58,6 @@ const print = async () => {
   } catch (error) {
     console.log(error);
   }
-};
-
-const post = () => {
-  console.log('post');
-};
-const unpost = () => {
-  console.log('unpost');
 };
 </script>
 
@@ -87,36 +76,10 @@ const unpost = () => {
           <q-btn-group push>
             <q-btn
               push
-              label="EXTRACT"
-              color="green"
-              icon="system_update_alt"
-              @click="extract"
-              :loading="isExtract"
-            >
-            </q-btn>
-            <q-btn
-              push
               label="PRINT"
               color="cyan-7"
               icon="print"
               @click="print"
-            />
-
-            <q-btn
-              push
-              label="POST"
-              color="blue-7"
-              icon="thumb_up"
-              @click="post"
-            />
-
-            <q-btn
-              show="currentUser.user.Department == 'MIS'"
-              push
-              label="UNPOST"
-              color="grey-8"
-              icon="thumb_down"
-              @click="unpost"
             />
           </q-btn-group>
         </div>

@@ -38,6 +38,7 @@ const crmData = reactive({
   balanceChecker: true,
   gpuAnalysis: false,
 });
+
 const modalDialogProps = reactive({
   title: '',
   show: false,
@@ -89,6 +90,7 @@ const validations = () => {
   }
   return true;
 };
+
 const extract = () => {
   if (!validations()) return;
 
@@ -221,6 +223,7 @@ const hanlePrint = async () => {
     pageLoading(false);
   }
 };
+
 const print = async () => {
   confirmDialogProps.icon = 'print';
   confirmDialogProps.show = true;
@@ -301,6 +304,7 @@ const cancel = async () => {
 
   console.log('cancel');
 };
+
 const post = () => {
   const handleAction = async () => {
     const fromData = {
