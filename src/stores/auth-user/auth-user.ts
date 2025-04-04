@@ -76,6 +76,31 @@ const useAuthStore = defineStore(storeName, () => {
     const response = await api.post('/menu/user/save', formData);
     return response;
   };
+
+  const getBranchAccess = async (empid: string | number | any) => {
+    const response = await api.get(`/menu/branch-access/${empid}`);
+    const { data } = response;
+    if (data.length > 0) {
+      const result = data.map((br: object) => ({
+        ...br,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const getBranchesForCompany = async (company: string | any) => {
+    const response = await api.get(`/utilities/libraries/branches/${company}`);
+    const { data } = response;
+    if (data.length > 0) {
+      const result = data.map((br: object) => ({
+        ...br,
+      }));
+      return result;
+    }
+    return [];
+  };
+
   return {
     getUser,
     getUserMenu,
@@ -85,6 +110,8 @@ const useAuthStore = defineStore(storeName, () => {
     getUAC,
     saveMenu,
     setCompany,
+    getBranchAccess,
+    getBranchesForCompany,
   };
 });
 

@@ -88,6 +88,7 @@ export interface Menu {
 export interface MenuCreatorVal {
   codes: string | null | undefined;
   Employee: string | null | number;
+  branches: Array<any> | null | undefined;
   user_access: number | null | undefined;
   modified_by: string | null | number;
 }

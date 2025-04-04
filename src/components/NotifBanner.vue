@@ -16,7 +16,7 @@ const counter = ref(0);
       disable
       round
       flat
-      class="self-end bg-amber"
+      class="self-end"
     >
       <q-badge color="red" floating rounded>{{ counter }}</q-badge>
       <!-- <q-menu transition-show="flip-right" transition-hide="flip-left">
