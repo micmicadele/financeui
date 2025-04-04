@@ -187,22 +187,6 @@ onMounted(async () => {
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-      <div class="q-px-md">
-        <q-tabs
-          narrow-indicator
-          v-model="tab"
-          dense
-          align="justify"
-          class="bg-primary text-white"
-        >
-          <q-tab :ripple="{ color: 'amber' }" name="Menu" label="Menu Access" />
-          <q-tab
-            :ripple="{ color: 'amber' }"
-            name="Branch"
-            label="Branch Access"
-          />
-        </q-tabs>
-      </div>
       <div class="row">
         <EmployeeSelector
           :data="data"
@@ -222,6 +206,22 @@ onMounted(async () => {
             }}</q-tooltip></q-btn
           >
         </div>
+      </div>
+      <div class="q-px-md">
+        <q-tabs
+          narrow-indicator
+          v-model="tab"
+          dense
+          align="justify"
+          class="bg-primary text-white"
+        >
+          <q-tab :ripple="{ color: 'amber' }" name="Menu" label="Menu Access" />
+          <q-tab
+            :ripple="{ color: 'amber' }"
+            name="Branch"
+            label="Branch Access"
+          />
+        </q-tabs>
       </div>
     </CardContainer>
     <!-- Menu -->
