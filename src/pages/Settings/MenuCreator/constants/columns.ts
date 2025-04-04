@@ -28,3 +28,24 @@ export const columns: Column[] = [
     sortable: true,
   },
 ];
+
+export const br_col: Column[] = [
+  {
+    name: 'branch_location',
+    required: true,
+    label: 'Branch',
+    align: 'left',
+    field: 'branch_location',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'branch_code',
+    required: true,
+    label: 'Code',
+    align: 'left',
+    field: 'branch_code',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];
