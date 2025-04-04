@@ -12,9 +12,14 @@ const useAuthStore = defineStore(storeName, () => {
     SessionStorage.remove(storeName); //to clear the previous value of session storage
     if (response.status === 200) {
       SessionStorage.set(storeName, response.data);
+
       return response;
     }
     return response;
+  };
+
+  const setCompany = (Company: string | null) => {
+    SessionStorage.set('company', Company);
   };
 
   const getUserMenu = async (EmpId: number | string) => {
@@ -79,6 +84,7 @@ const useAuthStore = defineStore(storeName, () => {
     getBranch,
     getUAC,
     saveMenu,
+    setCompany,
   };
 });
 

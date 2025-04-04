@@ -4,6 +4,7 @@ import { ref, onMounted } from 'vue';
 import routes from 'src/router/routes';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { MappedMenu, Menu, MenuData } from 'src/hooks/models';
+import { SessionStorage } from 'quasar';
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -15,20 +16,24 @@ const currentRouteName = ref(route.name);
 const user = ref<any>(); //user info
 
 const getSessionStorage = () => authStore.getSessionStorage();
+const company = SessionStorage.getItem('company');
 
 const userStore = {
-  role: 'all',
+  role: company,
 };
 
 const populateMenus = () => {
+  const role = userStore?.role as string;
+
   let targetMenu = routes.filter(
     (route) =>
       typeof route.meta?.role === 'string' &&
-      route.meta?.role.indexOf(userStore.role) > -1
+      (route.meta?.role.indexOf(role) > -1 || route.meta?.role === 'all')
   );
-  menus.value = targetMenu.filter(
-    (item) => item.children !== undefined
-  )[0]?.children;
+
+  menus.value = targetMenu
+    .filter((item) => item.children !== undefined)
+    .flatMap((item) => item.children);
 };
 
 onMounted(async () => {
