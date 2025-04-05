@@ -2,18 +2,20 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import useCashFlowStore from 'src/stores/gardens/FinancialStatement/print-store/statement-of-cashflow';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
+import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const cashflowStore = useCashFlowStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
+const { pageLoading } = useNotify();
 const loading = ref(false);
 const cashflow = reactive({
   brcode: '',
@@ -189,6 +191,13 @@ const confirmAction = (type: string) => {
 onMounted(async () => {
   await getDetails();
 });
+
+watch(
+  () => [loading.value],
+  async () => {
+    pageLoading(loading.value);
+  }
+);
 </script>
 
 <template>
@@ -196,11 +205,7 @@ onMounted(async () => {
     <PageTittle />
     <CardCntainer>
       <div class="row">
-        <BranchAndCutoff
-          :data="cashflow"
-          :branchLoading="loading"
-          :optionBranch="optionBranch"
-        />
+        <BranchAndCutoff :data="cashflow" :optionBranch="optionBranch" />
       </div>
 
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
@@ -211,7 +216,6 @@ onMounted(async () => {
             color="amber"
             icon="system_update_alt"
             @click="confirmAction('Extract')"
-            :loading="loading"
           ></q-btn>
           <q-btn
             push
@@ -219,7 +223,6 @@ onMounted(async () => {
             color="green"
             icon="print"
             @click="confirmAction('Print')"
-            :loading="loading"
           ></q-btn>
           <q-btn
             push
@@ -227,13 +230,12 @@ onMounted(async () => {
             color="red"
             icon="publish"
             @click="confirmAction('Post')"
-            :loading="loading"
           >
           </q-btn>
         </q-btn-group>
       </div>
     </CardCntainer>
 
-    <LoadingComponent :isLoading="loading" />
+    <!-- <LoadingComponent :isLoading="loading" /> -->
   </PageWrapper>
 </template>
