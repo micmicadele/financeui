@@ -2,30 +2,30 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
+import { ref, onMounted, reactive, watch } from 'vue';
+import { SessionStorage, useQuasar } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import {
   BranchArray,
   ICurrentUser,
   outStandingBalanceRules,
 } from 'src/hooks/models';
-import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import { ob_columns } from './constants/columns';
 import useOutstandingBalanceStore from 'src/stores/gardens/AccountsReceivable/OutstandingBalance/outstanding-balance';
+import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
+const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
 
-const crmStore = useCRMStore();
+const company = SessionStorage.getItem('company');
 const outstandingBalance = useOutstandingBalanceStore();
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
+const loading = ref<boolean>(true);
 const isExtract = ref(false);
 const rows = ref<Array<object>>([]);
 
@@ -44,29 +44,28 @@ const confirmDialogProps = reactive({
 });
 
 const getData = async () => {
-  branchLoading.value = true;
-  const response = await crmStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
   );
-  branchLoading.value = false;
-  return response;
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
 };
 
 onMounted(async () => {
-  branch.value = await getData();
-
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
+  await getData();
 });
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_location',
   model: advancesData,
 });
 
@@ -86,7 +85,7 @@ const extract = () => {
   }
 
   const handleAction = async () => {
-    isExtract.value = true;
+    loading.value = true;
 
     const formData = {
       acctcode: advancesData.acctcode,
@@ -104,7 +103,7 @@ const extract = () => {
         type: 'negative',
       });
     }
-    isExtract.value = false;
+    loading.value = false;
   };
 
   confirmDialogProps.show = true;
@@ -157,6 +156,13 @@ const printAll = () => {
     });
   }
 };
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 </script>
 <template>
   <PageWrapper>
@@ -166,7 +172,7 @@ const printAll = () => {
         <BranchAdvancesTypeDate
           :data="advancesData"
           :optionBranch="optionBranch"
-          :branchLoading="branchLoading"
+          :branchLoading="loading"
         />
         <div class="col-12 q-px-sm" align="right">
           <q-btn
@@ -174,7 +180,6 @@ const printAll = () => {
             color="green"
             icon="system_update_alt"
             @click="extract"
-            :loading="isExtract"
           />
         </div>
       </div>

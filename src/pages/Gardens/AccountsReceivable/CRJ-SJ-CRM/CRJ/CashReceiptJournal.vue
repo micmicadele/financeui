@@ -2,18 +2,19 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
+import { ref, onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useCRJStore } from 'src/stores/gardens/AccountsReceivable/CRJ/crj-store';
-
+import { SessionStorage } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
+import { useNotify } from 'src/hooks/useNotify';
 
 const crjStore = useCRJStore();
+const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isExtract = ref(false);
+const company = SessionStorage.getItem('company');
 const crjData = reactive({
   brcode: '',
   dateFrom: '',
@@ -21,28 +22,38 @@ const crjData = reactive({
   contract_no: '',
 });
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
-const crmStore = useCRMStore();
+const loading = ref<boolean>(true);
+
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
 
 onMounted(async () => {
-  branchLoading.value = true;
-  branch.value = branch.value = await crmStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
-  );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
+  await getData();
 });
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_location',
   model: crjData,
 });
 
@@ -68,7 +79,7 @@ const print = async () => {
       <div class="row">
         <DateRangeAndBranch
           :data="crjData"
-          :branchLoading="branchLoading"
+          :branchLoading="loading"
           :optionBranch="optionBranch"
         />
 

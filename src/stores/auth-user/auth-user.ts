@@ -77,8 +77,11 @@ const useAuthStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getBranchAccess = async (empid: string | number | any) => {
-    const response = await api.get(`/menu/branch-access/${empid}`);
+  const getBranchAccess = async (
+    empid: string | number | any,
+    company: string | any
+  ) => {
+    const response = await api.get(`/menu/branch-access/${empid}/${company}`);
     const { data } = response;
     if (data.length > 0) {
       const result = data.map((br: object) => ({
