@@ -2,50 +2,62 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { useQuasar } from 'quasar';
+import { useQuasar, SessionStorage } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import useUGPStore from 'src/stores/gardens/FinancialStatement/print-store/ugp-store';
+import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
+const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const ugpStore = useUGPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isExtract = ref(false);
+const company = SessionStorage.getItem('company');
+const loading = ref<boolean>(false);
 const ugp = reactive({
   brcode: '',
   dateFrom: '',
 });
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
+
+onMounted(async () => {
+  await getData();
+});
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'brcode',
   model: ugp,
 });
 
-onMounted(async () => {
-  console.log($q);
-  branchLoading.value = true;
-  branch.value = branch.value = await authStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
-  );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
-});
-
 const extract = async () => {
-  isExtract.value = true;
+  loading.value = true;
+
   const date = new Date(ugp.dateFrom);
   const month = date.getMonth() + 1; // Months are zero-indexed, so we add 1
   const year = date.getFullYear();
@@ -58,12 +70,13 @@ const extract = async () => {
       window.open(openUGPPrint, `ugp_analysis_${brcode}_${month}_${year}`);
     }
   } catch (error: any) {
+    console.log(error);
     $q.notify({
       message: 'Current Record Empty!',
       type: 'negative',
     });
   }
-  isExtract.value = false;
+  loading.value = false;
 };
 </script>
 
@@ -74,7 +87,7 @@ const extract = async () => {
       <div class="row">
         <BranchAndCutoff
           :data="ugp"
-          :branchLoading="branchLoading"
+          :branchLoading="loading"
           :optionBranch="optionBranch"
         />
       </div>
@@ -82,13 +95,11 @@ const extract = async () => {
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
         <q-btn-group push>
           <q-btn
-            :disable="isExtract"
             push
-            label="EXTRACT"
-            color="green"
-            icon="system_update_alt"
+            label="Print"
+            color="cyan-7"
+            icon="print"
             @click="extract"
-            :loading="isExtract"
           >
           </q-btn>
         </q-btn-group>

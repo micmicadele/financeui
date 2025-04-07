@@ -22,7 +22,7 @@ const company = SessionStorage.getItem('company');
 const loading = ref<boolean>(true);
 
 const workingData = reactive({
-  brcode: '',
+  branch_code: '',
   acctcode: '',
   date: '',
   year: new Date().getFullYear(),
@@ -64,14 +64,14 @@ const optionBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
-  key: 'branch_location',
+  key: 'branch_code',
   model: workingData,
 });
 
 const extract = () => {
   if (
     workingData.acctcode == '' ||
-    workingData.brcode == '' ||
+    workingData.branch_code == '' ||
     workingData.date == '' ||
     workingData.year == null
   ) {
@@ -83,29 +83,30 @@ const extract = () => {
     return;
   }
 
-  const handleAction = async () => {
-    loading.value = true;
-
-    const formData = {
-      ...workingData,
-    };
-
-    try {
-      workingPaperStore.getAdvances(formData);
-      //notify
-      success('Data extracted successfully, Now printing...');
-    } catch (error: any) {
-      danger(error?.response?.data?.message || 'An Error Occured');
-    }
-
-    loading.value = false;
-  };
-
   confirmDialogProps.show = true;
   confirmDialogProps.title =
     'Are you sure you want to extract the selected data?';
   confirmDialogProps.icon = 'question_mark';
   confirmDialogProps.action = async () => await handleAction();
+};
+
+const handleAction = async () => {
+  loading.value = true;
+
+  const formData = {
+    ...workingData,
+  };
+
+  try {
+    workingPaperStore.getAdvances(formData);
+    //notify
+    success('Data extracted successfully, Now printing...');
+  } catch (error: any) {
+    danger(error?.response?.data?.message || 'An Error Occured');
+  }
+
+  loading.value = false;
+  return;
 };
 </script>
 <template>
@@ -119,12 +120,7 @@ const extract = () => {
           :branchLoading="loading"
         />
         <div class="col-12 q-px-sm" align="right">
-          <q-btn
-            label="EXTRACT"
-            color="green"
-            icon="system_update_alt"
-            @click="extract"
-          />
+          <q-btn label="Print" color="cyan-7" icon="print" @click="extract" />
         </div>
       </div>
     </CardContainer>

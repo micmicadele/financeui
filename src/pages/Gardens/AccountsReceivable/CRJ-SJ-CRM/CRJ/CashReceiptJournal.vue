@@ -53,7 +53,7 @@ const optionBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
-  key: 'branch_location',
+  key: 'brcode',
   model: crjData,
 });
 

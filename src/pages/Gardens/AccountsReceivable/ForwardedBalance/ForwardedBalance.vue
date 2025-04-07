@@ -64,7 +64,7 @@ const optionBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
-  key: 'branch_location',
+  key: 'branch_code',
   model: advancesData,
 });
 </script>
@@ -85,7 +85,7 @@ const optionBranch = reactive({
               label="PRINT"
               color="green"
               icon="print"
-              @click="console.log('PRINT')"
+              @click="console.log(advancesData)"
             >
             </q-btn>
             <q-btn

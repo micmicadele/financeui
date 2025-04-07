@@ -9,17 +9,16 @@ import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
-import { useQuasar } from 'quasar';
+import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 
 const crmStore = useCRMStore();
 const authStore = useAuthStore();
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
+const loading = ref<boolean>(true);
 const isExtract = ref(false);
 const isPrinting = ref(false);
 const disableButton = ref(false);
-
+const company = SessionStorage.getItem('company');
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
 const $q = useQuasar();
@@ -47,25 +46,36 @@ const modalDialogProps = reactive({
   action: null as ActionsFunction | null | any, // Specify the type explicitly
 });
 
-onMounted(async () => {
-  console.log($q);
-  branchLoading.value = true;
-  branch.value = branch.value = await crmStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
   );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
+
+onMounted(async () => {
+  await getData();
 });
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'brcode',
   model: crmData,
 });
 
@@ -389,12 +399,12 @@ const unpost = () => {
           :action="handleBranchOnChange"
           icon="location_on"
           :single="false"
-          :loading="branchLoading"
+          :loading="loading"
         />
 
         <div class="col-xs-12 col-md-4 q-px-sm">
           <q-input
-            filled
+            outlined
             v-model="crmData.dateFrom"
             mask="date"
             :rules="['date']"
@@ -420,7 +430,7 @@ const unpost = () => {
 
         <div class="col-xs-12 col-md-4 q-px-sm">
           <q-input
-            filled
+            outlined
             v-model="crmData.dateTo"
             mask="date"
             :rules="['date']"
@@ -460,7 +470,7 @@ const unpost = () => {
 
         <div class="col-12 q-px-sm" align="right">
           <q-btn-group push>
-            <q-btn
+            <!-- <q-btn
               push
               label="EXTRACT"
               color="green"
@@ -469,7 +479,7 @@ const unpost = () => {
               :loading="isExtract"
               :disable="disableButton"
             >
-            </q-btn>
+            </q-btn> -->
             <q-btn
               push
               label="PRINT"
@@ -479,7 +489,7 @@ const unpost = () => {
               :loading="isPrinting"
               :disable="disableButton"
             />
-            <q-btn
+            <!-- <q-btn
               push
               label="ADD CONTRACT/RECALL"
               color="orange-8"
@@ -494,8 +504,8 @@ const unpost = () => {
               color="red"
               @click="cancel"
               :disable="disableButton"
-            />
-            <q-btn
+            /> -->
+            <!-- <q-btn
               push
               label="POST"
               color="blue-7"
@@ -512,7 +522,7 @@ const unpost = () => {
               icon="thumb_down"
               @click="unpost"
               :disable="disableButton"
-            />
+            /> -->
           </q-btn-group>
         </div>
       </div>

@@ -26,18 +26,30 @@ const useOutstandingBalanceStore = defineStore(storeName, () => {
   const getAdvancesDetailedReport = async (formData: {
     [key: string]: any;
   }) => {
+    const response = await api.get(
+      `accounts-receivable/advances-to-oe/printing-forms/outstanding-balance-detailed/${formData.empid}/${formData.tin}/${formData.branch_code}/${formData.acctcode}/${formData.cutoff}`
+    );
+
+    const { responseURL } = response?.request;
+
     window.open(
-      `http://127.0.0.1:8000/printing-forms/accounts-receivable/advances-to-oe/outstanding-balance-detailed/${formData.empid}/${formData.tin}/${formData.brcode}/${formData.acctcode}/${formData.cutoff}`,
+      responseURL,
       'Printing of Advances Detail',
-      'w1'
+      `Advances (detailed) - ${formData.brcode}/${formData.acctcode}`
     );
   };
 
   const getAdvancesReport = async (formData: { [key: string]: any }) => {
+    const response = await api.get(
+      `accounts-receivable/advances-to-oe/printing-forms/outstanding-balance/${formData.branch_code}/${formData.acctcode}/${formData.year}/${formData.date}`
+    );
+
+    const { responseURL } = response?.request;
+
     window.open(
-      `http://127.0.0.1:8000/printing-forms/accounts-receivable/advances-to-oe/outstanding-balance/${formData.brcode}/${formData.acctcode}/${formData.year}/${formData.date}`,
-      'Printing of Advances Detail',
-      'w1'
+      responseURL,
+      'Printing of Advances',
+      `Advances - ${formData.brcode}/${formData.acctcode}`
     );
   };
 
