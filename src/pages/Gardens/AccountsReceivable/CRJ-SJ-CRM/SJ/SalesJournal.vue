@@ -4,6 +4,7 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import { useQuasar } from 'quasar';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useNotify } from 'src/hooks/useNotify';
 import { SessionStorage } from 'quasar';
@@ -55,8 +56,32 @@ const optionBranch = reactive({
   model: sjData,
 });
 
-const extract = () => {
-  console.log('extract');
+const extract = async () => {
+  const data_check = [
+    { name: 'branch code', value: crjData.brcode },
+    { name: 'date from', value: crjData.dateFrom },
+    { name: 'date to', value: crjData.dateTo },
+  ];
+
+  for (const check of data_check) {
+    if (check.value == null || check.value == '') {
+      $q.notify({
+        message: 'Please provide ' + check.name + '.',
+        type: 'negative',
+      });
+
+      return;
+    }
+  }
+
+  const formData = {
+    brcode: crjData.brcode.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+
+  const response = await crjStore.extractionCRJ(formData);
+  rows.value = response;
 };
 const print = () => {
   console.log('print');
@@ -64,11 +89,21 @@ const print = () => {
 const post = () => {
   console.log('post');
 };
-const unpost = () => {
-  console.log('unpost');
+
+const unpost = async () => {
+  const formData = {
+    brcode: crjData.brcode.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+
+  try {
+    await crjStore.unpostCRJ(formData);
+  } catch (e) {
+    console.log(e);
+  }
 };
 </script>
-
 <template>
   <PageWrapper>
     <PageTittle />
@@ -99,5 +134,43 @@ const unpost = () => {
         </div>
       </div>
     </CardCntainer>
+
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="crj_columns"
+      row-key="uid"
+      :filter="filter"
+      :loading="isExtract"
+      :rows-per-page-options="[5, 10]"
+      no-data-label="No Records Available."
+      v-if="rows.length > 0"
+    >
+      <template v-slot:top>
+        <q-space />
+        <q-input dense debounce="300" v-model="filter" placeholder="Search">
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </template>
+
+      <!-- <template v-slot:body-cell-action="props">
+          <q-td>
+            <q-btn
+              dense
+              round
+              flat
+              icon="print"
+              align="right"
+              @click="print(props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                Print
+              </q-tooltip>
+            </q-btn>
+          </q-td>
+        </template> -->
+    </q-table>
   </PageWrapper>
 </template>

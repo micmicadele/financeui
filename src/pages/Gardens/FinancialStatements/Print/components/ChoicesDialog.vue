@@ -21,8 +21,6 @@ const buttonType = (type) => {
 
   dialog.value.show = false;
 };
-
-console.log(dialog.value.branch_code);
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -32,7 +30,7 @@ console.log(dialog.value.branch_code);
         <div class="row">
           <q-space />
           <div class="text-small text-bold text-center q-mt-sm q-mr-md">
-            STATEMENT OF FINACIAL POSITION TO PRINT?
+            STATEMENT OF FINANCIAL POSITION TO PRINT?
           </div>
           <q-space />
           <q-btn
