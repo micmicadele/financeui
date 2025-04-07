@@ -110,7 +110,7 @@ watch(
       isSubmitting.value = true;
       selected_menu.value = [];
       const arr = await getUAC(newVal);
-      const branch = await authStore.getBranchAccess(newVal);
+      const branch = await authStore.getBranchAccess(newVal, company);
 
       branch.forEach((existing: { branch_code: string }) => {
         const matchingItem = br_access.value.find(
@@ -247,7 +247,7 @@ onMounted(async () => {
       selection="multiple"
       v-model:selected="selected_br"
       :columns="br_col"
-      row-key="BrCode"
+      row-key="branch_code"
       :loading="isSubmitting"
       :hide-pagination="true"
       :rows-per-page-options="[0]"

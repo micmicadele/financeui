@@ -8,15 +8,16 @@ const props = defineProps({
   branchLoading: Boolean,
 });
 const { data } = toRefs(props);
-const handleBranchOnChange = (branch) => {
-  data.value.brcode = branch.brcode;
+
+const handleOnchange = (val, key) => {
+  data.value[key] = val[key];
 };
 </script>
 <template>
   <SelectFilter
     design="col-xs-12 col-md-6 q-px-sm "
     :optionProps="optionBranch"
-    :action="handleBranchOnChange"
+    :action="(e) => handleOnchange(e, 'branch_code')"
     icon="location_on"
     :single="false"
     :loading="branchLoading"

@@ -108,10 +108,7 @@ const selectCompany = (name) => {
               round
             >
               <q-avatar size="125px">
-                <img
-                  :src="company.logo"
-                  style="transform: scale(0.75)"
-                /> </q-avatar
+                <img :src="company.logo" class="logo-img" /> </q-avatar
               ><q-tooltip>{{ company.name }}</q-tooltip></q-btn
             >
           </div>
@@ -124,5 +121,9 @@ const selectCompany = (name) => {
 <style scoped>
 .grayed-out-avatar img {
   filter: grayscale(100%) opacity(60%);
+}
+
+.logo-img {
+  object-fit: contain; /* or 'cover' if you want it to fill completely */
 }
 </style>

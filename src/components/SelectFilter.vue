@@ -51,13 +51,13 @@ const setModel = (val) => {
     :label="label"
     use-input
     hide-selected
+    map-options
     fill-input
     input-debounce="0"
     v-model="model[key]"
     :option-label="optionLabel"
     :option-value="optionValue"
     :emit-value="single"
-    :map-options="single"
     @update:model-value="action"
     @filter="filterFn"
     @input-value="setModel"

@@ -14,5 +14,14 @@ export const useLibraryStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { fetchAll, findData };
+  const fetchBranchAccess = async (
+    empid: string | number,
+    company: string | any
+  ) => {
+    const response = await api.get(`menu/branch-access/${empid}/${company}`);
+
+    return response;
+  };
+
+  return { fetchAll, findData, fetchBranchAccess };
 });

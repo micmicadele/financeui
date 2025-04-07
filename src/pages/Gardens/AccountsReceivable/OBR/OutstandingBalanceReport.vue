@@ -2,35 +2,35 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive } from 'vue';
-import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
+import { ref, onMounted, reactive, watch } from 'vue';
+import { SessionStorage, useQuasar } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import {
   BranchArray,
   ICurrentUser,
   outStandingBalanceRules,
 } from 'src/hooks/models';
-import { useQuasar } from 'quasar';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import { ob_columns } from './constants/columns';
 import useOutstandingBalanceStore from 'src/stores/gardens/AccountsReceivable/OutstandingBalance/outstanding-balance';
+import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
+const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
 
-const crmStore = useCRMStore();
+const company = SessionStorage.getItem('company');
 const outstandingBalance = useOutstandingBalanceStore();
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
-const isExtract = ref(false);
+const loading = ref<boolean>(true);
 const rows = ref<Array<object>>([]);
+const rowData = ref<outStandingBalanceRules>();
 
 const advancesData = reactive({
-  brcode: '',
+  branch_code: '',
   acctcode: '',
   date: '',
   year: new Date().getFullYear(),
@@ -44,36 +44,37 @@ const confirmDialogProps = reactive({
 });
 
 const getData = async () => {
-  branchLoading.value = true;
-  const response = await crmStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
   );
-  branchLoading.value = false;
-  return response;
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
 };
 
 onMounted(async () => {
-  branch.value = await getData();
-
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
+  await getData();
 });
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
   model: advancesData,
 });
 
-const extract = () => {
+const handleAction = (type: string, data: object | any) => {
+  rowData.value = data;
+  console.log(data);
   if (
     advancesData.acctcode == '' ||
-    advancesData.brcode == '' ||
+    advancesData.branch_code == '' ||
     advancesData.date == '' ||
     advancesData.year == null
   ) {
@@ -85,60 +86,73 @@ const extract = () => {
     return;
   }
 
-  const handleAction = async () => {
-    isExtract.value = true;
+  switch (type) {
+    case 'print row':
+      confirmDialogProps.action = async () => await print();
+      break;
+    case 'print all':
+      confirmDialogProps.action = async () => await printAll();
+      break;
 
-    const formData = {
-      acctcode: advancesData.acctcode,
-      brcode: advancesData.brcode,
-      date: advancesData.date,
-      year: advancesData.year,
-    };
+    case 'extract':
+      confirmDialogProps.action = async () => await extract();
+      break;
+  }
 
-    try {
-      const response = await outstandingBalance.getOutstandingBalance(formData);
-      rows.value = response;
-    } catch (error: any) {
-      $q.notify({
-        message: `${error}`,
-        type: 'negative',
-      });
-    }
-    isExtract.value = false;
-  };
-
-  confirmDialogProps.show = true;
-  confirmDialogProps.title =
-    'Are you sure you want to extract the selected data?';
+  confirmDialogProps.title = `Are you sure you want to ${
+    type == 'extract' ? 'extract' : 'print'
+  } the selected data?`;
   confirmDialogProps.icon = 'question_mark';
-  confirmDialogProps.action = async () => await handleAction();
+  confirmDialogProps.show = true;
 };
 
-const print = async (rowData: outStandingBalanceRules) => {
+const extract = async () => {
+  loading.value = true;
+
   const formData = {
-    acctcode: rowData.acctcode,
-    brcode: rowData.branch_code,
-    tin: rowData.tin,
-    cutoff: rowData.cutoff,
-    empid: rowData.empid,
+    acctcode: advancesData.acctcode,
+    brcode: advancesData.branch_code,
+    date: advancesData.date,
+    year: advancesData.year,
+  };
+
+  try {
+    const response = await outstandingBalance.getOutstandingBalance(formData);
+    rows.value = response;
+
+    success('Successfully extracted the data.');
+    confirmDialogProps.show = false;
+  } catch (error: any) {
+    danger('Failed to extract the data. Please try again.');
+  }
+  loading.value = false;
+  return;
+};
+
+const print = async () => {
+  loading.value = true;
+  const formData = {
+    acctcode: rowData.value?.acctcode,
+    branch_code: rowData.value?.branch_code,
+    tin: rowData.value?.tin,
+    cutoff: rowData.value?.cutoff,
+    empid: rowData.value?.empid,
   };
 
   try {
     outstandingBalance.getAdvancesDetailedReport(formData);
     //notify
-    $q.notify({
-      message: 'Now printing...',
-      type: 'positive',
-    });
+    success('Now printing...');
   } catch (error: any) {
-    $q.notify({
-      message: `${error}`,
-      type: 'negative',
-    });
+    danger(`${error?.response?.data?.message || 'An Error Occured'}`);
   }
+
+  loading.value = false;
+  return;
 };
 
 const printAll = () => {
+  loading.value = true;
   const formData = {
     ...advancesData,
   };
@@ -146,17 +160,20 @@ const printAll = () => {
   try {
     outstandingBalance.getAdvancesReport(formData);
     //notify
-    $q.notify({
-      message: 'Now printing...',
-      type: 'positive',
-    });
+    success('Now printing...');
   } catch (error: any) {
-    $q.notify({
-      message: `${error}`,
-      type: 'negative',
-    });
+    danger(`${error?.response?.data?.message || 'An Error Occured'}`);
   }
+  loading.value = false;
+  return;
 };
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 </script>
 <template>
   <PageWrapper>
@@ -166,15 +183,14 @@ const printAll = () => {
         <BranchAdvancesTypeDate
           :data="advancesData"
           :optionBranch="optionBranch"
-          :branchLoading="branchLoading"
+          :branchLoading="loading"
         />
         <div class="col-12 q-px-sm" align="right">
           <q-btn
             label="EXTRACT"
             color="green"
             icon="system_update_alt"
-            @click="extract"
-            :loading="isExtract"
+            @click="handleAction('extract', null)"
           />
         </div>
       </div>
@@ -185,7 +201,6 @@ const printAll = () => {
         :rows="rows"
         :columns="ob_columns"
         row-key="uid"
-        :loading="isExtract"
         :rows-per-page-options="[0]"
         no-data-label="No Records Available."
       >
@@ -196,7 +211,7 @@ const printAll = () => {
             icon="print"
             label="Print"
             color="green"
-            @click="printAll"
+            @click="handleAction('print all', null)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
@@ -211,7 +226,7 @@ const printAll = () => {
               flat
               icon="print"
               align="right"
-              @click="print(props.row)"
+              @click="handleAction('print row', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 Print
