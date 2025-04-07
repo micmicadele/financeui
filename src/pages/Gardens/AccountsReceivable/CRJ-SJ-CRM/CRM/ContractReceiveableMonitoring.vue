@@ -30,7 +30,7 @@ const confirmDialogProps = reactive({
 });
 
 const crmData = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
@@ -75,18 +75,18 @@ const optionBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
-  key: 'brcode',
+  key: 'branch_code',
   model: crmData,
 });
 
 const handleBranchOnChange = (data: any) => {
-  crmData.brcode = data.brcode ? data.brcode.trim() : '';
-  console.log(crmData.brcode);
+  crmData.branch_code = data.branch_code ? data.branch_code.trim() : '';
+  console.log(crmData.branch_code);
 };
 const { success, danger, pageLoading } = useNotify();
 
 const validations = () => {
-  if (!crmData.brcode) {
+  if (!crmData.branch_code) {
     danger('Please select a branch.');
     return false;
   }
@@ -109,7 +109,7 @@ const extract = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      brcode: crmData.brcode,
+      branch_code: crmData.branch_code,
     };
     isExtract.value = true;
     disableButton.value = true;
@@ -158,12 +158,12 @@ const hanlePrint = async () => {
     const printRequests = [
       {
         name: 'CRM Lot',
-        request: crmStore.printCRMLot(crmData.brcode, startDate, endDate),
+        request: crmStore.printCRMLot(crmData.branch_code, startDate, endDate),
       },
       {
         name: 'CRM Summary',
         request: crmStore.printCRMSummary(
-          crmData.brcode,
+          crmData.branch_code,
           startDate,
           endDate,
           currentUser.user.EmpId
@@ -172,7 +172,7 @@ const hanlePrint = async () => {
       {
         name: 'EPI Report',
         request: crmStore.printEPI(
-          crmData.brcode,
+          crmData.branch_code,
           startDate,
           endDate,
           currentUser.user.EmpId
@@ -180,15 +180,19 @@ const hanlePrint = async () => {
       },
       {
         name: 'CRM Expansion',
-        request: crmStore.printCRMExp(crmData.brcode, startDate, endDate),
+        request: crmStore.printCRMExp(crmData.branch_code, startDate, endDate),
       },
       {
         name: 'CRM Checker',
-        request: crmStore.printCRMChecker(crmData.brcode, startDate, endDate),
+        request: crmStore.printCRMChecker(
+          crmData.branch_code,
+          startDate,
+          endDate
+        ),
       },
       {
         name: 'CRM Plan',
-        request: crmStore.printCRMPlan(crmData.brcode, startDate, endDate),
+        request: crmStore.printCRMPlan(crmData.branch_code, startDate, endDate),
       },
     ];
 
@@ -252,7 +256,7 @@ const addRecall = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      brcode: crmData.brcode,
+      branch_code: crmData.branch_code,
     };
     disableButton.value = true;
     try {
@@ -291,7 +295,7 @@ const cancel = async () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      brcode: crmData.brcode,
+      branch_code: crmData.branch_code,
     };
     disableButton.value = true;
     try {
@@ -321,7 +325,7 @@ const post = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      brcode: crmData.brcode,
+      branch_code: crmData.branch_code,
     };
     disableButton.value = true;
     try {
@@ -356,7 +360,7 @@ const unpost = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      brcode: crmData.brcode,
+      branch_code: crmData.branch_code,
     };
     disableButton.value = true;
     try {

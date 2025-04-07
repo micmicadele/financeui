@@ -18,7 +18,7 @@ const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 const loading = ref<boolean>(false);
 const ugp = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
 });
 
@@ -51,7 +51,7 @@ const optionBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
-  key: 'brcode',
+  key: 'branch_code',
   model: ugp,
 });
 
@@ -59,15 +59,25 @@ const extract = async () => {
   loading.value = true;
 
   const date = new Date(ugp.dateFrom);
-  const month = date.getMonth() + 1; // Months are zero-indexed, so we add 1
-  const year = date.getFullYear();
-  const brcode = ugp.brcode;
+  const formData = {
+    month: date.getMonth() + 1,
+    year: date.getFullYear(),
+    branch_code: ugp.branch_code,
+  };
 
   try {
-    const response = await ugpStore.extract(brcode.trim(), month, year);
+    const response = await ugpStore.extract(
+      formData.branch_code,
+      formData.month,
+      formData.year
+    );
     if (response.status === 200) {
       const openUGPPrint = response.request.responseURL;
-      window.open(openUGPPrint, `ugp_analysis_${brcode}_${month}_${year}`);
+      window.open(
+        openUGPPrint,
+        `ugp_analysis_${formData.branch_code}_${formData.month}_${formData.year}`,
+        `UGP - Analysis ${formData.branch_code}_${formData.month}_${formData.year}`
+      );
     }
   } catch (error: any) {
     console.log(error);
