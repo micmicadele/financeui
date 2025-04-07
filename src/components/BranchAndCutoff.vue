@@ -26,6 +26,7 @@ const handleOnchange = (val, key) => {
   <q-input
     class="col-xs-12 col-md-6 q-px-sm"
     outlined
+    readonly
     use-input
     fill-input
     v-model="data.dateFrom"

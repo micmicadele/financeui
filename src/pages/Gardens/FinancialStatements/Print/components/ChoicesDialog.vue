@@ -61,7 +61,7 @@ const buttonType = (type) => {
             class="q-mx-sm"
             label="CONSOLIDATED"
             @click="buttonType('consolidated')"
-            v-if="dialog.brcode == `011` || dialog.brcode == `004`"
+            v-if="dialog.branch_code == `011` || dialog.branch_code == `004`"
           />
         </div>
       </q-card-section>

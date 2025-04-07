@@ -12,11 +12,35 @@ const $q = useQuasar();
 const emits = defineEmits(['print', 'printall']);
 
 const viewMe = async (acctcode: string) => {
-  emits('print', acctcode);
+  const confirm = $q.dialog({
+    title: 'Confirmation',
+    message: 'Are you sure you want to print this schedule?',
+    persistent: true,
+  });
+
+  return confirm
+    .onOk(() => {
+      emits('print', acctcode);
+    })
+    .onCancel(() => {
+      console.log('Action cancelled');
+    });
 };
 
 const printAll = async () => {
-  emits('printall');
+  const confirm = $q.dialog({
+    title: 'Confirmation',
+    message: 'Are you sure you want to print all?',
+    persistent: true,
+  });
+
+  return confirm
+    .onOk(() => {
+      emits('printall');
+    })
+    .onCancel(() => {
+      console.log('Action cancelled');
+    });
 };
 
 const { data } = toRefs(props);
@@ -40,8 +64,9 @@ const { data } = toRefs(props);
       </q-btn>
     </template>
     <template v-slot:body-cell-view="props">
-      <q-td v-if="props.row.sched != ''">
+      <q-td>
         <q-btn
+          v-if="props.row.sched != ''"
           dense
           round
           flat

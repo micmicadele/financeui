@@ -3,11 +3,11 @@ import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import StatementIncomeTable from './components/StatementIncomeTable.vue';
-import { ref, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useSOIStore } from 'src/stores/gardens/FinancialStatement/print-store/soi-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { useQuasar } from 'quasar';
+import { useQuasar, SessionStorage } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import { Schedule, StatementIncomeForm } from './constants/interface';
 import { useNotify } from 'src/hooks/useNotify';
@@ -18,50 +18,61 @@ const soiStore = useSOIStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const showTable = ref(false);
 const soiTable = ref<Schedule[]>([]);
+const loading = ref(true);
+const company = SessionStorage.getItem('company');
 const { pageLoading } = useNotify();
 const income = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
 });
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
+
+onMounted(async () => {
+  await getData();
+});
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
   model: income,
 });
 
-onMounted(async () => {
-  branchLoading.value = true;
-  branch.value = branch.value = await authStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
-  );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
-});
-
 const printSched = async (acctcode: string) => {
-  pageLoading(true);
+  loading.value = true;
   await soiStore.printSchedStatementIncome(
     acctcode,
-    income.brcode.trim(),
+    income.branch_code.trim(),
     income.dateFrom
   );
-  pageLoading(false);
+  loading.value = false;
 };
 
 const print = async () => {
-  pageLoading(true);
+  loading.value = true;
   const result = await soiStore.extractStatementOfIncome(
-    income.brcode.trim(),
+    income.branch_code.trim(),
     income.dateFrom
   );
 
@@ -88,7 +99,7 @@ const print = async () => {
 
     await soiStore.printAllStatementOfIncome(
       data,
-      income.brcode.trim(),
+      income.branch_code.trim(),
       income.dateFrom
     );
 
@@ -101,7 +112,25 @@ const print = async () => {
     });
     showTable.value = false;
   }
-  pageLoading(false);
+  loading.value = false;
+};
+
+const confirmAction = (type: string) => {
+  const confirm = $q.dialog({
+    title: 'Confirmation',
+    message: `Are you sure you want to print ${
+      type == 'all' ? 'all' : 'this schedule'
+    }?`,
+    persistent: true,
+  });
+
+  return confirm
+    .onOk(() => {
+      print();
+    })
+    .onCancel(() => {
+      console.log('Action cancelled');
+    });
 };
 </script>
 
@@ -112,7 +141,7 @@ const print = async () => {
       <div class="row">
         <BranchAndCutoff
           :data="income"
-          :branchLoading="branchLoading"
+          :branchLoading="loading"
           :optionBranch="optionBranch"
         />
       </div>
@@ -122,7 +151,7 @@ const print = async () => {
           class="q-ma-sm"
           label="PRINT"
           icon="print"
-          @click="print"
+          @click="confirmAction('all')"
         >
           <q-tooltip> PRINT ALL </q-tooltip>
         </q-btn>

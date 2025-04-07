@@ -5,52 +5,75 @@ import CardContainer from 'src/components/CardContainer.vue';
 import StatementFinancialPositionTable from './components/StatementFinancialPositionTable.vue';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import ChoicesDialog from './components/ChoicesDialog.vue';
-import { useQuasar } from 'quasar';
+import { useQuasar, SessionStorage } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
+import { useNotify } from 'src/hooks/useNotify';
 import { useSFPStore } from 'src/stores/gardens/FinancialStatement/print-store/sfp-store';
 import { FinancialPosition } from './constants/interface';
 
 const $q = useQuasar();
+const { success, danger, pageLoading } = useNotify();
+const company = SessionStorage.getItem('company');
 const authStore = useAuthStore();
 const sfpStore = useSFPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isExtract = ref(false);
+const loading = ref(false);
 const showTable = ref(false);
 const sfpTable = ref<FinancialPosition[]>([]);
 
 const dialog = reactive({
   show: false,
   choice: '',
-  brcode: '',
+  branch_code: '',
   action: {},
 });
 
 const formdata = reactive({
   choice: 0,
   dvno: '',
-  brcode: '',
+  branch_code: '',
   company: '',
   dateFrom: '',
 });
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
+
+onMounted(async () => {
+  await getData();
+});
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
   model: formdata,
 });
 
 const handleFetching = async () => {
   const response = await sfpStore.extractStatementOfFinancialPosition(
-    formdata?.brcode.trim(),
+    formdata?.branch_code.trim(),
     formdata?.dateFrom
   );
   const { message, list } = response;
@@ -76,10 +99,10 @@ const handleFetching = async () => {
 const handleprint = async () => {
   let company = '';
   let chkdate = new Date(formdata?.dateFrom);
-  let company_brcode = ['006', '007', '008', '012'];
+  let company_branch_code = ['006', '007', '008', '012'];
 
   // CHECK FIELDS IF EMPTY
-  if (!formdata.brcode) {
+  if (!formdata.branch_code) {
     $q.notify({
       message: 'Please select branch!',
       type: 'negative',
@@ -114,7 +137,7 @@ const handleprint = async () => {
 
   if (chkdate.getMonth() == 11 && chkdate.getFullYear() >= 2017) {
     dialog.show = true;
-    dialog.brcode = formdata.brcode.trim();
+    dialog.branch_code = formdata.branch_code.trim();
     dialog.action = printing;
   } else {
     printing();
@@ -130,25 +153,25 @@ const printing = async () => {
   switch (dialog.choice) {
     case '1':
       pdf_name = `BALANCE_SHEET_LE1_${formdata.dateFrom}`;
-      url = `/financial-position/liabilities/balsheet_liabities_print1/${formdata.brcode.trim()}/${
+      url = `/financial-position/liabilities/balsheet_liabities_print1/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }`;
       break;
     case '2':
       pdf_name = `BALANCE_SHEET_LE1_${formdata.dateFrom}`;
-      url = `/financial-position/liabilities/balsheet_liabities_print2/${formdata.brcode.trim()}/${
+      url = `/financial-position/liabilities/balsheet_liabities_print2/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }`;
       break;
     case '3':
       pdf_name = `BALANCE_SHEET_LE1_${formdata.dateFrom}`;
-      url = `/financial-position/liabilities/balsheet_liabities_print3/${formdata.brcode.trim()}/${
+      url = `/financial-position/liabilities/balsheet_liabities_print3/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }`;
       break;
     default:
       pdf_name = `BALANCE_SHEET_(LIABILITIES_AND_EQUITY)_${formdata.dateFrom}`;
-      url = `/financial-position/liabilities/balsheet_liabities_print/${formdata.brcode.trim()}/${
+      url = `/financial-position/liabilities/balsheet_liabities_print/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }`;
       break;
@@ -165,7 +188,7 @@ const printing = async () => {
     );
 
     await sfpStore.printAssetFinancialPosition(
-      formdata?.brcode,
+      formdata?.branch_code,
       formdata?.dateFrom
     );
   } catch (e: any) {
@@ -187,13 +210,13 @@ const printSched = async (acctcode: string) => {
 
   switch (dialog.choice) {
     case '1':
-      url = `/financial-position/scheduled/balsheet_scheduled1/${formdata.brcode.trim()}/${
+      url = `/financial-position/scheduled/balsheet_scheduled1/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }/${acctcode}`;
       break;
 
     case '2':
-      url = `/financial-position/scheduled/balsheet_scheduled2/${formdata.brcode.trim()}/${
+      url = `/financial-position/scheduled/balsheet_scheduled2/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }/${acctcode}`;
     case '3':
@@ -204,7 +227,7 @@ const printSched = async (acctcode: string) => {
       return;
       break;
     default:
-      url = `/financial-position/scheduled/balsheet_scheduled/${formdata.brcode.trim()}/${
+      url = `/financial-position/scheduled/balsheet_scheduled/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }/${acctcode}`;
       break;
@@ -232,17 +255,6 @@ const printSched = async (acctcode: string) => {
 const showModify = (choice: number) => {
   formdata.choice = choice;
 };
-
-onMounted(async () => {
-  branchLoading.value = true;
-  branch.value = branch.value = await authStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
-  );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
-});
 </script>
 
 <template>
@@ -253,7 +265,7 @@ onMounted(async () => {
       <div class="row">
         <BranchAndCutoff
           :data="formdata"
-          :branchLoading="branchLoading"
+          :branchLoading="loading"
           :optionBranch="optionBranch"
         />
       </div>
@@ -264,7 +276,6 @@ onMounted(async () => {
           color="green"
           icon="print"
           @click="handleprint"
-          :loading="isExtract"
         >
           <q-tooltip> PRINT ALL </q-tooltip>
         </q-btn>

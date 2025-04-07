@@ -26,6 +26,7 @@ const handleBranchOnChange = (branch) => {
   <div class="col-xs-12 col-md-4 q-px-sm">
     <q-input
       outlined
+      readonly
       v-model="data.dateFrom"
       mask="date"
       :rules="['date']"
@@ -48,6 +49,7 @@ const handleBranchOnChange = (branch) => {
   <div class="col-xs-12 col-md-4 q-px-sm">
     <q-input
       outlined
+      readonly
       v-model="data.dateTo"
       mask="date"
       :rules="['date']"
