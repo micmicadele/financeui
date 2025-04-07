@@ -6,20 +6,23 @@ import { ref, onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useNotify } from 'src/hooks/useNotify';
-import { SessionStorage } from 'quasar';
+import { SessionStorage, useQuasar } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
-
+import { useSJStore } from 'src/stores/gardens/FinancialStatement/print-store/sj-store';
+import { log } from 'console';
 const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 const loading = ref<boolean>(true);
-
+const jsStore = useSJStore();
+const $q = useQuasar();
 const sjData = reactive({
   brcode: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
+  empID: currentUser.user.EmpId,
 });
 
 const getData = async () => {
@@ -55,17 +58,86 @@ const optionBranch = reactive({
   model: sjData,
 });
 
-const extract = () => {
-  console.log('extract');
-};
-const print = () => {
-  console.log('print');
-};
-const post = () => {
-  console.log('post');
-};
-const unpost = () => {
-  console.log('unpost');
+const print = async () => {
+  loading.value = true;
+
+  if (sjData.dateFrom && sjData.dateTo) {
+    const formData = {
+      date_from: sjData.dateFrom,
+      date_to: sjData.dateTo,
+      brcode: sjData.brcode,
+      empid: sjData.empID,
+    };
+    const fetchPromises = [];
+    try {
+      // SJ print1
+      fetchPromises.push(jsStore.printSJ(formData));
+      // SJ diff book code - SJ 2
+      fetchPromises.push(jsStore.printDBC(formData));
+      // SJ 3 SJ EXPANSION
+      fetchPromises.push(jsStore.printEXP(formData));
+
+      if (
+        sjData.brcode == '004' ||
+        sjData.brcode == '002' ||
+        sjData.brcode == '011'
+      ) {
+        // SJ Original lots child
+        fetchPromises.push(jsStore.printOLC(formData));
+        // SJ EPI mother
+        fetchPromises.push(jsStore.printEPIM(formData));
+      } else {
+        // SJ Original lots mother
+        fetchPromises.push(jsStore.printOLM(formData));
+      }
+
+      // SJ Expansion
+      fetchPromises.push(jsStore.printEXPN(formData));
+      // SJ EPI child
+      fetchPromises.push(jsStore.printEPIC(formData));
+
+      const results = await Promise.allSettled(fetchPromises);
+
+      let anyWindowOpened = false;
+
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          const openUrl = result.value.request.responseURL;
+          const windowNames = [
+            'SJ',
+            'SJDBC',
+            'SJEXP',
+            'Original Lots',
+            'EPI',
+            'Original Lots',
+            'Original Lots',
+            '_blank',
+          ];
+          window.open(openUrl, windowNames[index]);
+          anyWindowOpened = true;
+        } else {
+          console.error(`Error in fetch ${index + 1}:`, result.reason);
+        }
+      });
+
+      if (!anyWindowOpened) {
+        $q.notify({
+          message: 'No data found to print.',
+          type: 'negative',
+        });
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error);
+    } finally {
+      loading.value = false;
+    }
+  } else {
+    $q.notify({
+      message: 'Please input proper date',
+      type: 'negative',
+    });
+    loading.value = false;
+  }
 };
 </script>
 
