@@ -6,19 +6,19 @@ import StatementIncomeTable from './components/StatementIncomeTable.vue';
 import { ref, onMounted, reactive } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useSOIStore } from 'src/stores/gardens/FinancialStatement/print-store/soi-store';
-import LoadingComponent from 'src/components/LoadingComponent.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import { Schedule, StatementIncomeForm } from './constants/interface';
+import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const soiStore = useSOIStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isExtract = ref(false);
 const showTable = ref(false);
 const soiTable = ref<Schedule[]>([]);
+const { pageLoading } = useNotify();
 const income = reactive({
   brcode: '',
   dateFrom: '',
@@ -49,17 +49,17 @@ onMounted(async () => {
 });
 
 const printSched = async (acctcode: string) => {
-  $q.loading.show({ message: 'Fetching data...' });
+  pageLoading(true);
   await soiStore.printSchedStatementIncome(
     acctcode,
     income.brcode.trim(),
     income.dateFrom
   );
-  $q.loading.hide();
+  pageLoading(false);
 };
 
 const print = async () => {
-  isExtract.value = true;
+  pageLoading(true);
   const result = await soiStore.extractStatementOfIncome(
     income.brcode.trim(),
     income.dateFrom
@@ -101,7 +101,7 @@ const print = async () => {
     });
     showTable.value = false;
   }
-  isExtract.value = false;
+  pageLoading(false);
 };
 </script>
 
@@ -118,9 +118,9 @@ const print = async () => {
       </div>
       <div align="right" class="q-gutter-md">
         <q-btn
+          color="cyan-7"
           class="q-ma-sm"
           label="PRINT"
-          color="green"
           icon="print"
           @click="print"
         >
@@ -135,6 +135,5 @@ const print = async () => {
         @printall="print"
       />
     </CardContainer>
-    <LoadingComponent :isLoading="isExtract" />
   </PageWrapper>
 </template>
