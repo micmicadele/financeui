@@ -2,68 +2,80 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { useQuasar, exportFile } from 'quasar';
+import { useQuasar, exportFile, SessionStorage } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import { useTBStore } from 'src/stores/gardens/FinancialStatement/print-store/tb-store';
 import { wrapCsvValue } from 'src/hooks/useCsv';
 import { tb_columns } from './constants/columns';
 import { TrialBalanceTable, TrialBalanceTotal } from './constants/interface';
 import TrialBalanceTableDisplay from './components/TrialBalanceTable.vue';
+import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
+type ActionsFunction = () => boolean | string | object | any | undefined;
+const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const tbStore = useTBStore();
 const tableData = ref<TrialBalanceTable[]>([]);
 const tableTotals = ref<TrialBalanceTotal>();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isExtract = ref(false);
-const ugp = reactive({
-  brcode: '',
+const loading = ref(true);
+const company = SessionStorage.getItem('company');
+const trialBalance = reactive({
+  branch_code: '',
   dateFrom: '',
   dateTo: '',
   eoy: '',
 });
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
+
+onMounted(async () => {
+  await getData();
+});
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
-  model: ugp,
-});
-
-onMounted(async () => {
-  branchLoading.value = true;
-  branch.value = branch.value = await authStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
-  );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
+  model: trialBalance,
 });
 
 const extract = async () => {
   $q.loading.show({ message: 'Fetching data...' });
   const fromData = {
-    datefrom: ugp.dateFrom.trim(),
-    dateto: ugp.dateTo.trim(),
-    brcode: ugp.brcode.trim(),
+    datefrom: trialBalance.dateFrom.trim(),
+    dateto: trialBalance.dateTo.trim(),
+    brcode: trialBalance.branch_code,
     eoy: '',
   };
 
   const response = await tbStore.extractTrialBalance(fromData);
   const { list, total } = response;
   if (list.length == 0) {
-    $q.notify({ message: 'No data found', type: 'negative' });
+    danger('No data found!');
   }
 
   tableTotals.value = total;
@@ -111,27 +123,23 @@ const csv = async () => {
           .join('\r\n');
       const status = exportFile('trial_balance.csv', content, 'text/csv');
       if (status !== true) {
-        $q.notify({
-          message: 'Browser denied file download...',
-          color: 'negative',
-          icon: 'warning',
-        });
+        danger('Browser denied file download...');
       }
       // await exportTable(tb_columns, tableData.value, 'trial_balance.csv');
     } catch (e) {
       throw new Error('Parsing failed!');
     }
   } else {
-    $q.notify({ message: 'No extracted data yet!', type: 'negative' });
+    danger('No extracted data yet!');
   }
   // $q.loading.hide();
 };
 
 const postTB = async (eoy: string, isPost: number) => {
   const formdata = {
-    datefrom: ugp.dateFrom.trim(),
-    dateto: ugp.dateTo.trim(),
-    brcode: ugp.brcode.trim(),
+    datefrom: trialBalance.dateFrom.trim(),
+    dateto: trialBalance.dateTo.trim(),
+    brcode: trialBalance.branch_code,
     eoy: eoy,
     trans: isPost,
   };
@@ -167,7 +175,7 @@ const post = async (isPost: number) => {
       message:
         'Before proceeding, choose from option:\n1 - Before closing entries\n2 - After closing entries\n3 - Before consolidation (for Baesa & Balagtas only)',
       prompt: {
-        model: ugp.eoy,
+        model: trialBalance.eoy,
         isValid: (val) => parseInt(val) >= 1 && parseInt(val) <= 3,
         type: 'number',
       },
@@ -195,9 +203,9 @@ const print = async () => {
   $q.loading.show({ message: 'Please wait...' });
   if (tableData.value.length > 0) {
     const fromData = {
-      datefrom: ugp.dateFrom.trim(),
-      dateto: ugp.dateTo.trim(),
-      brcode: ugp.brcode.trim(),
+      datefrom: trialBalance.dateFrom.trim(),
+      dateto: trialBalance.dateTo.trim(),
+      brcode: trialBalance.branch_code,
       eoy: '',
     };
     const response = await tbStore.printTrialBalance(fromData);
@@ -221,6 +229,23 @@ const print = async () => {
   }
   $q.loading.hide();
 };
+
+const confirmAction = (type: string, action: ActionsFunction) => {
+  $q.dialog({
+    title: 'Are you sure?',
+    message: `Are you sure you want to ${type} this data?`,
+    cancel: true,
+    persistent: true,
+  }).onOk(() => {
+    if (type == 'pre-post') {
+      post(0);
+    } else if (type == 'post') {
+      post(1);
+    } else if (type == 'print') {
+      action();
+    }
+  });
+};
 </script>
 
 <template>
@@ -229,8 +254,8 @@ const print = async () => {
     <CardCntainer>
       <div class="row">
         <DateRangeAndBranch
-          :data="ugp"
-          :branchLoading="branchLoading"
+          :data="trialBalance"
+          :branchLoading="loading"
           :optionBranch="optionBranch"
         />
       </div>
@@ -243,18 +268,40 @@ const print = async () => {
             color="green"
             icon="system_update_alt"
             @click="extract"
-            :loading="isExtract"
           >
           </q-btn>
-          <q-btn color="cyan-7" icon="print" label="print" @click="print" />
-          <q-btn color="primary" icon="description" label="csv" @click="csv" />
+          <q-btn
+            color="cyan-7"
+            icon="print"
+            label="print"
+            @click="confirmAction('print', print)"
+          />
+          <q-btn
+            color="primary"
+            icon="description"
+            label="csv"
+            @click="confirmAction('print', csv)"
+          />
           <q-btn
             color="light-green-7"
             icon="verified"
             label="prepost"
-            @click="post(0)"
+            @click="
+              confirmAction('pre-post', () => {
+                console.log('pre-post');
+              })
+            "
           />
-          <q-btn color="blue-7" icon="thumb_up" label="post" @click="post(1)" />
+          <q-btn
+            color="blue-7"
+            icon="thumb_up"
+            label="post"
+            @click="
+              confirmAction('post', () => {
+                console.log('post');
+              })
+            "
+          />
         </q-btn-group>
       </div>
     </CardCntainer>

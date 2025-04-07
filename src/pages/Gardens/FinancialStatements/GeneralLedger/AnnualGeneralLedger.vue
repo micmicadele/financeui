@@ -2,39 +2,47 @@
 import PageTittle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
-import { ref, onMounted, reactive, computed } from 'vue';
+import { ref, onMounted, reactive, computed, watch } from 'vue';
 import useCfsStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import LoadingComponent from 'src/components/LoadingComponent.vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
-import { useQuasar } from 'quasar';
+import { useQuasar, SessionStorage } from 'quasar';
+import { useNotify } from 'src/hooks/useNotify';
+import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 
+type ActionsFunction = () => boolean | string | object | any | undefined;
 const $q = useQuasar();
 const authStore = useAuthStore();
-const isLoading = ref(false);
+const company = SessionStorage.getItem('company');
+const { success, danger, pageLoading } = useNotify();
+const loading = ref(false);
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const isViewing = ref(false);
-const fssData = reactive({
-  brcode: '',
+const fsData = reactive({
+  branch_code: '',
   yearFrom: '',
 });
 
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
+const confirmDialogProps = reactive({
+  title: 'Are you sure you want to print this?',
+  show: false,
+  action: null as ActionsFunction | null | any, // Specify the type explicit  ly
+  icon: 'print',
+});
+
 const fsStore = useCfsStore();
 
 const handleBranchOnChange = (branch: any) => {
-  fssData.brcode = branch.brcode;
+  fsData.branch_code = branch.branch_code;
 };
 
-if (!fssData.yearFrom) {
-  fssData.yearFrom = new Date().getFullYear().toString();
+if (!fsData.yearFrom) {
+  fsData.yearFrom = new Date().getFullYear().toString();
 }
 
 const yearOptions = computed(() => {
-  const minYear = Number(fssData.yearFrom) - 4;
-  const maxYear = Math.min(Number(fssData.yearFrom) + 4, 2025);
+  const minYear = Number(fsData.yearFrom) - 4;
+  const maxYear = Math.min(Number(fsData.yearFrom) + 4, 2025);
   const options = [];
 
   for (let year = minYear; year <= maxYear; year++) {
@@ -43,53 +51,64 @@ const yearOptions = computed(() => {
 
   return options;
 });
-
-onMounted(async () => {
-  branchLoading.value = true;
-  branch.value = await fsStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
   );
 
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
+
+onMounted(async () => {
+  await getData();
 });
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
-  model: fssData,
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
+  model: fsData,
 });
 
 const view = async () => {
-  isViewing.value = true;
-  isLoading.value = true;
+  loading.value = true;
   const formData = {
-    brcode: fssData.brcode,
-    yearFrom: fssData.yearFrom,
+    brcode: fsData.branch_code,
+    yearFrom: fsData.yearFrom,
   };
 
   try {
-    if (fssData.brcode && fssData.yearFrom) {
+    if (fsData.branch_code && fsData.yearFrom) {
       const response = await fsStore.viewAnnualLedger(formData);
       const openPrint = response?.request.responseURL;
       window.open(openPrint, 'annual-general-ledger', 'width=800,height=600');
     } else {
-      $q.notify({
-        message: 'Please fill all required details',
-        type: 'negative',
-      });
+      danger('Please fill all required details');
     }
   } catch (error) {
     console.error(error);
   }
-  isViewing.value = false;
-  isLoading.value = false;
+  loading.value = false;
+  return;
+};
+
+const confirmAction = () => {
+  confirmDialogProps.show = true;
+  confirmDialogProps.action = view;
 };
 </script>
 
@@ -104,7 +123,7 @@ const view = async () => {
           :action="handleBranchOnChange"
           icon="location_on"
           :single="false"
-          :loading="branchLoading"
+          :loading="loading"
         />
 
         <q-select
@@ -112,7 +131,7 @@ const view = async () => {
           class="col-xs-12 col-md-6 q-px-sm q-pb-md"
           :options="yearOptions"
           label="Year"
-          v-model="fssData.yearFrom"
+          v-model="fsData.yearFrom"
           option-label="label"
           option-value="value"
           emit-value
@@ -131,10 +150,16 @@ const view = async () => {
       </div>
 
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
-        <q-btn push label="PRINT" color="green" icon="print" @click="view">
+        <q-btn
+          push
+          label="PRINT"
+          color="cyan-7"
+          icon="print"
+          @click="confirmAction"
+        >
         </q-btn>
       </div>
     </CardCntainer>
+    <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
-  <LoadingComponent :isLoading="isLoading" />
 </template>
