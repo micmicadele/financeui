@@ -287,12 +287,15 @@ const print = async () => {
       const openPrint = response?.request.responseURL;
       window.open(openPrint, 'GLBalance');
     } else {
+      isPrinting.value = false;
       $q.notify({
         message: 'Please fill all required details',
         type: 'negative',
       });
     }
-  } catch (error) {}
+  } catch (error) {
+    isPrinting.value = false;
+  }
 
   isPrinting.value = false;
 };

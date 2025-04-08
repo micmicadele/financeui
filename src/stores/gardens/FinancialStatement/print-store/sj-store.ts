@@ -1,3 +1,5 @@
+import { log } from 'console';
+import moment from 'moment';
 import { defineStore } from 'pinia';
 import { date } from 'quasar';
 import { api } from 'src/boot/axios';
@@ -5,16 +7,25 @@ import { api } from 'src/boot/axios';
 const storeName = 'sj-store';
 
 export const useSJStore = defineStore(storeName, () => {
+  const formatDate = (dateStr: string): string => {
+    const date = moment(
+      dateStr,
+      ['YY/MM/DD', 'YYYY/MM/DD', 'YYYY-MM-DD'],
+      true
+    );
+
+    if (!date.isValid()) {
+      throw new Error(`Invalid date format: ${dateStr}`);
+    }
+
+    return date.format('YYYY-MM-DD');
+  };
   const printSJ = async (formData: {
     date_from: string;
     date_to: string;
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
-
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
 
@@ -31,9 +42,6 @@ export const useSJStore = defineStore(storeName, () => {
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
     const response = await api.get(
@@ -47,9 +55,6 @@ export const useSJStore = defineStore(storeName, () => {
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
     const response = await api.get(
@@ -63,9 +68,6 @@ export const useSJStore = defineStore(storeName, () => {
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
     const response = await api.get(
@@ -79,9 +81,6 @@ export const useSJStore = defineStore(storeName, () => {
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
     const response = await api.get(
@@ -95,9 +94,6 @@ export const useSJStore = defineStore(storeName, () => {
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
     const response = await api.get(
@@ -111,9 +107,6 @@ export const useSJStore = defineStore(storeName, () => {
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
     const response = await api.get(
@@ -127,9 +120,6 @@ export const useSJStore = defineStore(storeName, () => {
     brcode: string;
     empid: string | number;
   }) => {
-    const formatDate = (date: string): string => {
-      return new Date(date).toISOString().slice(0, 10);
-    };
     const dateFrom = formatDate(formData.date_from);
     const dateTo = formatDate(formData.date_to);
     const response = await api.get(
