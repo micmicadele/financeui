@@ -7,7 +7,7 @@ import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-tra
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
-import { useQuasar } from 'quasar';
+import { useQuasar, SessionStorage } from 'quasar';
 import { bal_columns } from './constants/columns';
 import { watch } from 'vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
@@ -36,38 +36,59 @@ const isExtracting = ref(false);
 const isExtracted = ref(false);
 const isPrinting = ref(false);
 const fsData = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
 });
 const rows = ref<Array<object>>([]);
-const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
 const fsStore = useFSStore();
 const dateFromPopUp = ref(false);
 const accountList = ref<Array<{ acctcode: string; acctname: string }>>([]);
 type ActionsFunction = () => boolean | string | object | any | undefined;
+const loading = ref(true);
+const company = SessionStorage.getItem('company');
+
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
 
 onMounted(async () => {
-  branchLoading.value = true;
-  branch.value = await fsStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
-  );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
+  await getData();
 });
+
+const stateWatchers = [
+  { ref: loading, name: 'loading' },
+  { ref: isPrinting, name: 'isPrinting' },
+  { ref: isLoading, name: 'isLoading' },
+  { ref: isExtracting, name: 'isExtracting' },
+  { ref: isExtracted, name: 'isExtracted' },
+];
+
+stateWatchers.forEach(({ ref }) =>
+  watch(
+    () => ref.value,
+    (newValue) => {
+      notify.pageLoading(newValue);
+    }
+  )
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
   model: fsData,
 });
-
 const filterRows = computed(() => {
   return rows.value.filter((row: any) => {
     return (
@@ -113,7 +134,7 @@ const dateFunction = () => {
 };
 
 const handleBranchOnChange = (branch: any) => {
-  fsData.brcode = branch.brcode;
+  fsData.branch_code = branch.branch_code;
 };
 
 const updateAmount = async (row: any, columnName: string) => {
@@ -135,7 +156,7 @@ const updateAmount = async (row: any, columnName: string) => {
     }
 
     ///Update Chart
-    await fsStore.updateChart(row, columnName, fsData.brcode);
+    await fsStore.updateChart(row, columnName, fsData.branch_code);
     $q.notify({
       message: `Updated row No. ${row.no}`,
       type: 'positive',
@@ -153,10 +174,10 @@ const extract = async () => {
   isExtracting.value = true;
   isLoading.value = true;
   try {
-    if (fsData.brcode && fsData.dateFrom) {
+    if (fsData.branch_code && fsData.dateFrom) {
       const formData = {
         userId: currentUser.user.EmpId,
-        brcode: fsData.brcode,
+        brcode: fsData.branch_code,
         cutoffdate: fsData.dateFrom,
       };
       const response = await fsStore.extractGeneralLedgerBalance(formData);
@@ -216,10 +237,10 @@ const addChart = async () => {
     particulars: inputs[2].model ?? '',
     debit: inputs[3].model,
     credit: inputs[4].model,
-    branchCode: fsData.brcode,
+    branchCode: fsData.branch_code,
     cutoffDate: fsData.dateFrom,
     userId: currentUser.user.EmpId,
-    brcode: fsData.brcode,
+    brcode: fsData.branch_code,
   };
   if (!inputs[0].model) {
     $q.notify({
@@ -257,10 +278,10 @@ const saveChartDetails = async (details: any) => {
 const print = async () => {
   isPrinting.value = true;
   try {
-    if (fsData.brcode && fsData.dateFrom) {
+    if (fsData.branch_code && fsData.dateFrom) {
       const from = fsData.dateFrom.replace(/\//g, '-');
       const response = await fsStore.printGeneralLedgerBalance(
-        fsData.brcode,
+        fsData.branch_code,
         from
       );
       const openPrint = response?.request.responseURL;
@@ -279,8 +300,6 @@ const print = async () => {
 
 <template>
   <PageWrapper>
-    <LoadingComponent :isLoading="isLoading" />
-
     <PageTittle />
     <CardCntainer>
       <div class="row">
@@ -290,7 +309,7 @@ const print = async () => {
           :action="handleBranchOnChange"
           icon="location_on"
           :single="false"
-          :loading="branchLoading"
+          :loading="loading"
         />
 
         <q-input
@@ -334,7 +353,6 @@ const print = async () => {
             color="green"
             icon="system_update_alt"
             @click="extract"
-            :loading="isExtracting"
           />
           <q-btn
             push
@@ -342,7 +360,6 @@ const print = async () => {
             color="cyan-7"
             icon="print"
             @click="print"
-            :loading="isPrinting"
           />
         </q-btn-group>
       </div>

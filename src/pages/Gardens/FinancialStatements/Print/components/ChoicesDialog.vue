@@ -21,8 +21,6 @@ const buttonType = (type) => {
 
   dialog.value.show = false;
 };
-
-console.log(dialog.value.brcode);
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -32,7 +30,7 @@ console.log(dialog.value.brcode);
         <div class="row">
           <q-space />
           <div class="text-small text-bold text-center q-mt-sm q-mr-md">
-            STATEMENT OF FINACIAL POSITION TO PRINT?
+            STATEMENT OF FINANCIAL POSITION TO PRINT?
           </div>
           <q-space />
           <q-btn
@@ -63,7 +61,7 @@ console.log(dialog.value.brcode);
             class="q-mx-sm"
             label="CONSOLIDATED"
             @click="buttonType('consolidated')"
-            v-if="dialog.brcode == `011` || dialog.brcode == `004`"
+            v-if="dialog.branch_code == `011` || dialog.branch_code == `004`"
           />
         </div>
       </q-card-section>

@@ -39,7 +39,7 @@ const optionMonths = reactive({
   <SelectFilter
     design="col-xs-12 col-md-3 q-px-sm"
     :optionProps="optionBranch"
-    :action="(e) => handleOnchange(e, 'brcode')"
+    :action="(e) => handleOnchange(e, 'branch_code')"
     icon="location_on"
     :single="false"
     :loading="branchLoading"
