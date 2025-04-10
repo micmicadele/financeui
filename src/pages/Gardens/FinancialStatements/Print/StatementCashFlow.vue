@@ -5,70 +5,119 @@ import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { useQuasar } from 'quasar';
+import { useQuasar, SessionStorage } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import useCashFlowStore from 'src/stores/gardens/FinancialStatement/print-store/statement-of-cashflow';
-import LoadingComponent from 'src/components/LoadingComponent.vue';
 import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const cashflowStore = useCashFlowStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
+const company = SessionStorage.getItem('company');
 const { pageLoading } = useNotify();
 const loading = ref(false);
 const cashflow = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
 });
 
-const branch = ref<BranchArray[]>([]);
+const getData = async () => {
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
+
+  optionBranch.options = optionBranch.optionClone = response;
+
+  loading.value = false;
+  return;
+};
+
+onMounted(async () => {
+  await getData();
+});
+
+watch(
+  () => loading.value,
+  (newValue) => {
+    pageLoading(newValue);
+  }
+);
 
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
   model: cashflow,
 });
-
-const getDetails = async () => {
-  loading.value = true;
-
-  try {
-    branch.value =
-      branch.value =
-      optionBranch.options =
-      optionBranch.optionClone =
-        await authStore.getBranch(
-          currentUser.user.brcode,
-          currentUser.user.EmpId
-        );
-  } catch (e: any) {
-    branch.value =
-      branch.value =
-      optionBranch.options =
-      optionBranch.optionClone =
-        [];
-  }
-
-  loading.value = false;
-};
 
 const extract = async () => {
   const formData = {
     date_from: cashflow.dateFrom,
-    brcode: cashflow.brcode ? cashflow.brcode.trim() : '',
+    brcode: cashflow.branch_code ? cashflow.branch_code.trim() : '',
     UserID: currentUser?.user?.EmpId,
+    re_extract: 0,
   };
 
   try {
     const response = await cashflowStore.extractStatementOfCashflow(formData);
 
     if (response) {
-      await printStatement();
+      if (response?.data?.message == 'This period has already been extracted') {
+        loading.value = false;
+        $q.dialog({
+          title: 'Re-Extract this period?',
+          message:
+            'This period has already been extracted. Do you want to re-extract?',
+          persistent: true,
+          ok: {
+            label: 'Yes, go ahead',
+            color: 'green',
+          },
+          cancel: {
+            label: 'No, re-print instead',
+            color: 'cyan',
+          },
+        })
+          .onOk(async () => {
+            loading.value = true;
+
+            const re_extract = await cashflowStore.extractStatementOfCashflow({
+              ...formData,
+              re_extract: 1,
+            });
+
+            if (re_extract) {
+              $q.notify({
+                type: 'positive',
+                message: `${response?.data?.message}`,
+              });
+
+              await printStatement();
+            }
+          })
+          .onCancel(async () => {
+            loading.value = true;
+            $q.notify({
+              type: 'positive',
+              message: `${'Printing Statement of Cashflow...'}`,
+            });
+
+            await printStatement();
+          });
+      } else {
+        loading.value = true;
+        $q.notify({
+          type: 'positive',
+          message: `${response?.data?.message}`,
+        });
+
+        await printStatement();
+      }
     }
   } catch (error: any) {
     $q.notify({
@@ -76,6 +125,7 @@ const extract = async () => {
       message: `${error?.response?.data?.message || 'An Error Occured'}`,
     });
   }
+
   loading.value = false;
   return;
 };
@@ -83,7 +133,7 @@ const extract = async () => {
 const printStatement = async () => {
   const formData = {
     date_from: cashflow.dateFrom,
-    brcode: cashflow.brcode ? cashflow.brcode.trim() : '',
+    brcode: cashflow.branch_code ? cashflow.branch_code.trim() : '',
     UserID: currentUser?.user?.EmpId,
   };
 
@@ -110,7 +160,7 @@ const printStatement = async () => {
 const postStatement = async () => {
   const formData = {
     date_from: cashflow.dateFrom,
-    brcode: cashflow.brcode ? cashflow.brcode.trim() : '',
+    brcode: cashflow.branch_code ? cashflow.branch_code.trim() : '',
     UserID: currentUser?.user?.EmpId,
   };
 
@@ -118,13 +168,12 @@ const postStatement = async () => {
     const response = await cashflowStore.postStatementofCashflow(formData);
 
     if (response) {
+      $q.notify({
+        type: 'positive',
+        message: `${response?.data?.message}`,
+      });
       await printStatement();
     }
-
-    $q.notify({
-      type: 'positive',
-      message: `${response?.data?.message}`,
-    });
   } catch (err: any) {
     $q.notify({
       type: 'negative',
@@ -138,7 +187,7 @@ const postStatement = async () => {
 const validate = () => {
   let status = false;
 
-  if (cashflow.brcode == '' || cashflow.brcode == null) {
+  if (cashflow.branch_code == '' || cashflow.branch_code == null) {
     $q.notify({
       type: 'negative',
       message: 'Please indicate branch!',
@@ -188,10 +237,6 @@ const confirmAction = (type: string) => {
     });
 };
 
-onMounted(async () => {
-  await getDetails();
-});
-
 watch(
   () => [loading.value],
   async () => {
@@ -213,14 +258,14 @@ watch(
           <q-btn
             push
             label="EXTRACT"
-            color="amber"
+            color="green"
             icon="system_update_alt"
             @click="confirmAction('Extract')"
           ></q-btn>
           <q-btn
             push
             label="PRINT"
-            color="green"
+            color="cyan-7"
             icon="print"
             @click="confirmAction('Print')"
           ></q-btn>
@@ -235,7 +280,5 @@ watch(
         </q-btn-group>
       </div>
     </CardCntainer>
-
-    <!-- <LoadingComponent :isLoading="loading" /> -->
   </PageWrapper>
 </template>

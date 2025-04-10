@@ -4,17 +4,18 @@ import { ref, onMounted } from 'vue';
 import routes from 'src/router/routes';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { MappedMenu, Menu, MenuData } from 'src/hooks/models';
-import { SessionStorage } from 'quasar';
+import { SessionStorage, useQuasar } from 'quasar';
 
 const authStore = useAuthStore();
 const route = useRoute();
+const router = useRouter();
 const menus = ref<any>();
 const menus_parent = ref<Array<any>>([]);
 const users_menu = ref<any>();
 const loading = ref(true);
 const currentRouteName = ref(route.name);
 const user = ref<any>(); //user info
-
+const $q = useQuasar();
 const getSessionStorage = () => authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 
@@ -117,6 +118,26 @@ onMounted(async () => {
   //then stop loading
   loading.value = false;
 });
+
+const changeCompany = () => {
+  const company = SessionStorage.getItem('company');
+  const userId = user.value.user.EmpId;
+
+  if (userId && company) {
+    $q.dialog({
+      title: 'Change Company',
+      message: 'Are you sure you want to change company?',
+      cancel: true,
+      persistent: true,
+    }).onOk(() => {
+      SessionStorage.remove('company');
+      router.push({
+        name: 'finance-route-switch-user',
+        params: { id: userId },
+      });
+    });
+  }
+};
 </script>
 
 <template>
@@ -211,6 +232,19 @@ onMounted(async () => {
           </template>
         </q-expansion-item>
       </div>
+
+      <!-- Change company -->
+      <q-item @click="changeCompany()" clickable>
+        <q-item-section side>
+          <q-icon
+            name="change_circle"
+            size="24px"
+            color="red"
+            class="icon-section"
+          />
+        </q-item-section>
+        <q-item-section>Change Company</q-item-section>
+      </q-item>
     </q-list>
   </q-scroll-area>
 </template>
