@@ -13,6 +13,7 @@ import { watch } from 'vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import { useNotify } from 'src/hooks/useNotify';
+import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 
 const inputs = reactive([
   { label: 'Account Code', model: '' },
@@ -305,46 +306,39 @@ const print = async () => {
   <PageWrapper>
     <PageTittle />
     <CardCntainer>
-      <div class="row">
-        <SelectFilter
-          design="col-xs-12 col-md-6 q-px-sm "
-          :optionProps="optionBranch"
-          :action="handleBranchOnChange"
-          icon="location_on"
-          :single="false"
-          :loading="loading"
-        />
-
+      <SelectFilter
+        design="col-xs-12 col-md-4 q-px-sm "
+        :optionProps="optionBranch"
+        :action="handleBranchOnChange"
+        icon="location_on"
+        :single="false"
+        :loading="loading"
+      />
+      <div class="col-xs-12 col-md-4 q-px-sm">
         <q-input
           required
           outlined
           readonly
           v-model="fsData.dateFrom"
-          class="col-xs-12 col-md-6 q-px-sm q-pb-md"
+          mask="date"
           label="Date From"
           :rules="['date']"
         >
           <template v-slot:prepend>
-            <q-icon name="event" class="cursor-pointer" />
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="fsData.dateFrom" minimal>
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
           </template>
-          <q-popup-proxy
-            anchor="center middle"
-            self="center middle"
-            transition-show="scale"
-            transition-hide="scale"
-            v-model="dateFromPopUp"
-          >
-            <div class="row">
-              <q-date
-                v-model="fsData.dateFrom"
-                mask="YYYY/MM/DD"
-                class="custom-popup"
-                color="green-8"
-                flat
-                @update:model-value="dateFunction"
-              />
-            </div>
-          </q-popup-proxy>
         </q-input>
       </div>
 

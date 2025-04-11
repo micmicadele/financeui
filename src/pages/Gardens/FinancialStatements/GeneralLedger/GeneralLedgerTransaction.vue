@@ -118,13 +118,16 @@ const view = async () => {
       //   'Are you sure you want to extract the selected data?';
       // confirmDialogProps.icon = 'question_mark';
       // confirmDialogProps.action = async () => await handleAction();
+      isLoading.value = false;
     } else {
+      isLoading.value = false;
       $q.notify({
         message: 'Please fill all required details',
         type: 'negative',
       });
     }
   } catch (error) {
+    isLoading.value = false;
     console.log(error);
     $q.notify({
       message: `${error}`,
@@ -159,69 +162,59 @@ const view = async () => {
       </div>
 
       <div class="row">
-        <q-input
-          required
-          outlined
-          readonly
-          v-model="legder.dateFrom"
-          class="col-xs-12 col-md-6 q-px-sm q-pb-md"
-          label="Date From"
-          :rules="['date']"
-        >
-          <template v-slot:prepend>
-            <q-icon name="event" class="cursor-pointer" />
-          </template>
-          <q-popup-proxy
-            anchor="center middle"
-            self="center middle"
-            transition-show="scale"
-            transition-hide="scale"
-            v-model="dateFromPopUp"
+        <div class="col-xs-12 col-md-4 q-px-sm">
+          <q-input
+            outlined
+            readonly
+            v-model="legder.dateFrom"
+            mask="date"
+            :rules="['date']"
+            label="Date From"
           >
-            <div class="row">
-              <q-date
-                v-model="legder.dateFrom"
-                mask="YYYY/MM/DD"
-                class="custom-popup"
-                color="green-8"
-                flat
-                @update:model-value="dateFunction"
-              />
-            </div>
-          </q-popup-proxy>
-        </q-input>
+            <template v-slot:prepend>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date v-model="legder.dateFrom" minimal>
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+        </div>
 
-        <q-input
-          required
-          outlined
-          readonly
-          v-model="legder.dateTo"
-          class="col-xs-12 col-md-6 q-px-sm q-pb-md"
-          label="Date To"
-          :rules="['date']"
-        >
-          <template v-slot:prepend>
-            <q-icon name="event" class="cursor-pointer" />
-          </template>
-          <q-popup-proxy
-            anchor="center middle"
-            self="center middle"
-            transition-show="scale"
-            transition-hide="scale"
-            v-model="dateToPopUp"
+        <div class="col-xs-12 col-md-4 q-px-sm">
+          <q-input
+            outlined
+            readonly
+            v-model="legder.dateTo"
+            mask="date"
+            :rules="['date']"
+            label="Date To"
           >
-            <div class="row">
-              <q-date
-                v-model="legder.dateTo"
-                mask="YYYY/MM/DD"
-                class="custom-popup"
-                color="green-8"
-                flat
-                @update:model-value="dateFunction"
-              />
-            </div>
-          </q-popup-proxy>
-        </q-input>
+            <template v-slot:prepend>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date v-model="legder.dateTo" minimal>
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+        </div>
       </div>
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
         <q-btn-group push>
