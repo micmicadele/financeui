@@ -1,6 +1,6 @@
 <script setup>
 import SelectFilter from 'src/components/SelectFilter.vue';
-import { toRefs } from 'vue';
+import { toRefs, watch } from 'vue';
 
 const props = defineProps({
   data: Object,
@@ -9,9 +9,29 @@ const props = defineProps({
 });
 const { data } = toRefs(props);
 const handleBranchOnChange = (branch) => {
+  data.value = branch;
   console.log(branch);
-  data.value.brcode = branch.brcode;
+  data.value.brcode = branch.branch_code;
 };
+watch(
+  () => data.value.dateFrom,
+  (newDate) => {
+    if (!newDate) return;
+
+    const selectedDate = new Date(newDate);
+    const lastDay = new Date(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth() + 1,
+      0
+    );
+
+    const yyyy = lastDay.getFullYear();
+    const mm = String(lastDay.getMonth() + 1).padStart(2, '0');
+    const dd = String(lastDay.getDate()).padStart(2, '0');
+
+    data.value.dateTo = `${yyyy}-${mm}-${dd}`;
+  }
+);
 </script>
 <template>
   <SelectFilter

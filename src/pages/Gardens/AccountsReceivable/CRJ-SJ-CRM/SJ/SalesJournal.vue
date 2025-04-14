@@ -4,23 +4,25 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardCntainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { useQuasar } from 'quasar';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useNotify } from 'src/hooks/useNotify';
-import { SessionStorage } from 'quasar';
+import { SessionStorage, useQuasar } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
-
+import { useSJStore } from 'src/stores/gardens/FinancialStatement/print-store/sj-store';
+import { log } from 'console';
 const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 const loading = ref<boolean>(true);
-
+const jsStore = useSJStore();
+const $q = useQuasar();
 const sjData = reactive({
   brcode: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
+  empID: currentUser.user.EmpId,
 });
 
 const getData = async () => {
@@ -56,54 +58,89 @@ const optionBranch = reactive({
   model: sjData,
 });
 
-const extract = async () => {
-  const data_check = [
-    { name: 'branch code', value: crjData.brcode },
-    { name: 'date from', value: crjData.dateFrom },
-    { name: 'date to', value: crjData.dateTo },
-  ];
+const print = async () => {
+  loading.value = true;
 
-  for (const check of data_check) {
-    if (check.value == null || check.value == '') {
-      $q.notify({
-        message: 'Please provide ' + check.name + '.',
-        type: 'negative',
+  if (sjData.dateFrom && sjData.dateTo) {
+    const formData = {
+      date_from: sjData.dateFrom,
+      date_to: sjData.dateTo,
+      brcode: sjData.brcode,
+      empid: sjData.empID,
+    };
+    const fetchPromises = [];
+    try {
+      // SJ print1
+      fetchPromises.push(jsStore.printSJ(formData));
+      // SJ diff book code - SJ 2
+      fetchPromises.push(jsStore.printDBC(formData));
+      // SJ 3 SJ EXPANSION
+      fetchPromises.push(jsStore.printEXP(formData));
+
+      if (
+        sjData.brcode == '004' ||
+        sjData.brcode == '002' ||
+        sjData.brcode == '011'
+      ) {
+        // SJ Original lots child
+        fetchPromises.push(jsStore.printOLC(formData));
+        // SJ EPI mother
+        fetchPromises.push(jsStore.printEPIM(formData));
+      } else {
+        // SJ Original lots mother
+        fetchPromises.push(jsStore.printOLM(formData));
+      }
+
+      // SJ Expansion
+      fetchPromises.push(jsStore.printEXPN(formData));
+      // SJ EPI child
+      fetchPromises.push(jsStore.printEPIC(formData));
+
+      const results = await Promise.allSettled(fetchPromises);
+
+      let anyWindowOpened = false;
+
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          const openUrl = result.value.request.responseURL;
+          const windowNames = [
+            'SJ',
+            'SJDBC',
+            'SJEXP',
+            'Original Lots',
+            'EPI',
+            'Original Lots',
+            'Original Lots',
+            '_blank',
+          ];
+          window.open(openUrl, windowNames[index]);
+          anyWindowOpened = true;
+        } else {
+          console.error(`Error in fetch ${index + 1}:`, result.reason);
+        }
       });
 
-      return;
+      if (!anyWindowOpened) {
+        $q.notify({
+          message: 'No data found to print.',
+          type: 'negative',
+        });
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error);
+    } finally {
+      loading.value = false;
     }
-  }
-
-  const formData = {
-    brcode: crjData.brcode.trim(),
-    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
-    dateTo: crjData.dateTo.replace(/\//g, '-'),
-  };
-
-  const response = await crjStore.extractionCRJ(formData);
-  rows.value = response;
-};
-const print = () => {
-  console.log('print');
-};
-const post = () => {
-  console.log('post');
-};
-
-const unpost = async () => {
-  const formData = {
-    brcode: crjData.brcode.trim(),
-    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
-    dateTo: crjData.dateTo.replace(/\//g, '-'),
-  };
-
-  try {
-    await crjStore.unpostCRJ(formData);
-  } catch (e) {
-    console.log(e);
+  } else {
+    $q.notify({
+      message: 'Please input proper date',
+      type: 'negative',
+    });
+    loading.value = false;
   }
 };
 </script>
+
 <template>
   <PageWrapper>
     <PageTittle />
@@ -134,43 +171,5 @@ const unpost = async () => {
         </div>
       </div>
     </CardCntainer>
-
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="crj_columns"
-      row-key="uid"
-      :filter="filter"
-      :loading="isExtract"
-      :rows-per-page-options="[5, 10]"
-      no-data-label="No Records Available."
-      v-if="rows.length > 0"
-    >
-      <template v-slot:top>
-        <q-space />
-        <q-input dense debounce="300" v-model="filter" placeholder="Search">
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-      </template>
-
-      <!-- <template v-slot:body-cell-action="props">
-          <q-td>
-            <q-btn
-              dense
-              round
-              flat
-              icon="print"
-              align="right"
-              @click="print(props.row)"
-            >
-              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                Print
-              </q-tooltip>
-            </q-btn>
-          </q-td>
-        </template> -->
-    </q-table>
   </PageWrapper>
 </template>
