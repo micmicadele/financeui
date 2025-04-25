@@ -14,7 +14,7 @@ const company_details = reactive({
 });
 const loadCompanyUI = () => {
   const company_info = companies.find((val) => val.value === company);
-  console.log(company_info);
+
   if (company === null || company === undefined || company_info == null) {
     company_details.color = 'bg-green-8';
     company_details.icon = 'query_stats';

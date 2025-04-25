@@ -13,7 +13,6 @@ import { useNotify } from 'src/hooks/useNotify';
 const crjStore = useCRJStore();
 const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
-const branch = ref<BranchArray[]>([]);
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 const crjData = reactive({
@@ -26,13 +25,13 @@ const crjData = reactive({
 const loading = ref<boolean>(true);
 
 const getData = async () => {
-  branch.value = branch.value = await authStore.getBranch(
-    currentUser.user.brcode,
-    currentUser.user.EmpId
+  const response = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
   );
 
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
+  optionBranch.options = optionBranch.optionClone = response;
+
   loading.value = false;
   return;
 };
@@ -52,9 +51,9 @@ const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'brloc',
-  optionValue: 'brcode',
-  key: 'brloc',
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_location',
   model: crjData,
 });
 

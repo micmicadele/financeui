@@ -181,11 +181,20 @@ const printing = async () => {
     const response = await sfpStore.printLialibitiesFinancialPosition(url);
     const { responseURL: formurl } = response.request;
 
-    window.open(
+    const win = window.open(
       formurl,
       pdf_name,
       'width=1250,height=500,top=100,left=150,status=1,toolbar=1,menubar=1'
     );
+
+    if (win) {
+      win.focus();
+    } else {
+      $q.notify({
+        type: 'negative',
+        message: 'Print-out failed to open, Please allow popups.',
+      });
+    }
 
     await sfpStore.printAssetFinancialPosition(
       formdata?.branch_code,
@@ -237,11 +246,20 @@ const printSched = async (acctcode: string) => {
     const response = await sfpStore.printBalSheetScheduled(url);
     const { responseURL: formurl } = response.request;
 
-    window.open(
+    const win = window.open(
       formurl,
       pdf_name,
       'width=1250,height=500,top=100,left=150,status=1,toolbar=1,menubar=1'
     );
+
+    if (win) {
+      win.focus();
+    } else {
+      $q.notify({
+        type: 'negative',
+        message: 'Print-out failed to open, Please allow popups.',
+      });
+    }
   } catch (e: any) {
     $q.notify({
       message: `${e.response.data.message}`,
@@ -273,7 +291,7 @@ const showModify = (choice: number) => {
         <q-btn
           class="col q-ma-sm"
           label="PRINT"
-          color="green"
+          color="cyan-7"
           icon="print"
           @click="handleprint"
         >

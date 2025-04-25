@@ -162,12 +162,12 @@ const print = async () => {
               @click="print"
             />
           </q-btn-group>
-          <div class="col-xs-12 col-md-12 q-pa-sm">
+          <!-- <div class="col-xs-12 col-md-12 q-pa-sm">
             <span class="text-negative text-caption">
               Note: Please check extracted report before posting this sales
               journal transactions!</span
             >
-          </div>
+          </div> -->
         </div>
       </div>
     </CardCntainer>

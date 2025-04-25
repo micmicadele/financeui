@@ -1,28 +1,6 @@
 export const crjsjcrm: { routes: any[] } = {
   routes: [
     {
-      path: '/crj',
-      name: 'finance-route-crj-page',
-      meta: {
-        requiresAuth: true,
-        menu_creator_show: true,
-        role: 'EG',
-        title: 'Cash Receipts Journal',
-        NavCode: '200-01-01',
-        show: true,
-        groupName: 'Accounts Receivable',
-        parentMenu: 'CRJ | SJ | CRM',
-        linkLabel: 'Cash Receipts Journal',
-        MenuCreatorTitle: 'Cash Receipts Journal',
-        icon: 'sticky_note_2',
-      },
-      component: () =>
-        import(
-          'pages/Gardens/AccountsReceivable/CRJ-SJ-CRM/CRJ/CashReceiptJournal.vue'
-        ),
-    },
-
-    {
       path: '/sj',
       name: 'finance-route-sj-page',
       meta: {
@@ -30,7 +8,7 @@ export const crjsjcrm: { routes: any[] } = {
         menu_creator_show: true,
         role: 'EG',
         title: 'Sales Journal',
-        NavCode: '200-01-02',
+        NavCode: '200-01-01',
         show: true,
         groupName: 'Accounts Receivable',
         parentMenu: 'CRJ | SJ | CRM',
@@ -41,6 +19,27 @@ export const crjsjcrm: { routes: any[] } = {
       component: () =>
         import(
           'pages/Gardens/AccountsReceivable/CRJ-SJ-CRM/SJ/SalesJournal.vue'
+        ),
+    },
+    {
+      path: '/crj',
+      name: 'finance-route-crj-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'EG',
+        title: 'Cash Receipts Journal',
+        NavCode: '200-01-02',
+        show: true,
+        groupName: 'Accounts Receivable',
+        parentMenu: 'CRJ | SJ | CRM',
+        linkLabel: 'Cash Receipts Journal',
+        MenuCreatorTitle: 'Cash Receipts Journal',
+        icon: 'sticky_note_2',
+      },
+      component: () =>
+        import(
+          'pages/Gardens/AccountsReceivable/CRJ-SJ-CRM/CRJ/CashReceiptJournal.vue'
         ),
     },
 

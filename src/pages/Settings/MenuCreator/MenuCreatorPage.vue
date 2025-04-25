@@ -208,16 +208,16 @@ onMounted(async () => {
         </div>
       </div>
       <div class="q-px-md">
-        <q-tabs
-          narrow-indicator
-          v-model="tab"
-          dense
-          align="justify"
-          class="bg-primary text-white"
-        >
-          <q-tab :ripple="{ color: 'amber' }" name="Menu" label="Menu Access" />
+        <q-tabs v-model="tab" dense align="justify" class="text-black">
           <q-tab
             :ripple="{ color: 'amber' }"
+            icon="menu"
+            name="Menu"
+            label="Menu Access"
+          />
+          <q-tab
+            :ripple="{ color: 'amber' }"
+            icon="location_on"
             name="Branch"
             label="Branch Access"
           />

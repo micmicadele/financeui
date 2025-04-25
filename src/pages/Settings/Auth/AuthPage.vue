@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import GROUP from 'src/assets/eg_group_new.png';
 import { useQuasar } from 'quasar';
 import { Dialog } from 'quasar';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
@@ -76,10 +75,6 @@ const selectCompany = (name) => {
   <q-layout>
     <q-page-container>
       <q-page class="flex flex-center column">
-        <div class="q-ma-sm">
-          <img :src="GROUP" style="max-width: 1080px; max-height: 1080px" />
-        </div>
-
         <q-card
           class="bg-white shadow-5 rounded-borders q-pa-lg flex flex-center column"
         >

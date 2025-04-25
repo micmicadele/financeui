@@ -1,29 +1,50 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
-import { reactive, toRefs } from 'vue';
+import { toRefs } from 'vue';
 import { FinancialPosition } from '../constants/interface';
 import { sfp_columns } from '../constants/columns';
 
 const props = defineProps<{
   data: FinancialPosition[];
 }>();
+
 const $q = useQuasar();
 
 const emits = defineEmits(['print', 'printall', 'show']);
 
-const viewMe = async (acctcode: string) => {
-  emits('print', acctcode);
-};
-
-const printAll = async () => {
-  emits('printall');
-};
-
-const showModify = async (choice: number) => {
-  emits('show', choice);
-};
-
 const { data } = toRefs(props);
+
+const confirmAction = (
+  type: string,
+  reference: string | number | null = null
+) => {
+  $q.dialog({
+    title: 'Confirmation',
+    message: 'Are you sure?',
+    cancel: true,
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  }).onOk(async () => {
+    switch (type) {
+      case 'show':
+        emits('show', reference);
+        break;
+      case 'print':
+        emits('print', reference);
+        break;
+      case 'printall':
+        emits('printall');
+        break;
+    }
+  });
+};
 </script>
 
 <template>
@@ -32,12 +53,15 @@ const { data } = toRefs(props);
     :rows="data"
     :columns="sfp_columns"
     row-key="acctcode"
-    selection="single"
     no-data-label="No Records Available."
   >
     <template v-slot:top v-if="data.length > 0">
       <q-space />
-      <q-btn color="green" icon="print" label="View All" @click="printAll"
+      <q-btn
+        color="green"
+        icon="print"
+        label="View All"
+        @click="confirmAction('printall', null)"
         ><q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
           PRINT ALL
         </q-tooltip>
@@ -51,7 +75,7 @@ const { data } = toRefs(props);
           flat
           icon="print"
           align="right"
-          @click="viewMe(props.row.acctcode)"
+          @click="confirmAction('print', props.row.acctcode)"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Print
@@ -64,7 +88,7 @@ const { data } = toRefs(props);
             flat
             color="green"
             icon="add"
-            @click="showModify(1)"
+            @click="confirmAction('show', 1)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add record to VP schedule
@@ -76,7 +100,7 @@ const { data } = toRefs(props);
             flat
             color="red"
             icon="delete"
-            @click="showModify(2)"
+            @click="confirmAction('show', 2)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete record to VP schedule
