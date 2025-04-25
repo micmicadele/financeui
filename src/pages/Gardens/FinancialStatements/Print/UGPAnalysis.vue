@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
@@ -92,8 +92,8 @@ const extract = async () => {
 
 <template>
   <PageWrapper>
-    <PageTittle />
-    <CardCntainer>
+    <PageTitle />
+    <CardContainer>
       <div class="row">
         <BranchAndCutoff
           :data="ugp"
@@ -114,6 +114,6 @@ const extract = async () => {
           </q-btn>
         </q-btn-group>
       </div>
-    </CardCntainer>
+    </CardContainer>
   </PageWrapper>
 </template>

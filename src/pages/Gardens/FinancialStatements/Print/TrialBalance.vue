@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
@@ -16,7 +16,7 @@ import { useNotify } from 'src/hooks/useNotify';
 
 const $q = useQuasar();
 type ActionsFunction = () => boolean | string | object | any | undefined;
-const { success, danger, pageLoading } = useNotify();
+const { warning, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const tbStore = useTBStore();
 const tableData = ref<TrialBalanceTable[]>([]);
@@ -250,8 +250,8 @@ const confirmAction = (type: string, action: ActionsFunction) => {
 
 <template>
   <PageWrapper>
-    <PageTittle />
-    <CardCntainer>
+    <PageTitle />
+    <CardContainer>
       <div class="row">
         <DateRangeAndBranch
           :data="trialBalance"
@@ -304,7 +304,7 @@ const confirmAction = (type: string, action: ActionsFunction) => {
           />
         </q-btn-group>
       </div>
-    </CardCntainer>
+    </CardContainer>
     <TrialBalanceTableDisplay :data="tableData" :total="tableTotals" />
   </PageWrapper>
 </template>

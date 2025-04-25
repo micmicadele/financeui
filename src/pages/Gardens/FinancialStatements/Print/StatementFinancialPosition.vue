@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import StatementFinancialPositionTable from './components/StatementFinancialPositionTable.vue';
@@ -12,16 +12,17 @@ import { onMounted, reactive, ref, watch } from 'vue';
 import { useNotify } from 'src/hooks/useNotify';
 import { useSFPStore } from 'src/stores/gardens/FinancialStatement/print-store/sfp-store';
 import { FinancialPosition } from './constants/interface';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
-const { success, danger, pageLoading } = useNotify();
-const company = SessionStorage.getItem('company');
+const { pageLoading, warning } = useNotify();
 const authStore = useAuthStore();
 const sfpStore = useSFPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
+const sfpTable = ref<FinancialPosition[]>([]);
+const company = SessionStorage.getItem('company');
 const loading = ref(false);
 const showTable = ref(false);
-const sfpTable = ref<FinancialPosition[]>([]);
 
 const dialog = reactive({
   show: false,
@@ -38,7 +39,7 @@ const formdata = reactive({
   dateFrom: '',
 });
 
-const getData = async () => {
+const getBranchAccess = async () => {
   const response = await authStore.getBranchAccess(
     currentUser.user.EmpId,
     company
@@ -51,7 +52,7 @@ const getData = async () => {
 };
 
 onMounted(async () => {
-  await getData();
+  await getBranchAccess();
 });
 
 watch(
@@ -99,7 +100,6 @@ const handleFetching = async () => {
 const handleprint = async () => {
   let company = '';
   let chkdate = new Date(formdata?.dateFrom);
-  let company_branch_code = ['006', '007', '008', '012'];
 
   // CHECK FIELDS IF EMPTY
   if (!formdata.branch_code) {
@@ -107,7 +107,7 @@ const handleprint = async () => {
       message: 'Please select branch!',
       type: 'negative',
     });
-    $q.loading.hide();
+    loading.value = false;
     return;
   }
   if (!formdata.dateFrom) {
@@ -115,7 +115,7 @@ const handleprint = async () => {
       message: 'Please select date!',
       type: 'negative',
     });
-    $q.loading.hide();
+    loading.value = false;
     return;
   }
 
@@ -124,14 +124,14 @@ const handleprint = async () => {
       message: 'CREMATORY IS NOT YET UP!',
       type: 'negative',
     });
-    $q.loading.hide();
+    loading.value = false;
     return;
   } else if (company == 'MORTUARY') {
     $q.notify({
       message: 'MORTUARY IS NOT YET UP!',
       type: 'negative',
     });
-    $q.loading.hide();
+    loading.value = false;
     return;
   }
 
@@ -145,7 +145,7 @@ const handleprint = async () => {
 };
 
 const printing = async () => {
-  $q.loading.show({ message: 'Fetching data...' });
+  loading.value = true;
 
   let pdf_name = '';
   let url = '';
@@ -181,26 +181,21 @@ const printing = async () => {
     const response = await sfpStore.printLialibitiesFinancialPosition(url);
     const { responseURL: formurl } = response.request;
 
-    const win = window.open(
-      formurl,
-      pdf_name,
-      'width=1250,height=500,top=100,left=150,status=1,toolbar=1,menubar=1'
-    );
+    let popup = printPopUp(formurl, pdf_name);
+    if (popup) {
+      popup.focus();
 
-    if (win) {
-      win.focus();
+      await sfpStore.printAssetFinancialPosition(
+        formdata?.branch_code,
+        formdata?.dateFrom
+      );
     } else {
-      $q.notify({
-        type: 'negative',
-        message: 'Print-out failed to open, Please allow popups.',
-      });
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
     }
-
-    await sfpStore.printAssetFinancialPosition(
-      formdata?.branch_code,
-      formdata?.dateFrom
-    );
   } catch (e: any) {
+    console.log(e);
     $q.notify({
       message: `${e.response.data.message}`,
       type: 'negative',
@@ -208,11 +203,11 @@ const printing = async () => {
   }
 
   handleFetching();
-  $q.loading.hide();
+  loading.value = false;
 };
 
 const printSched = async (acctcode: string) => {
-  $q.loading.show({ message: 'Printing data...' });
+  loading.value = true;
 
   let url = '';
   let pdf_name = 'SCHEDULE_' + acctcode;
@@ -246,19 +241,13 @@ const printSched = async (acctcode: string) => {
     const response = await sfpStore.printBalSheetScheduled(url);
     const { responseURL: formurl } = response.request;
 
-    const win = window.open(
-      formurl,
-      pdf_name,
-      'width=1250,height=500,top=100,left=150,status=1,toolbar=1,menubar=1'
-    );
-
-    if (win) {
-      win.focus();
+    let popup = printPopUp(formurl, pdf_name);
+    if (popup) {
+      popup.focus();
     } else {
-      $q.notify({
-        type: 'negative',
-        message: 'Print-out failed to open, Please allow popups.',
-      });
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
     }
   } catch (e: any) {
     $q.notify({
@@ -267,17 +256,42 @@ const printSched = async (acctcode: string) => {
     });
   }
 
-  $q.loading.hide();
+  loading.value = false;
 };
 
 const showModify = (choice: number) => {
   formdata.choice = choice;
 };
+
+const confirmAction = (
+  type: string,
+  reference: string | number | null = null
+) => {
+  $q.dialog({
+    title: 'Print',
+    message: 'Are you sure you want to print this?',
+    cancel: true,
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  }).onOk(() => {
+    if (type == 'print') {
+      handleprint();
+      //reference
+    }
+  });
+};
 </script>
 
 <template>
   <PageWrapper>
-    <PageTittle />
+    <PageTitle />
 
     <CardContainer>
       <div class="row">
@@ -293,7 +307,7 @@ const showModify = (choice: number) => {
           label="PRINT"
           color="cyan-7"
           icon="print"
-          @click="handleprint"
+          @click="confirmAction('print', null)"
         >
           <q-tooltip> PRINT ALL </q-tooltip>
         </q-btn>

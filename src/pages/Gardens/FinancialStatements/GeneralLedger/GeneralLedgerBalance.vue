@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, computed } from 'vue';
 import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import useAuthStore from 'src/stores/auth-user/auth-user';
@@ -304,8 +304,8 @@ const print = async () => {
 
 <template>
   <PageWrapper>
-    <PageTittle />
-    <CardCntainer>
+    <PageTitle />
+    <CardContainer>
       <SelectFilter
         design="col-xs-12 col-md-4 q-px-sm "
         :optionProps="optionBranch"
@@ -383,9 +383,9 @@ const print = async () => {
           <q-btn label="Add" color="black" :disable="isExtracting || isPrinting" class="q-mt-md" @click="addChart()" />
         </q-col>
       </div> -->
-    </CardCntainer>
+    </CardContainer>
 
-    <CardCntainer v-if="isExtracted">
+    <CardContainer v-if="isExtracted">
       <div class="q-my-md">
         <font style="padding-left: 10px; font-size: 12px" color="red">
           <b
@@ -517,7 +517,7 @@ const print = async () => {
           </q-tr>
         </template>
       </q-table>
-    </CardCntainer>
+    </CardContainer>
     <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>

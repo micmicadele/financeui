@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import StatementIncomeTable from './components/StatementIncomeTable.vue';
@@ -136,7 +136,7 @@ const confirmAction = (type: string) => {
 
 <template>
   <PageWrapper>
-    <PageTittle />
+    <PageTitle />
     <CardContainer>
       <div class="row">
         <BranchAndCutoff

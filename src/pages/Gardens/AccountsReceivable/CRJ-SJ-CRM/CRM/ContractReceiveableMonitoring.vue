@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
@@ -394,8 +394,8 @@ const unpost = () => {
 
 <template>
   <PageWrapper>
-    <PageTittle />
-    <CardCntainer>
+    <PageTitle />
+    <CardContainer>
       <div class="row">
         <SelectFilter
           design="col-xs-12 col-md-4 q-px-sm"
@@ -530,7 +530,7 @@ const unpost = () => {
           </q-btn-group>
         </div>
       </div>
-    </CardCntainer>
+    </CardContainer>
 
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />

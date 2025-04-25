@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
@@ -17,7 +17,6 @@ const authStore = useAuthStore();
 const fsStore = useFSStore();
 const branch = ref<BranchArray[]>([]);
 const branchLoading = ref<boolean>(false);
-const isViewing = ref(false);
 const dateFromPopUp = ref(false);
 const dateToPopUp = ref(false);
 const $q = useQuasar();
@@ -61,7 +60,6 @@ watch(
 );
 
 onMounted(async () => {
-  console.log($q);
   branchLoading.value = true;
   branch.value = branch.value = await fsStore.getBranch(
     currentUser.user.brcode,
@@ -140,8 +138,8 @@ const view = async () => {
 
 <template>
   <PageWrapper>
-    <PageTittle />
-    <CardCntainer>
+    <PageTitle />
+    <CardContainer>
       <div class="row">
         <SelectFilter
           design="col-xs-12 col-md-6 q-px-sm q-pb-md"
@@ -162,7 +160,7 @@ const view = async () => {
       </div>
 
       <div class="row">
-        <div class="col-xs-12 col-md-4 q-px-sm">
+        <div class="col-xs-12 col-md-6 q-px-sm">
           <q-input
             outlined
             readonly
@@ -189,7 +187,7 @@ const view = async () => {
           </q-input>
         </div>
 
-        <div class="col-xs-12 col-md-4 q-px-sm">
+        <div class="col-xs-12 col-md-6 q-px-sm">
           <q-input
             outlined
             readonly
@@ -228,7 +226,7 @@ const view = async () => {
           </q-btn>
         </q-btn-group>
       </div>
-    </CardCntainer>
+    </CardContainer>
 
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />
@@ -236,4 +234,3 @@ const view = async () => {
     <LoadingComponent :isLoading="isLoading" />
   </PageWrapper>
 </template>
-src/hooks/models

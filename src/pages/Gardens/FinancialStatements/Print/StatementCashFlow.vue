@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
@@ -9,13 +9,14 @@ import { useQuasar, SessionStorage } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import useCashFlowStore from 'src/stores/gardens/FinancialStatement/print-store/statement-of-cashflow';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const cashflowStore = useCashFlowStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
-const { pageLoading } = useNotify();
+const { pageLoading, warning } = useNotify();
 const loading = ref(false);
 const cashflow = reactive({
   branch_code: '',
@@ -140,13 +141,19 @@ const printStatement = async () => {
   try {
     const print_out = await cashflowStore.printStatementOfCashflow(formData);
 
-    const { responseURL } = print_out?.request;
+    const { responseURL: formurl } = print_out?.request;
 
-    window.open(
-      responseURL,
-      `Statement_Of_Cashflow_${formData?.brcode.trim()}_${formData?.date_from}`,
-      'width=1250,height=500,top=100,left=150'
+    let popup = printPopUp(
+      formurl,
+      `Statement_Of_Cashflow_${formData?.brcode.trim()}_${formData?.date_from}`
     );
+    if (popup) {
+      popup.focus();
+    } else {
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
+    }
   } catch (error: any) {
     $q.notify({
       type: 'negative',
@@ -212,6 +219,14 @@ const confirmAction = (type: string) => {
     message: 'Would you like to proceed?',
     cancel: true,
     persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
   })
     .onOk(() => {
       let is_not_valid = validate();
@@ -247,8 +262,8 @@ watch(
 
 <template>
   <PageWrapper>
-    <PageTittle />
-    <CardCntainer>
+    <PageTitle />
+    <CardContainer>
       <div class="row">
         <BranchAndCutoff :data="cashflow" :optionBranch="optionBranch" />
       </div>
@@ -279,6 +294,6 @@ watch(
           </q-btn>
         </q-btn-group>
       </div>
-    </CardCntainer>
+    </CardContainer>
   </PageWrapper>
 </template>

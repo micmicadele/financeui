@@ -28,7 +28,6 @@ export const useNotify = () => {
   const warning = (message) => {
     $q.notify({
       message: message,
-
       type: 'warning',
     });
   };

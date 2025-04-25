@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardCntainer from 'src/components/CardContainer.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, computed, watch } from 'vue';
 import useCfsStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import SelectFilter from 'src/components/SelectFilter.vue';
@@ -114,8 +114,8 @@ const confirmAction = () => {
 
 <template>
   <PageWrapper>
-    <PageTittle />
-    <CardCntainer>
+    <PageTitle />
+    <CardContainer>
       <div class="row">
         <SelectFilter
           design="col-xs-12 col-md-6 q-px-sm "
@@ -159,7 +159,7 @@ const confirmAction = () => {
         >
         </q-btn>
       </div>
-    </CardCntainer>
+    </CardContainer>
     <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PageTittle from 'src/components/PageTitle.vue';
+import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
@@ -70,7 +70,7 @@ const optionBranch = reactive({
 </script>
 <template>
   <PageWrapper>
-    <PageTittle />
+    <PageTitle />
     <CardContainer>
       <div class="row">
         <BranchAdvancesTypeDate

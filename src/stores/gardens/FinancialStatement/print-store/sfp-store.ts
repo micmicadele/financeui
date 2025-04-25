@@ -37,7 +37,7 @@ export const useSFPStore = defineStore(storeName, () => {
       if (formurl) {
         window.open(
           formurl,
-          '_blank',
+          `financial_position_asset_${brcode}_${cutoffdate}`,
           'width=1250,height=500,top=100,left=150'
         );
       }
