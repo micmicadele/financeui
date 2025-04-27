@@ -14,6 +14,7 @@ import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import { useNotify } from 'src/hooks/useNotify';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const inputs = reactive([
   { label: 'Account Code', model: '' },
@@ -285,8 +286,16 @@ const print = async () => {
         fsData.branch_code,
         from
       );
+
       const openPrint = response?.request.responseURL;
-      window.open(openPrint, 'GLBalance');
+      const win = printPopUp('GL_BALANCE', openPrint);
+      if (win) {
+        win.focus();
+      } else {
+        notify.warning(
+          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+        );
+      }
     } else {
       isPrinting.value = false;
       $q.notify({

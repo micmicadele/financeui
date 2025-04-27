@@ -82,19 +82,20 @@ const optionBranch = reactive({
           <q-btn-group push>
             <q-btn
               push
-              label="PRINT"
+              label="EXTRACT"
               color="green"
+              icon="system_update_alt"
+              @click="console.log('EXTRACT')"
+            />
+            <q-btn
+              push
+              label="PRINT"
+              color="cyan-7"
               icon="print"
               @click="console.log(advancesData)"
             >
             </q-btn>
-            <q-btn
-              push
-              label="EXTRACT"
-              color="cyan-7"
-              icon="system_update_alt"
-              @click="console.log('EXTRACT')"
-            />
+
             <q-btn
               push
               label="VERIFIED"

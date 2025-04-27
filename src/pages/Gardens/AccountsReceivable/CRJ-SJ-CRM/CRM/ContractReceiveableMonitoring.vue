@@ -11,8 +11,11 @@ import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const crmStore = useCRMStore();
+const { success, danger, warning, pageLoading } = useNotify();
+
 const authStore = useAuthStore();
 const loading = ref<boolean>(true);
 const isExtract = ref(false);
@@ -83,7 +86,6 @@ const handleBranchOnChange = (data: any) => {
   crmData.branch_code = data.branch_code ? data.branch_code.trim() : '';
   console.log(crmData.branch_code);
 };
-const { success, danger, pageLoading } = useNotify();
 
 const validations = () => {
   if (!crmData.branch_code) {
@@ -209,7 +211,15 @@ const hanlePrint = async () => {
           const url = result.value.request.responseURL;
 
           if (url) {
-            window.open(url, '_blank');
+            const win = printPopUp(`${name}`, url);
+            if (win) {
+              win.focus();
+            } else {
+              warning(
+                'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+              );
+            }
+
             success(`${name} report printed successfully.`);
           } else {
             danger(`No records found for ${name}.`);

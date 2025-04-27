@@ -143,12 +143,12 @@ const printStatement = async () => {
 
     const { responseURL: formurl } = print_out?.request;
 
-    let popup = printPopUp(
+    const win = printPopUp(
       formurl,
       `Statement_Of_Cashflow_${formData?.brcode.trim()}_${formData?.date_from}`
     );
-    if (popup) {
-      popup.focus();
+    if (win) {
+      win.focus();
     } else {
       warning(
         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
@@ -217,7 +217,6 @@ const confirmAction = (type: string) => {
   $q.dialog({
     title: `${type} this period?`,
     message: 'Would you like to proceed?',
-    cancel: true,
     persistent: true,
     ok: {
       label: 'Yes',

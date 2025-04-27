@@ -13,6 +13,7 @@ import { tb_columns } from './constants/columns';
 import { TrialBalanceTable, TrialBalanceTotal } from './constants/interface';
 import TrialBalanceTableDisplay from './components/TrialBalanceTable.vue';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
 type ActionsFunction = () => boolean | string | object | any | undefined;
@@ -215,11 +216,15 @@ const print = async () => {
     if (status === 200) {
       const { responseURL: formurl } = response.request;
       if (formurl) {
-        window.open(
-          formurl,
-          '_blank',
-          'width=1250,height=500,top=100,left=150'
-        );
+        const win = printPopUp('trial_balance_print', formurl);
+
+        if (win && typeof win.focus === 'function') {
+          win.focus();
+        } else {
+          warning(
+            'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+          );
+        }
       }
     } else {
       console.log('error');
