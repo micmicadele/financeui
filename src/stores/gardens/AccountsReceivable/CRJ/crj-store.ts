@@ -1,48 +1,55 @@
 import { defineStore } from 'pinia';
 import { api, APIUrl } from 'src/boot/axios';
+import { SessionStorage } from 'quasar';
+import { ICurrentUser } from 'src/hooks/models';
+import useAuthStore from 'src/stores/auth-user/auth-user';
 
 const storeName = 'crj-store';
+const authStore = useAuthStore();
+const company = SessionStorage.getItem('company');
+const currentUser = <ICurrentUser>authStore.getSessionStorage();
 
 const useCRJStore = defineStore(storeName, () => {
+  const UserId = currentUser.user.EmpId;
+
   const printCRJ = async (formData: { [key: string]: any }) => {
-    // crjprint1
-    window.open(
-      `${APIUrl}/crj/print/crjprint1/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
-      `CRJ1_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
-      'status=1,toolbar=1,menubar=1'
-    );
-
-    // crjprint2
-    window.open(
-      `${APIUrl}/crj/print/crjprint2/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
-      `CRJ2_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
-      'status=1,toolbar=1,menubar=1'
-    );
-
     if (
       formData.brcode == '002' ||
       formData.brcode == '004' ||
       formData.brcode == '011'
     ) {
       // WITH CRYPT
-
       // crjprint11
       window.open(
-        `${APIUrl}/crj/print/crjprint11/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+        `${APIUrl}/crj/print/crjprint11/${company}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}/${UserId}`,
         `CRJ11_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
         'status=1,toolbar=1,menubar=1'
       );
 
       // crjprint1_expand
       window.open(
-        `${APIUrl}/crj/print/crjprint1_expand/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+        `${APIUrl}/crj/print/crjprint1_expand/${company}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
         `CRJ1_EXPAND_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
         'status=1,toolbar=1,menubar=1'
       );
     } else {
+      // crjprint1
+      window.open(
+        `${APIUrl}/crj/print/crjprint1/${company}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+        `CRJ1_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
+        'status=1,toolbar=1,menubar=1'
+      );
+
+      // crjprint2
+      window.open(
+        `${APIUrl}/crj/print/crjprint2/${company}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+        `CRJ2_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
+        'status=1,toolbar=1,menubar=1'
+      );
+
       // crjprint11_09182018
       window.open(
-        `${APIUrl}/crj/print/crjprint11_09182018/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+        `${APIUrl}/crj/print/crjprint11_09182018/${company}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}/${UserId}`,
         `CRJ11_09182018_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
         'status=1,toolbar=1,menubar=1'
       );
@@ -119,12 +126,20 @@ const useCRJStore = defineStore(storeName, () => {
     return [];
   };
 
+  const checkDatas = async (formData: { [key: string]: any }) => {
+    const response = await api.get(
+      `crj/check-datas/${company}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`
+    );
+    return response;
+  };
+
   return {
     printCRJ,
     extractionCRJ,
     postCRJ,
     unpostCRJ,
     getOrDetails,
+    checkDatas,
   };
 });
 
