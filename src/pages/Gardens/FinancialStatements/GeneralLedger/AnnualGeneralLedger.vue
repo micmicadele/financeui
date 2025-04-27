@@ -10,12 +10,13 @@ import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 type ActionsFunction = () => boolean | string | object | any | undefined;
 const $q = useQuasar();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
-const { success, danger, pageLoading } = useNotify();
+const { success, danger, warning, pageLoading } = useNotify();
 const loading = ref(false);
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const fsData = reactive({
@@ -95,7 +96,16 @@ const view = async () => {
     if (fsData.branch_code && fsData.yearFrom) {
       const response = await fsStore.viewAnnualLedger(formData);
       const openPrint = response?.request.responseURL;
-      window.open(openPrint, 'annual-general-ledger', 'width=800,height=600');
+
+      const win = printPopUp('annual-general-ledger', openPrint);
+
+      if (win) {
+        win.focus();
+      } else {
+        warning(
+          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+        );
+      }
     } else {
       danger('Please fill all required details');
     }

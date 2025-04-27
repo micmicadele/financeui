@@ -9,9 +9,10 @@ import { useQuasar, SessionStorage } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import useUGPStore from 'src/stores/gardens/FinancialStatement/print-store/ugp-store';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
-const { success, danger, pageLoading } = useNotify();
+const { success, danger, warning, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const ugpStore = useUGPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -73,14 +74,21 @@ const extract = async () => {
     );
     if (response.status === 200) {
       const openUGPPrint = response.request.responseURL;
-      window.open(
-        openUGPPrint,
-        `ugp_analysis_${formData.branch_code}_${formData.month}_${formData.year}`,
-        `UGP - Analysis ${formData.branch_code}_${formData.month}_${formData.year}`
+
+      const win = printPopUp(
+        `UGP - Analysis ${formData.branch_code}_${formData.month}_${formData.year}`,
+        openUGPPrint
       );
+
+      if (win && typeof win.focus === 'function') {
+        win.focus();
+      } else {
+        warning(
+          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+        );
+      }
     }
   } catch (error: any) {
-    console.log(error);
     $q.notify({
       message: 'Current Record Empty!',
       type: 'negative',

@@ -181,14 +181,10 @@ const printing = async () => {
     const response = await sfpStore.printLialibitiesFinancialPosition(url);
     const { responseURL: formurl } = response.request;
 
-    let popup = printPopUp(formurl, pdf_name);
-    if (popup) {
-      popup.focus();
+    const win = printPopUp(formurl, pdf_name);
 
-      await sfpStore.printAssetFinancialPosition(
-        formdata?.branch_code,
-        formdata?.dateFrom
-      );
+    if (win && typeof win.focus === 'function') {
+      win.focus();
     } else {
       warning(
         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
@@ -241,9 +237,10 @@ const printSched = async (acctcode: string) => {
     const response = await sfpStore.printBalSheetScheduled(url);
     const { responseURL: formurl } = response.request;
 
-    let popup = printPopUp(formurl, pdf_name);
-    if (popup) {
-      popup.focus();
+    const win = printPopUp(formurl, pdf_name);
+
+    if (win && typeof win.focus === 'function') {
+      win.focus();
     } else {
       warning(
         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
@@ -270,7 +267,6 @@ const confirmAction = (
   $q.dialog({
     title: 'Print',
     message: 'Are you sure you want to print this?',
-    cancel: true,
     persistent: true,
     ok: {
       label: 'Yes',
