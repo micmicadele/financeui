@@ -144,8 +144,7 @@ const printStatement = async () => {
     const { responseURL: formurl } = print_out?.request;
 
     const win = printPopUp(
-      formurl,
-      `Statement_Of_Cashflow_${formData?.brcode.trim()}_${formData?.date_from}`
+      `Statement_Of_Cashflow_${formData?.brcode.trim()}_${formData?.date_from}`,  formurl
     );
     if (win) {
       win.focus();

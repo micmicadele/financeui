@@ -181,7 +181,7 @@ const printing = async () => {
     const response = await sfpStore.printLialibitiesFinancialPosition(url);
     const { responseURL: formurl } = response.request;
 
-    const win = printPopUp(formurl, pdf_name);
+    const win = printPopUp(pdf_name,formurl);
 
     if (win && typeof win.focus === 'function') {
       win.focus();
@@ -237,7 +237,7 @@ const printSched = async (acctcode: string) => {
     const response = await sfpStore.printBalSheetScheduled(url);
     const { responseURL: formurl } = response.request;
 
-    const win = printPopUp(formurl, pdf_name);
+    const win = printPopUp( pdf_name, formurl);
 
     if (win && typeof win.focus === 'function') {
       win.focus();
