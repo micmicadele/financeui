@@ -65,17 +65,15 @@ const print = async () => {
   };
 
   try {
-    // TODO:
-    // const response = await crjStore.checkDatas(formData);
+    const response = await crjStore.checkDatas(formData);
 
-    // if (response.status === 200) {
-    await crjStore.printCRJ(formData);
+    if (response.status === 200) {
+      await crjStore.printCRJ(formData);
 
-    // success(`${response.data.message}`);
-    // }
-  } catch (error: string | any) {
-    // danger(`${error.response.data.message}`);
-    danger(`${error}`);
+      success('Printing Success!');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
   }
 };
 </script>
