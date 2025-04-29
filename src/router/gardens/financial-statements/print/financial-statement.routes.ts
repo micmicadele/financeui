@@ -125,27 +125,27 @@ export const print_routes: { routes: object[] } = {
           'src/pages/Gardens/FinancialStatements/Print/StatementIncome.vue'
         ),
     },
-    {
-      path: '/general-ledger',
-      name: 'finance-route-general-ledger-page',
-      meta: {
-        requiresAuth: true,
-        menu_creator_show: true,
-        role: 'EG',
-        title: 'General Ledger Transactions',
-        NavCode: '300-07',
-        show: true,
-        groupName: 'Financial Statement',
-        parentMenu: 'Print',
-        linkLabel: 'General Ledger Transactions',
-        MenuCreatorTitle: 'General Ledger Transactions',
-        icon: 'description',
-      },
-      component: () =>
-        import(
-          'pages/Gardens/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
-        ),
-    },
+    // {
+    //   path: '/general-ledger',
+    //   name: 'finance-route-general-ledger-page',
+    //   meta: {
+    //     requiresAuth: true,
+    //     menu_creator_show: true,
+    //     role: 'EG',
+    //     title: 'General Ledger Transactions',
+    //     NavCode: '300-07',
+    //     show: true,
+    //     groupName: 'Financial Statement',
+    //     parentMenu: 'Print',
+    //     linkLabel: 'General Ledger Transactions',
+    //     MenuCreatorTitle: 'General Ledger Transactions',
+    //     icon: 'description',
+    //   },
+    //   component: () =>
+    //     import(
+    //       'pages/Gardens/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
+    //     ),
+    // },
     {
       path: '/statement-of-cashflow',
       name: 'finance-route-statement-of-cashflow-page',
