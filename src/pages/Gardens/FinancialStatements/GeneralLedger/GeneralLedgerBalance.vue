@@ -30,7 +30,7 @@ const tableModel = reactive({
 });
 
 const $q = useQuasar();
-const notify = useNotify();
+const { danger, warning, pageLoading, success } = useNotify();
 const isLoading = ref(false);
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -77,7 +77,7 @@ stateWatchers.forEach(({ ref }) =>
   watch(
     () => ref.value,
     (newValue) => {
-      notify.pageLoading(newValue);
+      pageLoading(newValue);
     }
   )
 );
@@ -188,7 +188,7 @@ const extract = async () => {
       if (response?.data.success == false) {
         isExtracting.value = false;
         isLoading.value = false;
-        notify.danger(response?.data.message);
+        danger(response?.data.message);
         return;
       }
 
@@ -266,14 +266,14 @@ const saveChartDetails = async (details: any) => {
       inputs.forEach((input, index) => {
         input.model = index == 3 || index == 4 ? 0 : '';
       });
-      notify.success(response?.data.message);
+      success(response?.data.message);
       setTimeout(() => {
         location.reload();
       }, 1500);
       isLoading.value = false;
     }
   } catch (error) {
-    notify.danger('An unexpected error occurred.');
+    danger('An unexpected error occurred.');
   }
 };
 
@@ -292,7 +292,7 @@ const print = async () => {
       if (win) {
         win.focus();
       } else {
-        notify.warning(
+        warning(
           'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
         );
       }
@@ -308,6 +308,45 @@ const print = async () => {
   }
 
   isPrinting.value = false;
+};
+
+const validate = () => {
+  let status = false;
+
+  if (fsData.branch_code == '' || fsData.dateFrom == '') {
+    status = true;
+    danger('Please complete all fields.');
+  }
+  return status;
+};
+
+const confirmAction = () => {
+  $q.dialog({
+    title: 'Print this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_not_valid = validate();
+
+      if (is_not_valid) {
+        return;
+      }
+
+      loading.value = true;
+      print();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
 };
 </script>
 
@@ -366,7 +405,7 @@ const print = async () => {
               label="PRINT"
               color="cyan-7"
               icon="print"
-              @click="print"
+              @click="confirmAction"
             />
           </q-btn-group>
         </div>
