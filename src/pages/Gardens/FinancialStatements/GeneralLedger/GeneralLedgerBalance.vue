@@ -315,61 +315,62 @@ const print = async () => {
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-      <SelectFilter
-        design="col-xs-12 col-md-4 q-px-sm "
-        :optionProps="optionBranch"
-        :action="handleBranchOnChange"
-        icon="location_on"
-        :single="false"
-        :loading="loading"
-      />
-      <div class="col-xs-12 col-md-4 q-px-sm">
-        <q-input
-          required
-          outlined
-          readonly
-          v-model="fsData.dateFrom"
-          mask="date"
-          label="Date From"
-          :rules="['date']"
-        >
-          <template v-slot:prepend>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="fsData.dateFrom" minimal>
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-      </div>
+      <div class="row">
+        <SelectFilter
+          design="col-xs-12 col-md-6 q-px-sm "
+          :optionProps="optionBranch"
+          :action="handleBranchOnChange"
+          icon="location_on"
+          :single="false"
+          :loading="loading"
+        />
+        <div class="col-xs-12 col-md-6 q-px-sm">
+          <q-input
+            required
+            outlined
+            readonly
+            v-model="fsData.dateFrom"
+            mask="date"
+            label="Date From"
+            :rules="['date']"
+          >
+            <template v-slot:prepend>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date v-model="fsData.dateFrom" minimal>
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+        </div>
 
-      <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
-        <q-btn-group push>
-          <q-btn
-            push
-            label="EXTRACT"
-            color="green"
-            icon="system_update_alt"
-            @click="extract"
-          />
-          <q-btn
-            push
-            label="PRINT"
-            color="cyan-7"
-            icon="print"
-            @click="print"
-          />
-        </q-btn-group>
+        <div class="q-gutter-y-md column items-end col-12 q-px-sm">
+          <q-btn-group push>
+            <q-btn
+              push
+              label="EXTRACT"
+              color="green"
+              icon="system_update_alt"
+              @click="extract"
+            />
+            <q-btn
+              push
+              label="PRINT"
+              color="cyan-7"
+              icon="print"
+              @click="print"
+            />
+          </q-btn-group>
+        </div>
       </div>
-
       <!-- <div v-if="isExtracted" class="q-gutter-md row items-start col-xs-12 col-md-12 q-px-sm">
         <q-col v-for="(input, index) in inputs" :key="index" cols="3" class="q-mb-md">
           <q-select v-if="index === 0" v-model="inputs[0].model" use-input fill-input hide-selected :label="input.label"

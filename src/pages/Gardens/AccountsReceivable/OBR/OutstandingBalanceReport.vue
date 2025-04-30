@@ -206,11 +206,9 @@ watch(
       >
         <template v-slot:top>
           <q-btn
-            dense
-            flat
             icon="print"
             label="Print"
-            color="green"
+            color="cyan-7"
             @click="handleAction('print all', null)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">

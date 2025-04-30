@@ -96,6 +96,39 @@ const extract = async () => {
   }
   loading.value = false;
 };
+
+const validateForm = () => {
+  let status = true;
+
+  for (const key of Object.keys(ugp) as Array<keyof typeof ugp>) {
+    if (ugp[key] === '') {
+      status = false;
+      break;
+    }
+  }
+
+  return status;
+};
+
+const confirmAction = () => {
+  $q.dialog({
+    title: 'Confirmation',
+    message: 'Are you sure you want to print?',
+    persistent: true,
+  })
+    .onOk(() => {
+      const isValid = validateForm();
+
+      if (isValid) {
+        extract();
+      } else {
+        danger('Please complete the form!');
+      }
+    })
+    .onCancel(() => {
+      console.log('Action cancelled');
+    });
+};
 </script>
 
 <template>
@@ -117,7 +150,7 @@ const extract = async () => {
             label="Print"
             color="cyan-7"
             icon="print"
-            @click="extract"
+            @click="confirmAction"
           >
           </q-btn>
         </q-btn-group>
