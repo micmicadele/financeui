@@ -9,8 +9,9 @@ import { useNotify } from 'src/hooks/useNotify';
 import { SessionStorage, useQuasar } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import { useSJStore } from 'src/stores/gardens/FinancialStatement/print-store/sj-store';
-import { log } from 'console';
-const { success, danger, pageLoading } = useNotify();
+import { printPopUp } from 'src/hooks/usePopUp';
+
+const { danger, warning, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
@@ -113,7 +114,17 @@ const print = async () => {
             'Original Lots',
             '_blank',
           ];
-          window.open(openUrl, windowNames[index]);
+
+          const win = printPopUp(windowNames[index], openUrl);
+
+          if (win) {
+            win.focus();
+          } else {
+            warning(
+              'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+            );
+          }
+
           anyWindowOpened = true;
         } else {
           console.error(`Error in fetch ${index + 1}:`, result.reason);
@@ -139,6 +150,45 @@ const print = async () => {
     loading.value = false;
   }
 };
+
+const validate = () => {
+  let status = false;
+
+  if (sjData.brcode == '' || sjData.dateFrom == '' || sjData.dateTo == '') {
+    status = true;
+    danger('Please complete all fields.');
+  }
+  return status;
+};
+
+const confirmAction = () => {
+  $q.dialog({
+    title: 'Print this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_not_valid = validate();
+
+      if (is_not_valid) {
+        return;
+      }
+
+      loading.value = true;
+      print();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
+};
 </script>
 
 <template>
@@ -151,24 +201,23 @@ const print = async () => {
           :branchLoading="loading"
           :optionBranch="optionBranch"
         />
-
-        <div class="col-12 q-px-sm" align="right">
-          <q-btn-group push>
-            <q-btn
-              push
-              label="PRINT"
-              color="cyan-7"
-              icon="print"
-              @click="print"
-            />
-          </q-btn-group>
-          <!-- <div class="col-xs-12 col-md-12 q-pa-sm">
+      </div>
+      <div class="q-px-sm" align="right">
+        <q-btn-group push>
+          <q-btn
+            push
+            label="PRINT"
+            color="cyan-7"
+            icon="print"
+            @click="confirmAction"
+          />
+        </q-btn-group>
+        <!-- <div class="col-xs-12 col-md-12 q-pa-sm">
             <span class="text-negative text-caption">
               Note: Please check extracted report before posting this sales
               journal transactions!</span
             >
           </div> -->
-        </div>
       </div>
     </CardContainer>
   </PageWrapper>

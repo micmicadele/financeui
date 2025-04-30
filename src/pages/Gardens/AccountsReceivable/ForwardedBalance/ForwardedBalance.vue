@@ -78,40 +78,40 @@ const optionBranch = reactive({
           :optionBranch="optionBranch"
           :branchLoading="loading"
         />
-        <div class="col-12 q-px-sm" align="right">
-          <q-btn-group push>
-            <q-btn
-              push
-              label="EXTRACT"
-              color="green"
-              icon="system_update_alt"
-              @click="console.log('EXTRACT')"
-            />
-            <q-btn
-              push
-              label="PRINT"
-              color="cyan-7"
-              icon="print"
-              @click="console.log(advancesData)"
-            >
-            </q-btn>
+      </div>
+      <div class="q-px-sm" align="right">
+        <q-btn-group push>
+          <q-btn
+            push
+            label="EXTRACT"
+            color="green"
+            icon="system_update_alt"
+            @click="console.log('EXTRACT')"
+          />
+          <q-btn
+            push
+            label="PRINT"
+            color="cyan-7"
+            icon="print"
+            @click="console.log(advancesData)"
+          >
+          </q-btn>
 
-            <q-btn
-              push
-              label="VERIFIED"
-              color="orange-8"
-              icon="task_alt"
-              @click="console.log('VERIFIED')"
-            />
-            <q-btn
-              push
-              label="Deleted Balances"
-              color="red-6"
-              icon="restore_from_trash"
-              @click="console.log('VERIFIED')"
-            />
-          </q-btn-group>
-        </div>
+          <q-btn
+            push
+            label="VERIFIED"
+            color="orange-8"
+            icon="task_alt"
+            @click="console.log('VERIFIED')"
+          />
+          <q-btn
+            push
+            label="Deleted Balances"
+            color="red-6"
+            icon="restore_from_trash"
+            @click="console.log('VERIFIED')"
+          />
+        </q-btn-group>
       </div>
     </CardContainer>
 
