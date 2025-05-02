@@ -11,13 +11,13 @@ import {
   outStandingBalanceRules,
 } from 'src/hooks/models';
 import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
-import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import { ob_columns } from './constants/columns';
 import useOutstandingBalanceStore from 'src/stores/gardens/AccountsReceivable/OutstandingBalance/outstanding-balance';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
-const { success, danger, pageLoading } = useNotify();
+const { success, danger, warning, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
@@ -71,39 +71,59 @@ const optionBranch = reactive({
 
 const handleAction = (type: string, data: object | any) => {
   rowData.value = data;
-  console.log(data);
+  $q.dialog({
+    title: `${type} data for this period?`,
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_not_valid = validateForm();
+
+      if (is_not_valid) {
+        return;
+      }
+
+      loading.value = true;
+      switch (type) {
+        case 'Print':
+          print();
+          break;
+        case 'Print all':
+          printAll();
+          break;
+        case 'Extract':
+          extract();
+          break;
+      }
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
+};
+
+const validateForm = () => {
+  let status = false;
+
   if (
     advancesData.acctcode == '' ||
     advancesData.branch_code == '' ||
     advancesData.date == '' ||
     advancesData.year == null
   ) {
-    $q.notify({
-      message: 'Please fill up all the fields.',
-      type: 'negative',
-    });
+    danger('Please fill up all the fields.');
 
-    return;
+    status = true;
   }
 
-  switch (type) {
-    case 'print row':
-      confirmDialogProps.action = async () => await print();
-      break;
-    case 'print all':
-      confirmDialogProps.action = async () => await printAll();
-      break;
-
-    case 'extract':
-      confirmDialogProps.action = async () => await extract();
-      break;
-  }
-
-  confirmDialogProps.title = `Are you sure you want to ${
-    type == 'extract' ? 'extract' : 'print'
-  } the selected data?`;
-  confirmDialogProps.icon = 'question_mark';
-  confirmDialogProps.show = true;
+  return status;
 };
 
 const extract = async () => {
@@ -119,9 +139,6 @@ const extract = async () => {
   try {
     const response = await outstandingBalance.getOutstandingBalance(formData);
     rows.value = response;
-
-    success('Successfully extracted the data.');
-    confirmDialogProps.show = false;
   } catch (error: any) {
     danger('Failed to extract the data. Please try again.');
   }
@@ -140,9 +157,23 @@ const print = async () => {
   };
 
   try {
-    outstandingBalance.getAdvancesDetailedReport(formData);
-    //notify
-    success('Now printing...');
+    const response = await outstandingBalance.getAdvancesDetailedReport(
+      formData
+    );
+
+    const { responseURL: formurl } = response?.request;
+
+    const win = printPopUp(
+      `Advances (detailed) - ${formData?.branch_code}/${formData.acctcode}`,
+      formurl
+    );
+    if (win) {
+      win.focus();
+    } else {
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
+    }
   } catch (error: any) {
     danger(`${error?.response?.data?.message || 'An Error Occured'}`);
   }
@@ -151,16 +182,30 @@ const print = async () => {
   return;
 };
 
-const printAll = () => {
+const printAll = async () => {
   loading.value = true;
+
   const formData = {
     ...advancesData,
   };
 
   try {
-    outstandingBalance.getAdvancesReport(formData);
+    const response = await outstandingBalance.getAdvancesReport(formData);
     //notify
-    success('Now printing...');
+
+    const { responseURL: formurl } = response?.request;
+
+    const win = printPopUp(
+      `Advances - ${formData?.branch_code}/${formData.acctcode}`,
+      formurl
+    );
+    if (win) {
+      win.focus();
+    } else {
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
+    }
   } catch (error: any) {
     danger(`${error?.response?.data?.message || 'An Error Occured'}`);
   }
@@ -190,7 +235,7 @@ watch(
             label="EXTRACT"
             color="green"
             icon="system_update_alt"
-            @click="handleAction('extract', null)"
+            @click="handleAction('Extract', null)"
           />
         </div>
       </div>
@@ -205,11 +250,12 @@ watch(
         no-data-label="No Records Available."
       >
         <template v-slot:top>
+          <q-space />
           <q-btn
             icon="print"
             label="Print"
             color="cyan-7"
-            @click="handleAction('print all', null)"
+            @click="handleAction('Print all', null)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
@@ -224,7 +270,7 @@ watch(
               flat
               icon="print"
               align="right"
-              @click="handleAction('print row', props.row)"
+              @click="handleAction('Print', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 Print
@@ -235,6 +281,5 @@ watch(
       </q-table>
     </CardContainer>
     <!--Dialogs-->
-    <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>
