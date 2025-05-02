@@ -53,11 +53,7 @@ const useFSStore = defineStore(storeName, () => {
         params: { ...formData },
       });
 
-      if (response.request.responseURL) {
-        window.open(response.request.responseURL, 'General Ledger Transaction');
-      } else {
-        console.error('No redirect URL received from API');
-      }
+      return response;
     } catch (error) {
       console.error('Error fetching general ledger transactions:', error);
     }

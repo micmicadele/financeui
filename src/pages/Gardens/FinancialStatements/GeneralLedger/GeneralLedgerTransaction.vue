@@ -11,7 +11,10 @@ import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar } from 'quasar';
 import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
+import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
+const { danger, warning, pageLoading, success } = useNotify();
 const isLoading = ref(false);
 const authStore = useAuthStore();
 const fsStore = useFSStore();
@@ -104,6 +107,16 @@ const view = async () => {
 
       const response = await fsStore.viewGeneralLedgerTrans(formData);
 
+      const openPrint = response?.request.responseURL;
+      const win = printPopUp('GL_TRANS', openPrint);
+
+      if (win) {
+        win.focus();
+      } else {
+        warning(
+          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+        );
+      }
       // console.log(response);
       // const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
       // const openGLransact = viewGLTrans?.request.responseURL;
@@ -133,6 +146,45 @@ const view = async () => {
     });
   }
   isLoading.value = false;
+};
+
+const validate = () => {
+  let status = false;
+
+  if (legder.brcode == '' || legder.dateFrom == '') {
+    status = true;
+    danger('Please complete all fields.');
+  }
+  return status;
+};
+
+const confirmAction = () => {
+  $q.dialog({
+    title: 'Print this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_not_valid = validate();
+
+      if (is_not_valid) {
+        return;
+      }
+
+      isLoading.value = true;
+      view();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
 };
 </script>
 
@@ -221,7 +273,7 @@ const view = async () => {
             label="View"
             color="green"
             icon="visibility"
-            @click="view"
+            @click="confirmAction"
           >
           </q-btn>
         </q-btn-group>

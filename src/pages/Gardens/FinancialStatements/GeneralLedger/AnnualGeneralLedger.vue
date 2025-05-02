@@ -115,10 +115,43 @@ const view = async () => {
   loading.value = false;
   return;
 };
+const validate = () => {
+  let status = false;
+
+  if (fsData.branch_code == '' || fsData.yearFrom == '') {
+    status = true;
+    danger('Please complete all fields.');
+  }
+  return status;
+};
 
 const confirmAction = () => {
-  confirmDialogProps.show = true;
-  confirmDialogProps.action = view;
+  $q.dialog({
+    title: 'Print this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_not_valid = validate();
+
+      if (is_not_valid) {
+        return;
+      }
+
+      loading.value = true;
+      view();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
 };
 </script>
 
