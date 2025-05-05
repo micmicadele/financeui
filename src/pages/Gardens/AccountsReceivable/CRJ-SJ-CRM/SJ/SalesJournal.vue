@@ -122,6 +122,7 @@ const print = async () => {
     ];
 
     results.forEach((result, index) => {
+      let statusOfPrint = 1;
       if (result.status === 'fulfilled') {
         const openUrl = result.value.request.responseURL;
 
@@ -130,23 +131,22 @@ const print = async () => {
         if (win) {
           win.focus();
 
-          printStatusDialog.data.push({
-            printout: windowNames[index],
-            status: 1,
-          });
           anyWindowOpened = true;
         } else {
+          statusOfPrint = 2;
           warning(
             'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
           );
         }
       } else {
-        printStatusDialog.data.push({
-          printout: windowNames[index],
-          status: 0,
-        });
+        statusOfPrint = 0;
         console.error(`Error in fetch ${index + 1}:`, result.reason);
       }
+
+      printStatusDialog.data.push({
+        printout: windowNames[index],
+        status: statusOfPrint,
+      });
     });
 
     if (!anyWindowOpened) {

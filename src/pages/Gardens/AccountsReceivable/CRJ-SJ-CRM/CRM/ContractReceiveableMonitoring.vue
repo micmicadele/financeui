@@ -6,12 +6,13 @@ import { ref, onMounted, reactive, watch } from 'vue';
 import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
-import SelectFilter from 'src/components/SelectFilter.vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
+import PrintoutStatus from 'src/components/Dialogs/PrintoutStatus.vue';
+import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 
 const crmStore = useCRMStore();
 const { success, danger, warning, pageLoading } = useNotify();
@@ -33,7 +34,7 @@ const confirmDialogProps = reactive({
 });
 
 const crmData = reactive({
-  branch_code: '',
+  brcode: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
@@ -82,13 +83,8 @@ const optionBranch = reactive({
   model: crmData,
 });
 
-const handleBranchOnChange = (data: any) => {
-  crmData.branch_code = data.branch_code ? data.branch_code.trim() : '';
-  console.log(crmData.branch_code);
-};
-
 const validations = () => {
-  if (!crmData.branch_code) {
+  if (!crmData.brcode) {
     danger('Please select a branch.');
     return false;
   }
@@ -111,7 +107,7 @@ const extract = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      branch_code: crmData.branch_code,
+      branch_code: crmData.brcode,
     };
     isExtract.value = true;
     disableButton.value = true;
@@ -125,7 +121,7 @@ const extract = () => {
           type: 'positive',
         });
 
-        await hanlePrint();
+        await handlePrint();
       }
     } catch (error: any) {
       $q.notify({
@@ -147,25 +143,31 @@ const extract = () => {
   confirmDialogProps.action = async () => await handleAction();
 };
 
-const hanlePrint = async () => {
+const printStatusDialog = reactive({
+  show: false,
+  title: 'Status of Print-outs',
+  icon: 'print',
+  data: [] as { printout: string; status: number }[],
+});
+
+const handlePrint = async () => {
   if (!validations()) return;
   const startDate = crmData.dateFrom.replace(/\//g, '-');
   const endDate = crmData.dateTo.replace(/\//g, '-');
 
   try {
-    pageLoading(true);
     isPrinting.value = true;
     disableButton.value = true;
 
     const printRequests = [
       {
         name: 'CRM Lot',
-        request: crmStore.printCRMLot(crmData.branch_code, startDate, endDate),
+        request: crmStore.printCRMLot(crmData.brcode, startDate, endDate),
       },
       {
         name: 'CRM Summary',
         request: crmStore.printCRMSummary(
-          crmData.branch_code,
+          crmData.brcode,
           startDate,
           endDate,
           currentUser.user.EmpId
@@ -174,7 +176,7 @@ const hanlePrint = async () => {
       {
         name: 'EPI Report',
         request: crmStore.printEPI(
-          crmData.branch_code,
+          crmData.brcode,
           startDate,
           endDate,
           currentUser.user.EmpId
@@ -182,19 +184,15 @@ const hanlePrint = async () => {
       },
       {
         name: 'CRM Expansion',
-        request: crmStore.printCRMExp(crmData.branch_code, startDate, endDate),
+        request: crmStore.printCRMExp(crmData.brcode, startDate, endDate),
       },
       {
         name: 'CRM Checker',
-        request: crmStore.printCRMChecker(
-          crmData.branch_code,
-          startDate,
-          endDate
-        ),
+        request: crmStore.printCRMChecker(crmData.brcode, startDate, endDate),
       },
       {
         name: 'CRM Plan',
-        request: crmStore.printCRMPlan(crmData.branch_code, startDate, endDate),
+        request: crmStore.printCRMPlan(crmData.brcode, startDate, endDate),
       },
     ];
 
@@ -203,35 +201,40 @@ const hanlePrint = async () => {
     );
 
     responses.forEach((result, index) => {
+      let statusOfPrint = 1;
       const { name } = printRequests[index]; // Get the corresponding print type name
-      const delay = index * 1200; // Add a delay (e.g., 500ms for each notification)
 
-      setTimeout(() => {
-        if (result.status === 'fulfilled') {
-          const url = result.value.request.responseURL;
+      if (result.status === 'fulfilled') {
+        const url = result.value.request.responseURL;
 
-          if (url) {
-            const win = printPopUp(`${name}`, url);
-            if (win) {
-              win.focus();
-            } else {
-              warning(
-                'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-              );
-            }
-
-            success(`${name} report printed successfully.`);
+        if (url) {
+          const win = printPopUp(`${name}`, url);
+          if (win) {
+            win.focus();
           } else {
-            danger(`No records found for ${name}.`);
+            statusOfPrint = 2;
+            warning(
+              'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+            );
           }
         } else {
-          // Get the error message from the API response
-          const errorMessage =
-            result.reason?.response?.data?.message || 'Unknown error occurred';
-          console.error(`Print request for ${name} failed:`, result.reason);
-          danger(`Failed to fetch ${name}: ${errorMessage}`);
+          statusOfPrint = 0;
         }
-      }, delay);
+      } else {
+        statusOfPrint = 0;
+        // Get the error message from the API response
+        const errorMessage =
+          result.reason?.response?.data?.message || 'Unknown error occurred';
+        console.error(`Print request for ${name} failed:`, result.reason);
+        danger(`Failed to fetch ${name}: ${errorMessage}`);
+      }
+      //
+      printStatusDialog.data.push({
+        printout: name,
+        status: statusOfPrint,
+      });
+
+      printStatusDialog.show = true;
     });
   } catch (error: any) {
     // Capture any global errors, including network issues
@@ -243,16 +246,39 @@ const hanlePrint = async () => {
     );
   } finally {
     disableButton.value = false;
-    isPrinting.value = false;
-    pageLoading(false);
   }
+
+  loading.value = false;
+  return;
 };
 
 const print = async () => {
-  confirmDialogProps.icon = 'print';
-  confirmDialogProps.show = true;
-  confirmDialogProps.title = 'Are you sure you want to print?';
-  confirmDialogProps.action = async () => await hanlePrint();
+  $q.dialog({
+    title: 'Print this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_valid = validations();
+
+      if (!is_valid) {
+        return;
+      }
+
+      loading.value = true;
+      handlePrint();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
 };
 
 const addRecall = () => {
@@ -266,7 +292,7 @@ const addRecall = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      branch_code: crmData.branch_code,
+      branch_code: crmData.brcode,
     };
     disableButton.value = true;
     try {
@@ -305,7 +331,7 @@ const cancel = async () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      branch_code: crmData.branch_code,
+      branch_code: crmData.brcode,
     };
     disableButton.value = true;
     try {
@@ -335,7 +361,7 @@ const post = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      branch_code: crmData.branch_code,
+      branch_code: crmData.brcode,
     };
     disableButton.value = true;
     try {
@@ -370,7 +396,7 @@ const unpost = () => {
       contract_no: crmData.contract_no,
       date_from: crmData.dateFrom,
       date_to: crmData.dateTo,
-      branch_code: crmData.branch_code,
+      branch_code: crmData.brcode,
     };
     disableButton.value = true;
     try {
@@ -407,67 +433,13 @@ const unpost = () => {
     <PageTitle />
     <CardContainer>
       <div class="row">
-        <SelectFilter
-          design="col-xs-12 col-md-4 q-px-sm"
-          :optionProps="optionBranch"
-          :action="handleBranchOnChange"
-          icon="location_on"
-          :single="false"
-          :loading="loading"
+        <DateRangeAndBranch
+          :data="crmData"
+          :branchLoading="loading"
+          :optionBranch="optionBranch"
         />
-
-        <div class="col-xs-12 col-md-4 q-px-sm">
-          <q-input
-            outlined
-            v-model="crmData.dateFrom"
-            mask="date"
-            :rules="['date']"
-            label="Date From"
-          >
-            <template v-slot:prepend>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date v-model="crmData.dateFrom" minimal>
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </div>
-
-        <div class="col-xs-12 col-md-4 q-px-sm">
-          <q-input
-            outlined
-            v-model="crmData.dateTo"
-            mask="date"
-            :rules="['date']"
-            label="Date To"
-          >
-            <template v-slot:prepend>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date v-model="crmData.dateTo" minimal>
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </div>
-
+      </div>
+      <div class="row">
         <q-checkbox
           class="col-xs-12 col-md-2 q-px-sm q-pb-sm"
           v-model="crmData.balanceChecker"
@@ -545,5 +517,6 @@ const unpost = () => {
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />
     <ModalDialog :dialog="modalDialogProps"> </ModalDialog>
+    <PrintoutStatus :dialog="printStatusDialog" />
   </PageWrapper>
 </template>

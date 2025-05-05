@@ -115,6 +115,14 @@ const confirmAction = () => {
     title: 'Confirmation',
     message: 'Are you sure you want to print?',
     persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
   })
     .onOk(() => {
       const isValid = validateForm();
