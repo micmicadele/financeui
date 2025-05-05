@@ -10,7 +10,9 @@ import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar } from 'quasar';
 import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
-import LoadingComponent from 'src/components/LoadingComponent.vue';
+import { useNotify } from 'src/hooks/useNotify';
+
+const { danger, pageLoading } = useNotify();
 
 const isLoading = ref(false);
 const authStore = useAuthStore();
@@ -59,15 +61,18 @@ watch(
   }
 );
 
-onMounted(async () => {
-  branchLoading.value = true;
+const fetchBranchAccess = async () => {
+  isLoading.value = true;
   branch.value = branch.value = await fsStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
-  optionBranch.options = branch.value;
-  optionBranch.optionClone = branch.value;
-  branchLoading.value = false;
+  optionBranch.options = optionBranch.optionClone = branch.value;
+  isLoading.value = false;
+};
+
+onMounted(async () => {
+  await fetchBranchAccess();
 });
 
 const optionBranch = reactive({
@@ -81,7 +86,6 @@ const optionBranch = reactive({
 });
 
 const handleBranchOnChange = (data: any) => {
-  console.log(data);
   legder.brcode = data.brcode;
 };
 
@@ -91,48 +95,83 @@ const dateFunction = () => {
 };
 
 const view = async () => {
-  isLoading.value = true;
   try {
-    if (legder.brcode && legder.dateFrom && legder.dateTo) {
-      // const handleAction = async () => {
-      const formData = {
-        account_code: legder.account_code,
-        date_from: legder.dateFrom,
-        date_to: legder.dateTo,
-        brcode: legder.brcode,
-      };
+    // const handleAction = async () => {
+    const formData = {
+      account_code: legder.account_code,
+      date_from: legder.dateFrom,
+      date_to: legder.dateTo,
+      brcode: legder.brcode,
+    };
 
-      const response = await fsStore.viewGeneralLedgerTrans(formData);
+    const response = await fsStore.viewGeneralLedgerTrans(formData);
 
-      // console.log(response);
-      // const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
-      // const openGLransact = viewGLTrans?.request.responseURL;
-      // window.open(openGLransact, 'GL Transaction');
-      // };
+    // console.log(response);
+    // const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
+    // const openGLransact = viewGLTrans?.request.responseURL;
+    // window.open(openGLransact, 'GL Transaction');
+    // };
 
-      // console.log('extract');
-      // confirmDialogProps.show = true;
-      // confirmDialogProps.title =
-      //   'Are you sure you want to extract the selected data?';
-      // confirmDialogProps.icon = 'question_mark';
-      // confirmDialogProps.action = async () => await handleAction();
-      isLoading.value = false;
-    } else {
-      isLoading.value = false;
-      $q.notify({
-        message: 'Please fill all required details',
-        type: 'negative',
-      });
-    }
+    // console.log('extract');
+    // confirmDialogProps.show = true;
+    // confirmDialogProps.title =
+    //   'Are you sure you want to extract the selected data?';
+    // confirmDialogProps.icon = 'question_mark';
+    // confirmDialogProps.action = async () => await handleAction();
+    isLoading.value = false;
   } catch (error) {
     isLoading.value = false;
     console.log(error);
-    $q.notify({
-      message: `${error}`,
-      type: 'negative',
-    });
+    danger(error || 'An Error Occured');
   }
   isLoading.value = false;
+};
+
+const validate = () => {
+  let status = false;
+
+  if (!legder.brcode && !legder.dateFrom && !legder.dateTo) {
+    danger('Please complete all fields.');
+    status = true;
+  }
+
+  return status;
+};
+
+watch(
+  () => isLoading.value,
+  (newVal, OldVal) => {
+    pageLoading(newVal);
+  }
+);
+
+const confirmAction = () => {
+  $q.dialog({
+    title: 'Print this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_not_valid = validate();
+
+      if (is_not_valid) {
+        return;
+      }
+
+      isLoading.value = true;
+      view();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
 };
 </script>
 
@@ -221,7 +260,7 @@ const view = async () => {
             label="View"
             color="green"
             icon="visibility"
-            @click="view"
+            @click="confirmAction"
           >
           </q-btn>
         </q-btn-group>
@@ -231,6 +270,6 @@ const view = async () => {
     <!--Dialogs-->
     <ConfirmDialog :dialog="confirmDialogProps" />
     <ModalDialog :dialog="modalDialogProps"> </ModalDialog>
-    <LoadingComponent :isLoading="isLoading" />
+    <!-- <LoadingComponent :isLoading="isLoading" /> -->
   </PageWrapper>
 </template>

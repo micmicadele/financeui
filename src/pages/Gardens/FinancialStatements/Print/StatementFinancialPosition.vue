@@ -181,7 +181,7 @@ const printing = async () => {
     const response = await sfpStore.printLialibitiesFinancialPosition(url);
     const { responseURL: formurl } = response.request;
 
-    const win = printPopUp(pdf_name,formurl);
+    const win = printPopUp(pdf_name, formurl);
 
     if (win && typeof win.focus === 'function') {
       win.focus();
@@ -219,12 +219,13 @@ const printSched = async (acctcode: string) => {
       url = `/financial-position/scheduled/balsheet_scheduled2/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }/${acctcode}`;
+      break;
     case '3':
       $q.notify({
         message: 'BALANCE SHEET SHCEDULRED IS NOT YET UP!',
         type: 'negative',
       });
-      return;
+
       break;
     default:
       url = `/financial-position/scheduled/balsheet_scheduled/${formdata.branch_code.trim()}/${
@@ -237,7 +238,7 @@ const printSched = async (acctcode: string) => {
     const response = await sfpStore.printBalSheetScheduled(url);
     const { responseURL: formurl } = response.request;
 
-    const win = printPopUp( pdf_name, formurl);
+    const win = printPopUp(pdf_name, formurl);
 
     if (win && typeof win.focus === 'function') {
       win.focus();

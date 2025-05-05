@@ -215,7 +215,7 @@ const validate = () => {
 
 const confirmAction = (type: string) => {
   $q.dialog({
-    title: `${type} this period?`,
+    title: 'Print this period?',
     message: 'Would you like to proceed?',
     persistent: true,
     ok: {

@@ -12,7 +12,7 @@ import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
-const { success, danger, warning, pageLoading } = useNotify();
+const { danger, warning, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const ugpStore = useUGPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
