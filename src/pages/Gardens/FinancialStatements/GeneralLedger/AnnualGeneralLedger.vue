@@ -24,13 +24,6 @@ const fsData = reactive({
   yearFrom: '',
 });
 
-const confirmDialogProps = reactive({
-  title: 'Are you sure you want to print this?',
-  show: false,
-  action: null as ActionsFunction | null | any, // Specify the type explicit  ly
-  icon: 'print',
-});
-
 const fsStore = useCfsStore();
 
 const handleBranchOnChange = (branch: any) => {
@@ -93,21 +86,17 @@ const view = async () => {
   };
 
   try {
-    if (fsData.branch_code && fsData.yearFrom) {
-      const response = await fsStore.viewAnnualLedger(formData);
-      const openPrint = response?.request.responseURL;
+    const response = await fsStore.viewAnnualLedger(formData);
+    const openPrint = response?.request.responseURL;
 
-      const win = printPopUp('annual-general-ledger', openPrint);
+    const win = printPopUp('annual-general-ledger', openPrint);
 
-      if (win) {
-        win.focus();
-      } else {
-        warning(
-          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-        );
-      }
+    if (win) {
+      win.focus();
     } else {
-      danger('Please fill all required details');
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
     }
   } catch (error) {
     console.error(error);
@@ -115,6 +104,16 @@ const view = async () => {
   loading.value = false;
   return;
 };
+const validate = () => {
+  let status = false;
+
+  if (fsData.branch_code == '' || fsData.yearFrom == '') {
+    status = true;
+    danger('Please complete all fields.');
+  }
+  return status;
+};
+
 const validate = () => {
   let status = false;
 
@@ -203,6 +202,5 @@ const confirmAction = () => {
         </q-btn>
       </div>
     </CardContainer>
-    <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>

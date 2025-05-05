@@ -30,13 +30,7 @@ const useOutstandingBalanceStore = defineStore(storeName, () => {
       `accounts-receivable/advances-to-oe/printing-forms/outstanding-balance-detailed/${formData.empid}/${formData.tin}/${formData.branch_code}/${formData.acctcode}/${formData.cutoff}`
     );
 
-    const { responseURL } = response?.request;
-
-    window.open(
-      responseURL,
-      'Printing of Advances Detail',
-      `Advances (detailed) - ${formData.brcode}/${formData.acctcode}`
-    );
+    return response;
   };
 
   const getAdvancesReport = async (formData: { [key: string]: any }) => {
@@ -44,13 +38,7 @@ const useOutstandingBalanceStore = defineStore(storeName, () => {
       `accounts-receivable/advances-to-oe/printing-forms/outstanding-balance/${formData.branch_code}/${formData.acctcode}/${formData.year}/${formData.date}`
     );
 
-    const { responseURL } = response?.request;
-
-    window.open(
-      responseURL,
-      'Printing of Advances',
-      `Advances - ${formData.brcode}/${formData.acctcode}`
-    );
+    return response;
   };
 
   return {

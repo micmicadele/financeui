@@ -10,10 +10,11 @@ import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDa
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import useWorkingPaperStore from 'src/stores/gardens/AccountsReceivable/WorkingPaper/working-paper';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
 
-const { success, danger, pageLoading } = useNotify();
+const { warning, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 type ActionsFunction = () => boolean | string | object | any | undefined;
@@ -68,29 +69,52 @@ const optionBranch = reactive({
   model: workingData,
 });
 
-const extract = () => {
+const validateForm = () => {
+  let status = false;
+
   if (
     workingData.acctcode == '' ||
     workingData.branch_code == '' ||
     workingData.date == '' ||
     workingData.year == null
   ) {
-    $q.notify({
-      message: 'Please fill up all the fields.',
-      type: 'negative',
-    });
-
-    return;
+    danger('Please fill up all the fields.');
+    status = true;
   }
 
-  confirmDialogProps.show = true;
-  confirmDialogProps.title =
-    'Are you sure you want to extract the selected data?';
-  confirmDialogProps.icon = 'question_mark';
-  confirmDialogProps.action = async () => await handleAction();
+  return status;
+};
+const confirmAction = () => {
+  $q.dialog({
+    title: 'Print data for this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      let is_not_valid = validateForm();
+
+      if (is_not_valid) {
+        return;
+      }
+
+      loading.value = true;
+
+      printData();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
 };
 
-const handleAction = async () => {
+const printData = async () => {
   loading.value = true;
 
   const formData = {
@@ -98,9 +122,21 @@ const handleAction = async () => {
   };
 
   try {
-    workingPaperStore.getAdvances(formData);
+    const response = await workingPaperStore.getAdvances(formData);
     //notify
-    success('Data extracted successfully, Now printing...');
+    const { responseURL: formurl } = response?.request;
+
+    const win = printPopUp(
+      `Working Paper - ${formData?.branch_code}/${formData.acctcode}`,
+      formurl
+    );
+    if (win) {
+      win.focus();
+    } else {
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
+    }
   } catch (error: any) {
     danger(error?.response?.data?.message || 'An Error Occured');
   }
@@ -120,7 +156,12 @@ const handleAction = async () => {
           :branchLoading="loading"
         />
         <div class="col-12 q-px-sm" align="right">
-          <q-btn label="Print" color="cyan-7" icon="print" @click="extract" />
+          <q-btn
+            label="Print"
+            color="cyan-7"
+            icon="print"
+            @click="confirmAction"
+          />
         </div>
       </div>
     </CardContainer>

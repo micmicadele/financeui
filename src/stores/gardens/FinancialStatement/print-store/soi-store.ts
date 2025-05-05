@@ -26,16 +26,14 @@ export const useSOIStore = defineStore(storeName, () => {
     cutoffdate: string
   ) => {
     try {
+      const resURL = [];
+
       const response = await api.get(
         `/fs/income_statement/print/sched/${brcode}/${cutoffdate}/${acctcode}`
       );
       const { responseURL: formurl } = response.request;
       if (formurl) {
-        window.open(
-          formurl,
-          '_blank',
-          'width=1250,height=500,top=100,left=150'
-        );
+        resURL.push({ url: formurl, type: 'non-400' });
       }
 
       const xacctcode = parseInt(acctcode.substring(0, 3));
@@ -46,15 +44,14 @@ export const useSOIStore = defineStore(storeName, () => {
         );
         const { responseURL: formurl } = form.request;
         if (formurl) {
-          window.open(
-            formurl,
-            '_blank',
-            'width=1250,height=500,top=100,left=150'
-          );
+          resURL.push({ url: formurl, type: '400' });
         }
       }
+
+      return { data: resURL };
     } catch (e) {
       console.log(e);
+      return { data: [] };
     }
   };
 
@@ -72,14 +69,7 @@ export const useSOIStore = defineStore(storeName, () => {
       const response = await api.get('/fs/income_statement/print', {
         params: form,
       });
-      const { responseURL: formurl } = response.request;
-      if (formurl) {
-        window.open(
-          formurl,
-          '_blank',
-          'width=1250,height=500,top=100,left=150'
-        );
-      }
+      return response;
     } catch (e) {
       console.log(e);
     }

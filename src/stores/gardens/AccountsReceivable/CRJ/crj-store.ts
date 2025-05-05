@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import { api, APIUrl } from 'src/boot/axios';
-import { SessionStorage } from 'quasar';
 import { ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 
@@ -19,43 +18,32 @@ const useCRJStore = defineStore(storeName, () => {
       formData.brcode == '011'
     ) {
       // WITH CRYPT
-      // crjprint11
-      window.open(
-        `${APIUrl}/crj/print/crjprint11/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}/${UserId}`,
-        `CRJ11_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
-        'status=1,toolbar=1,menubar=1'
-      );
-
-      // crjprint1_expand
-      window.open(
-        `${APIUrl}/crj/print/crjprint1_expand/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
-        `CRJ1_EXPAND_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
-        'status=1,toolbar=1,menubar=1'
-      );
+      return [
+        {
+          name: 'CRJ',
+          path: `${APIUrl}/crj/print/crjprint11/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}/${UserId}`,
+        },
+        {
+          name: 'CRJ - Expansion',
+          path: `${APIUrl}/crj/print/crjprint1_expand/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+        },
+      ];
     } else {
-      // crjprint1
-      window.open(
-        `${APIUrl}/crj/print/crjprint1/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
-        `CRJ1_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
-        'status=1,toolbar=1,menubar=1'
-      );
-
-      // crjprint2
-      window.open(
-        `${APIUrl}/crj/print/crjprint2/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
-        `CRJ2_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
-        'status=1,toolbar=1,menubar=1'
-      );
-
-      // crjprint11_09182018
-      window.open(
-        `${APIUrl}/crj/print/crjprint11_09182018/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}/${UserId}`,
-        `CRJ11_09182018_FROM_${formData.dateFrom}_TO_${formData.dateTo}`,
-        'status=1,toolbar=1,menubar=1'
-      );
+      return [
+        {
+          path: `${APIUrl}/crj/print/crjprint1/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+          name: 'CRJ - Expansion',
+        },
+        {
+          name: 'CRJ - Lots',
+          path: `${APIUrl}/crj/print/crjprint2/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`,
+        },
+        {
+          name: 'CRJ',
+          path: `${APIUrl}/crj/print/crjprint11_09182018/${user_brcode}/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}/${UserId}`,
+        },
+      ];
     }
-
-    // jvgatherdata1
   };
 
   // HERE

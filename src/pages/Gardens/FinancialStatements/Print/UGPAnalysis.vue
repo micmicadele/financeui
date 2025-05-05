@@ -12,7 +12,7 @@ import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
-const { success, danger, warning, pageLoading } = useNotify();
+const { danger, warning, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const ugpStore = useUGPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -115,6 +115,14 @@ const confirmAction = () => {
     title: 'Confirmation',
     message: 'Are you sure you want to print?',
     persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
   })
     .onOk(() => {
       const isValid = validateForm();

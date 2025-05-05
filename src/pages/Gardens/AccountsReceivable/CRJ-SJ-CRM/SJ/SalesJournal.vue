@@ -10,6 +10,7 @@ import { SessionStorage, useQuasar } from 'quasar';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import { useSJStore } from 'src/stores/gardens/FinancialStatement/print-store/sj-store';
 import { printPopUp } from 'src/hooks/usePopUp';
+import PrintoutStatus from 'src/components/Dialogs/PrintoutStatus.vue';
 
 const { danger, warning, pageLoading } = useNotify();
 const authStore = useAuthStore();
@@ -18,6 +19,7 @@ const company = SessionStorage.getItem('company');
 const loading = ref<boolean>(true);
 const jsStore = useSJStore();
 const $q = useQuasar();
+
 const sjData = reactive({
   brcode: '',
   dateFrom: '',
@@ -59,96 +61,105 @@ const optionBranch = reactive({
   model: sjData,
 });
 
+const printStatusDialog = reactive({
+  show: false,
+  title: 'Status of Print-outs',
+  icon: 'print',
+  data: [] as { printout: string; status: number }[],
+});
+
 const print = async () => {
   loading.value = true;
 
-  if (sjData.dateFrom && sjData.dateTo) {
-    const formData = {
-      date_from: sjData.dateFrom,
-      date_to: sjData.dateTo,
-      brcode: sjData.brcode,
-      empid: sjData.empID,
-    };
-    const fetchPromises = [];
-    try {
-      // SJ print1
-      fetchPromises.push(jsStore.printSJ(formData));
-      // SJ diff book code - SJ 2
-      fetchPromises.push(jsStore.printDBC(formData));
-      // SJ 3 SJ EXPANSION
-      fetchPromises.push(jsStore.printEXP(formData));
+  const formData = {
+    date_from: sjData.dateFrom,
+    date_to: sjData.dateTo,
+    brcode: sjData.brcode,
+    empid: sjData.empID,
+  };
 
-      if (
-        sjData.brcode == '004' ||
-        sjData.brcode == '002' ||
-        sjData.brcode == '011'
-      ) {
-        // SJ Original lots child
-        fetchPromises.push(jsStore.printOLC(formData));
-        // SJ EPI mother
-        fetchPromises.push(jsStore.printEPIM(formData));
-      } else {
-        // SJ Original lots mother
-        fetchPromises.push(jsStore.printOLM(formData));
-      }
+  const fetchPromises = [];
+  try {
+    // SJ print1
+    fetchPromises.push(jsStore.printSJ(formData));
+    // SJ diff book code - SJ 2
+    fetchPromises.push(jsStore.printDBC(formData));
+    // SJ 3 SJ EXPANSION
+    fetchPromises.push(jsStore.printEXP(formData));
 
-      // SJ Expansion
-      fetchPromises.push(jsStore.printEXPN(formData));
-      // SJ EPI child
-      fetchPromises.push(jsStore.printEPIC(formData));
+    if (
+      sjData.brcode == '004' ||
+      sjData.brcode == '002' ||
+      sjData.brcode == '011'
+    ) {
+      // SJ Original lots child
+      fetchPromises.push(jsStore.printOLC(formData));
+      // SJ EPI mother
+      fetchPromises.push(jsStore.printEPIM(formData));
+    } else {
+      // SJ Original lots mother
+      fetchPromises.push(jsStore.printOLM(formData));
+    }
 
-      const results = await Promise.allSettled(fetchPromises);
+    // SJ Expansion
+    fetchPromises.push(jsStore.printEXPN(formData));
+    // SJ EPI child
+    fetchPromises.push(jsStore.printEPIC(formData));
 
-      let anyWindowOpened = false;
+    const results = await Promise.allSettled(fetchPromises);
 
-      results.forEach((result, index) => {
-        if (result.status === 'fulfilled') {
-          const openUrl = result.value.request.responseURL;
-          const windowNames = [
-            'SJ',
-            'SJDBC',
-            'SJEXP',
-            'Original Lots',
-            'EPI',
-            'Original Lots',
-            'Original Lots',
-            '_blank',
-          ];
+    let anyWindowOpened = false;
 
-          const win = printPopUp(windowNames[index], openUrl);
+    const windowNames = [
+      'SJ',
+      'SJ-DBC',
+      'SJ-EXPANSION',
+      'Original Lots',
+      'EPI',
+      'Original Lots',
+      'Original Lots',
+      '_blank',
+    ];
 
-          if (win) {
-            win.focus();
-          } else {
-            warning(
-              'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-            );
-          }
+    results.forEach((result, index) => {
+      let statusOfPrint = 1;
+      if (result.status === 'fulfilled') {
+        const openUrl = result.value.request.responseURL;
+
+        const win = printPopUp(windowNames[index], openUrl);
+
+        if (win) {
+          win.focus();
 
           anyWindowOpened = true;
         } else {
-          console.error(`Error in fetch ${index + 1}:`, result.reason);
+          statusOfPrint = 2;
+          warning(
+            'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+          );
         }
-      });
-
-      if (!anyWindowOpened) {
-        $q.notify({
-          message: 'No data found to print.',
-          type: 'negative',
-        });
+      } else {
+        statusOfPrint = 0;
+        console.error(`Error in fetch ${index + 1}:`, result.reason);
       }
-    } catch (error) {
-      console.error('Unexpected error:', error);
-    } finally {
-      loading.value = false;
-    }
-  } else {
-    $q.notify({
-      message: 'Please input proper date',
-      type: 'negative',
+
+      printStatusDialog.data.push({
+        printout: windowNames[index],
+        status: statusOfPrint,
+      });
     });
-    loading.value = false;
+
+    if (!anyWindowOpened) {
+      danger('No data found to print.');
+    }
+  } catch (error) {
+    console.error('Unexpected error:', error);
   }
+
+  // printout
+  printStatusDialog.show = true;
+  loading.value = false;
+  return;
 };
 
 const validate = () => {
@@ -158,6 +169,12 @@ const validate = () => {
     status = true;
     danger('Please complete all fields.');
   }
+
+  if (sjData.dateFrom > sjData.dateTo) {
+    status = true;
+    danger('Please input proper date');
+  }
+
   return status;
 };
 
@@ -212,13 +229,9 @@ const confirmAction = () => {
             @click="confirmAction"
           />
         </q-btn-group>
-        <!-- <div class="col-xs-12 col-md-12 q-pa-sm">
-            <span class="text-negative text-caption">
-              Note: Please check extracted report before posting this sales
-              journal transactions!</span
-            >
-          </div> -->
       </div>
     </CardContainer>
+
+    <PrintoutStatus :dialog="printStatusDialog" />
   </PageWrapper>
 </template>

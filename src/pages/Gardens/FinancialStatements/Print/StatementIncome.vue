@@ -11,7 +11,9 @@ import { useQuasar, SessionStorage } from 'quasar';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import { Schedule, StatementIncomeForm } from './constants/interface';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
+const { warning, danger, pageLoading } = useNotify();
 const $q = useQuasar();
 const authStore = useAuthStore();
 const soiStore = useSOIStore();
@@ -20,7 +22,6 @@ const showTable = ref(false);
 const soiTable = ref<Schedule[]>([]);
 const loading = ref(true);
 const company = SessionStorage.getItem('company');
-const { pageLoading } = useNotify();
 const income = reactive({
   branch_code: '',
   dateFrom: '',
@@ -61,11 +62,20 @@ const optionBranch = reactive({
 
 const printSched = async (acctcode: string) => {
   loading.value = true;
-  await soiStore.printSchedStatementIncome(
-    acctcode,
-    income.branch_code.trim(),
-    income.dateFrom
-  );
+  try {
+    const response = await soiStore.printSchedStatementIncome(
+      acctcode,
+      income.branch_code.trim(),
+      income.dateFrom
+    );
+
+    response.data.forEach((details) => {
+      printPopUp(details?.type, details?.url);
+    });
+  } catch (e) {
+    console.log(e);
+  }
+
   loading.value = false;
 };
 
@@ -97,11 +107,26 @@ const print = async () => {
       disarrayE: disarrayE ?? [],
     };
 
-    await soiStore.printAllStatementOfIncome(
+    const response = await soiStore.printAllStatementOfIncome(
       data,
       income.branch_code.trim(),
       income.dateFrom
     );
+
+    const { responseURL: formurl } = response?.request;
+
+    const win = printPopUp(
+      `Statement_Of_Income_${income?.branch_code.trim()}_${income?.dateFrom}`,
+      formurl
+    );
+
+    if (win) {
+      win.focus();
+    } else {
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
+    }
 
     soiTable.value = arr;
     showTable.value = true;
@@ -116,15 +141,21 @@ const print = async () => {
 };
 
 const confirmAction = (type: string) => {
-  const confirm = $q.dialog({
-    title: 'Confirmation',
+  $q.dialog({
+    title: 'Print this period?',
     message: `Are you sure you want to print ${
       type == 'all' ? 'all' : 'this schedule'
     }?`,
     persistent: true,
-  });
-
-  return confirm
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
     .onOk(() => {
       print();
     })

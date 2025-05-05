@@ -11,39 +11,34 @@ const $q = useQuasar();
 
 const emits = defineEmits(['print', 'printall']);
 
-const viewMe = async (acctcode: string) => {
-  const confirm = $q.dialog({
-    title: 'Confirmation',
-    message: 'Are you sure you want to print this schedule?',
-    persistent: true,
-  });
-
-  return confirm
-    .onOk(() => {
-      emits('print', acctcode);
-    })
-    .onCancel(() => {
-      console.log('Action cancelled');
-    });
-};
-
-const printAll = async () => {
-  const confirm = $q.dialog({
-    title: 'Confirmation',
-    message: 'Are you sure you want to print all?',
-    persistent: true,
-  });
-
-  return confirm
-    .onOk(() => {
-      emits('printall');
-    })
-    .onCancel(() => {
-      console.log('Action cancelled');
-    });
-};
-
 const { data } = toRefs(props);
+
+const confirmAction = (type: string, acctcode = null) => {
+  const confirm = $q.dialog({
+    title: 'Print this period?',
+    message: 'Would you like to proceed?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  });
+  return confirm
+    .onOk(() => {
+      if (type == 'all') {
+        emits('printall');
+      } else {
+        emits('print', acctcode);
+      }
+    })
+    .onCancel(() => {
+      console.log('Action cancelled');
+    });
+};
 </script>
 
 <template>
@@ -57,7 +52,11 @@ const { data } = toRefs(props);
   >
     <template v-slot:top>
       <q-space />
-      <q-btn color="green" icon="print" label="View All" @click="printAll"
+      <q-btn
+        color="cyan-7"
+        icon="print"
+        label="PRINT All"
+        @click="confirmAction('all', null)"
         ><q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
           PRINT ALL
         </q-tooltip>
@@ -72,7 +71,7 @@ const { data } = toRefs(props);
           flat
           icon="print"
           align="right"
-          @click="viewMe(props.row.acctcode)"
+          @click="confirmAction('', props.row.acctcode)"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Print
