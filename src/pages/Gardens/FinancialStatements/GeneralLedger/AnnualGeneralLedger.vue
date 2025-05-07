@@ -104,6 +104,15 @@ const view = async () => {
   loading.value = false;
   return;
 };
+const validate = () => {
+  let status = false;
+
+  if (fsData.branch_code == '' || fsData.yearFrom == '') {
+    status = true;
+    danger('Please complete all fields.');
+  }
+  return status;
+};
 
 const validate = () => {
   let status = false;

@@ -11,9 +11,9 @@ import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar } from 'quasar';
 import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import { useNotify } from 'src/hooks/useNotify';
+import { printPopUp } from 'src/hooks/usePopUp';
 
-const { danger, pageLoading } = useNotify();
-
+const { danger, pageLoading, warning } = useNotify();
 const isLoading = ref(false);
 const authStore = useAuthStore();
 const fsStore = useFSStore();
@@ -106,6 +106,16 @@ const view = async () => {
 
     const response = await fsStore.viewGeneralLedgerTrans(formData);
 
+    const openPrint = response?.request.responseURL;
+    const win = printPopUp('GL_TRANS', openPrint);
+
+    if (win) {
+      win.focus();
+    } else {
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      );
+    }
     // console.log(response);
     // const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
     // const openGLransact = viewGLTrans?.request.responseURL;

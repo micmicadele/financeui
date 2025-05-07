@@ -6,14 +6,12 @@ import { ref, onMounted, reactive, computed } from 'vue';
 import useFSStore from 'src/stores/gardens/FinancialStatement/print-store/gl-transaction';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
-import LoadingComponent from 'src/components/LoadingComponent.vue';
 import { useQuasar, SessionStorage } from 'quasar';
 import { bal_columns } from './constants/columns';
 import { watch } from 'vue';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import { useNotify } from 'src/hooks/useNotify';
-import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 import { printPopUp } from 'src/hooks/usePopUp';
 
 const inputs = reactive([
@@ -278,7 +276,7 @@ const saveChartDetails = async (details: any) => {
 };
 
 const print = async () => {
-  isPrinting.value = true;
+  loading.value = true;
   try {
     if (fsData.branch_code && fsData.dateFrom) {
       const from = fsData.dateFrom.replace(/\//g, '-');
@@ -297,17 +295,17 @@ const print = async () => {
         );
       }
     } else {
-      isPrinting.value = false;
+      loading.value = false;
       $q.notify({
         message: 'Please fill all required details',
         type: 'negative',
       });
     }
   } catch (error) {
-    isPrinting.value = false;
+    loading.value = false;
   }
 
-  isPrinting.value = false;
+  loading.value = false;
 };
 
 const validate = () => {
