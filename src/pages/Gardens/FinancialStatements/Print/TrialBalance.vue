@@ -28,6 +28,7 @@ const company = SessionStorage.getItem('company');
 const trialBalance = reactive({
   branch_code: '',
   dateFrom: '',
+  brcode:'',
   dateTo: '',
   eoy: '',
 });
@@ -65,15 +66,18 @@ const optionBranch = reactive({
 });
 
 const extract = async () => {
+  
   $q.loading.show({ message: 'Fetching data...' });
-  const fromData = {
-    datefrom: trialBalance.dateFrom.trim(),
-    dateto: trialBalance.dateTo.trim(),
+
+  const formData = {
+    datefrom: trialBalance.dateFrom,
+    dateto: trialBalance.dateTo,
     brcode: trialBalance.branch_code,
     eoy: '',
   };
-
-  const response = await tbStore.extractTrialBalance(fromData);
+  console.log(trialBalance);
+console.log(formData);
+  const response = await tbStore.extractTrialBalance(formData);
   const { list, total } = response;
   if (list.length == 0) {
     danger('No data found!');
