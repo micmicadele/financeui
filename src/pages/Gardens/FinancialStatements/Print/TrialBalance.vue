@@ -28,7 +28,7 @@ const company = SessionStorage.getItem('company');
 const trialBalance = reactive({
   branch_code: '',
   dateFrom: '',
-  brcode:'',
+  brcode: '',
   dateTo: '',
   eoy: '',
 });
@@ -66,7 +66,6 @@ const optionBranch = reactive({
 });
 
 const extract = async () => {
-  
   $q.loading.show({ message: 'Fetching data...' });
 
   const formData = {
@@ -75,16 +74,21 @@ const extract = async () => {
     brcode: trialBalance.branch_code,
     eoy: '',
   };
-  console.log(trialBalance);
-console.log(formData);
-  const response = await tbStore.extractTrialBalance(formData);
-  const { list, total } = response;
-  if (list.length == 0) {
-    danger('No data found!');
-  }
+  try {
+    const response = await tbStore.extractTrialBalance(formData);
+    const { list, total } = response;
+    console.log(total);
 
-  tableTotals.value = total;
-  tableData.value = list;
+    if (list.length == 0) {
+      danger('No data found!');
+    }
+
+    tableTotals.value = total;
+    tableData.value = list;
+  } catch (err) {
+    console.log(err);
+    $q.loading.hide();
+  }
   $q.loading.hide();
 };
 
