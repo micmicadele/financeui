@@ -1,5 +1,6 @@
 import { BaseColumn } from './models';
 import { exportFile, useQuasar } from 'quasar';
+import * as XLSX from 'xlsx';
 
 const $q = useQuasar();
 
@@ -9,6 +10,19 @@ const csvContent = (data: object[], column: string) => {
     headers.map((header) => JSON.stringify(row[header] || '')).join(',')
   );
   return [column, ...rows].join('\n');
+};
+
+export const useConvertXLSX = (
+  data: object[],
+  title: string,
+  sheet = 'Sheet 1'
+): void => {
+  const worksheet = XLSX.utils.json_to_sheet(data);
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheet);
+
+  XLSX.writeFile(workbook, title + '.xlsx');
 };
 
 export const downloadCSV = (
