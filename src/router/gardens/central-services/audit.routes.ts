@@ -1,0 +1,40 @@
+export const audit: { routes: any[] } = {
+  routes: [
+    {
+      path: '/audit/lot-status',
+      name: 'central-service-route-lot-status',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'EG',
+        title: 'Lot Status',
+        NavCode: '400-01-01',
+        show: true,
+        groupName: 'Central Service',
+        parentMenu: 'Audit',
+        linkLabel: 'Lot Status',
+        MenuCreatorTitle: 'Lot Status',
+        icon: 'public',
+      },
+      component: () => import('pages/CentralServices/Audit/LotStatus.vue'),
+    },
+    {
+      path: '/audit/account-profile',
+      name: 'central-service-route-account-profile',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'EG',
+        title: 'Account Profile',
+        NavCode: '400-01-02',
+        show: true,
+        groupName: 'Central Service',
+        parentMenu: 'Audit',
+        linkLabel: 'Account Profile',
+        MenuCreatorTitle: 'Account Profile',
+        icon: 'public',
+      },
+      component: () => import('pages/CentralServices/Audit/AccountProfile.vue'),
+    },
+  ],
+};

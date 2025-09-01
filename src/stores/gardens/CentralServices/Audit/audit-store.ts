@@ -1,4 +1,3 @@
-import { log } from 'console';
 import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
 import { useConvertXLSX } from 'src/hooks/useCsv';
@@ -18,7 +17,7 @@ export const useAuditStore = defineStore('audit-store', () => {
       await useConvertXLSX(data.lots, 'lot-status');
       return success(message);
     } catch (e) {
-      log(e);
+      console.log(e);
       return pageLoading(false);
     }
   };
@@ -31,10 +30,10 @@ export const useAuditStore = defineStore('audit-store', () => {
       pageLoading(false);
 
       if (status === 401) return warning(message);
-      await useConvertXLSX(data.lots, 'account-profile');
+      await useConvertXLSX(data.accounts, 'account-profile');
       return success(message);
     } catch (e) {
-      log(e);
+      console.log(e);
       return pageLoading(false);
     }
   };
