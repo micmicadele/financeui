@@ -112,7 +112,7 @@ const extract = () => {
       date_to: crmData.dateTo,
       branch_code: crmData.brcode,
     };
-    isExtract.value = true;
+    // isExtract.value = true;
     disableButton.value = true;
     try {
       const response = await crmStore.extractCRM(fromData);
@@ -157,8 +157,8 @@ const handlePrint = async () => {
   if (!validations()) return;
 
   try {
-    isPrinting.value = true;
-    disableButton.value = true;
+    // isPrinting.value = true;
+    // disableButton.value = true;
 
     const formdata = {
       brcode: crmData.branch_code,
@@ -195,7 +195,14 @@ const handlePrint = async () => {
       },
     ];
 
-    await Promise.allSettled(printRequests.map((p) => p.request));
+    const responses = await Promise.allSettled(
+      printRequests.map((p) => p.request)
+    );
+
+    responses.forEach((response, i) => {
+      if (response.status == 'fulfilled') console.log(`Print ${i} success.`);
+      else console.log(`Print ${response.reason} success.`);
+    });
 
     // responses.forEach((result, index) => {
     //   let statusOfPrint = 1;
@@ -264,15 +271,12 @@ const print = async () => {
     },
   })
     .onOk(() => {
-      console.log(crmData);
-
       let is_valid = validations();
-
       if (!is_valid) {
         return;
       }
 
-      loading.value = true;
+      // loading.value = true;
       handlePrint();
     })
     .onCancel(() => {
