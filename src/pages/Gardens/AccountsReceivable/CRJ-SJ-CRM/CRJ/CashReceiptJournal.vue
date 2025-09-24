@@ -20,7 +20,7 @@ const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 
 const crjData = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
@@ -70,41 +70,39 @@ const printStatusDialog = reactive({
 
 const print = async () => {
   const formData = {
-    brcode: crjData.brcode.trim(),
+    brcode: crjData.branch_code.trim(),
     dateFrom: crjData.dateFrom.replace(/\//g, '-'),
     dateTo: crjData.dateTo.replace(/\//g, '-'),
   };
 
   try {
-    const response = await crjStore.checkDatas(formData);
+    const response = await crjStore.printCRJ(formData);
 
-    if (response.status === 200) {
-      const response = await crjStore.printCRJ(formData);
+    response.forEach((element) => {
+      let statusOfPrint = 1;
+      printStatusDialog.data = [];
 
-      response.forEach((element) => {
-        let statusOfPrint = 1;
-        try {
-          const win = printPopUp('', element.path);
+      try {
+        const win = printPopUp('', element.path);
 
-          if (win) {
-            win.focus();
-          } else {
-            statusOfPrint = 2;
-            warning(
-              'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-            );
-          }
-        } catch {
-          statusOfPrint = 0;
+        if (win) {
+          win.focus();
+        } else {
+          statusOfPrint = 2;
+          warning(
+            'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+          );
         }
-        //
-        printStatusDialog.data.push({
-          printout: element?.name,
-          status: statusOfPrint,
-        });
+      } catch {
+        statusOfPrint = 0;
+      }
+      //
+      printStatusDialog.data.push({
+        printout: element?.name,
+        status: statusOfPrint,
       });
-      printStatusDialog.show = true;
-    }
+    });
+    printStatusDialog.show = true;
   } catch (error: any) {
     danger(`${error.response.data.message}`);
   }
@@ -117,7 +115,11 @@ const print = async () => {
 const validateForm = () => {
   let status = false;
 
-  if (crjData.brcode == '' || crjData.dateFrom == '' || crjData.dateTo == '') {
+  if (
+    crjData.branch_code == '' ||
+    crjData.dateFrom == '' ||
+    crjData.dateTo == ''
+  ) {
     status = true;
     danger('Please complete all fields.');
   }

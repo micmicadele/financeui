@@ -9,7 +9,7 @@ export const companies = [
   {
     name: 'Eternal Gardens',
     logo: EGIcon,
-    value: 'EG',
+    value: 'EGMPC',
     color: '#21ba45',
     disabled: false,
   },
