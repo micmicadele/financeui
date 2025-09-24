@@ -17,11 +17,11 @@ const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 const loading = ref<boolean>(true);
-const jsStore = useSJStore();
+const sjStore = useSJStore();
 const $q = useQuasar();
 
 const sjData = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
@@ -71,62 +71,42 @@ const printStatusDialog = reactive({
 const print = async () => {
   loading.value = true;
 
-  const formData = {
+  const baseFormData = {
     date_from: sjData.dateFrom,
     date_to: sjData.dateTo,
-    brcode: sjData.brcode,
-    empid: sjData.empID,
+    branch_code: sjData.branch_code,
+    userid: sjData.empID,
   };
 
-  const fetchPromises = [];
+  const printJobs = [
+    { type: 'sjprint', name: 'SJ' },
+    { type: 'first', name: 'SJ-DBC' },
+    { type: 'second', name: 'SJ-EXPANSION' },
+    ...(sjData.branch_code === '004' ||
+    sjData.branch_code === '002' ||
+    sjData.branch_code === '011'
+      ? [
+          { type: 'thirdC', name: 'Original Lots (Child)' },
+          { type: 'epiM', name: 'EPI Mother' },
+        ]
+      : [{ type: 'thirdM', name: 'Original Lots (Mother)' }]),
+    { type: 'expansion', name: 'SJ-EXPANSION' },
+    { type: 'epiC', name: 'EPI Child' },
+  ];
+
   try {
-    // SJ print1
-    fetchPromises.push(jsStore.printSJ(formData));
-    // SJ diff book code - SJ 2
-    fetchPromises.push(jsStore.printDBC(formData));
-    // SJ 3 SJ EXPANSION
-    fetchPromises.push(jsStore.printEXP(formData));
-
-    if (
-      sjData.brcode == '004' ||
-      sjData.brcode == '002' ||
-      sjData.brcode == '011'
-    ) {
-      // SJ Original lots child
-      fetchPromises.push(jsStore.printOLC(formData));
-      // SJ EPI mother
-      fetchPromises.push(jsStore.printEPIM(formData));
-    } else {
-      // SJ Original lots mother
-      fetchPromises.push(jsStore.printOLM(formData));
-    }
-
-    // SJ Expansion
-    fetchPromises.push(jsStore.printEXPN(formData));
-    // SJ EPI child
-    fetchPromises.push(jsStore.printEPIC(formData));
-
+    const fetchPromises = printJobs.map((job) =>
+      sjStore.printSJ({ ...baseFormData, type: job.type })
+    );
     const results = await Promise.allSettled(fetchPromises);
-
     let anyWindowOpened = false;
-
-    const windowNames = [
-      'SJ',
-      'SJ-DBC',
-      'SJ-EXPANSION',
-      'Original Lots',
-      'EPI',
-      'Original Lots',
-      'Original Lots',
-      '_blank',
-    ];
 
     results.forEach((result, index) => {
       let statusOfPrint = 1;
       if (result.status === 'fulfilled') {
-        const openUrl = result.value.request.responseURL;
-
-        const win = printPopUp(windowNames[index], openUrl);
+        const blob = result.value.data;
+        const url = window.URL.createObjectURL(blob);
+        const win = printPopUp(printJobs[index].name, url);
 
         if (win) {
           win.focus();
@@ -144,7 +124,7 @@ const print = async () => {
       }
 
       printStatusDialog.data.push({
-        printout: windowNames[index],
+        printout: printJobs[index].name,
         status: statusOfPrint,
       });
     });
@@ -154,18 +134,21 @@ const print = async () => {
     }
   } catch (error) {
     console.error('Unexpected error:', error);
+    danger('Something went wrong while printing.');
   }
 
-  // printout
   printStatusDialog.show = true;
   loading.value = false;
-  return;
 };
 
 const validate = () => {
   let status = false;
 
-  if (sjData.brcode == '' || sjData.dateFrom == '' || sjData.dateTo == '') {
+  if (
+    sjData.branch_code == '' ||
+    sjData.dateFrom == '' ||
+    sjData.dateTo == ''
+  ) {
     status = true;
     danger('Please complete all fields.');
   }
