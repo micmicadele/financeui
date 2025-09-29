@@ -86,7 +86,7 @@ export default route(function (/* { store, ssrContext } */) {
             });
 
             // If the user clicks OK, navigate back to the previous route
-            next(true);
+            next(false);
           } catch (e) {
             // If the user cancels, stop the navigation
             next(false);
