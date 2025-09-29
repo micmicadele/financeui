@@ -8,8 +8,9 @@ const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 
 const useCRJStore = defineStore(storeName, () => {
-  const UserId = currentUser.user.EmpId;
-  const user_brcode = currentUser.user.brcode;
+  const { EmpId, brcode } = currentUser.user;
+  const user_brcode = brcode;
+  const UserId = EmpId;
 
   const printCRJ = async (formData: { [key: string]: any }) => {
     if (

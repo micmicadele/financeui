@@ -137,6 +137,7 @@ const unpostCRJ = async () => {
 
 const printCRJ = async () => {
   const formData = {
+    company: company,
     brcode: crjData.branch_code.trim(),
     dateFrom: crjData.dateFrom.replace(/\//g, '-'),
     dateTo: crjData.dateTo.replace(/\//g, '-'),
