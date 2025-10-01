@@ -8,7 +8,7 @@ export const gardens: { routes: any[] } = {
     {
       path: '/',
       meta: {
-        role: 'EG',
+        role: 'EGMPC',
       },
       component: () => import('layouts/MainLayout.vue'),
       children: [

@@ -13,14 +13,14 @@ import { printPopUp } from 'src/hooks/usePopUp';
 import PrintoutStatus from 'src/components/Dialogs/PrintoutStatus.vue';
 
 const crjStore = useCRJStore();
-const { warning, danger, pageLoading } = useNotify();
+const { warning, danger, pageLoading, success } = useNotify();
 const authStore = useAuthStore();
 const $q = useQuasar();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 
 const crjData = reactive({
-  brcode: '',
+  branch_code: '',
   dateFrom: '',
   dateTo: '',
   contract_no: '',
@@ -68,43 +68,110 @@ const printStatusDialog = reactive({
   data: [] as { printout: string; status: number }[],
 });
 
-const print = async () => {
+const extractCRJ = async () => {
   const formData = {
-    brcode: crjData.brcode.trim(),
+    brcode: crjData.branch_code.trim(),
     dateFrom: crjData.dateFrom.replace(/\//g, '-'),
     dateTo: crjData.dateTo.replace(/\//g, '-'),
   };
 
   try {
-    const response = await crjStore.checkDatas(formData);
+    await crjStore.extractCRJ(formData);
+    success('Extract Successful');
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
 
-    if (response.status === 200) {
-      const response = await crjStore.printCRJ(formData);
+  loading.value = false;
 
-      response.forEach((element) => {
-        let statusOfPrint = 1;
-        try {
-          const win = printPopUp('', element.path);
+  return;
+};
 
-          if (win) {
-            win.focus();
-          } else {
-            statusOfPrint = 2;
-            warning(
-              'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-            );
-          }
-        } catch {
-          statusOfPrint = 0;
+const postCRJ = async () => {
+  const dateFrom = new Date(crjData.dateFrom);
+  const month = String(dateFrom.getMonth() + 1).padStart(2, '0');
+  const year = dateFrom.getFullYear();
+
+  const formData = {
+    EmpId: currentUser.user.EmpId,
+    brcode: crjData.branch_code.trim(),
+    month: month,
+    year: year,
+  };
+
+  try {
+    await crjStore.postCRJ(formData);
+    success('Post Successful');
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+
+  loading.value = false;
+
+  return;
+};
+
+const unpostCRJ = async () => {
+  const dateFrom = new Date(crjData.dateFrom);
+  const month = String(dateFrom.getMonth() + 1).padStart(2, '0');
+  const year = dateFrom.getFullYear();
+
+  const formData = {
+    EmpId: currentUser.user.EmpId,
+    brcode: crjData.branch_code.trim(),
+    month: month,
+    year: year,
+  };
+
+  try {
+    await crjStore.unpostCRJ(formData);
+    success('Unpost Successful');
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+
+  loading.value = false;
+
+  return;
+};
+
+const printCRJ = async () => {
+  const formData = {
+    company: company,
+    brcode: crjData.branch_code.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+
+  try {
+    const response = await crjStore.printCRJ(formData);
+
+    response.forEach((element) => {
+      let statusOfPrint = 1;
+      printStatusDialog.data = [];
+
+      try {
+        const win = printPopUp('', element.path);
+
+        if (win) {
+          win.focus();
+        } else {
+          statusOfPrint = 2;
+          warning(
+            'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+          );
         }
-        //
-        printStatusDialog.data.push({
-          printout: element?.name,
-          status: statusOfPrint,
-        });
+      } catch {
+        statusOfPrint = 0;
+      }
+      //
+      printStatusDialog.data.push({
+        printout: element?.name,
+        status: statusOfPrint,
       });
-      printStatusDialog.show = true;
-    }
+    });
+
+    printStatusDialog.show = true;
   } catch (error: any) {
     danger(`${error.response.data.message}`);
   }
@@ -117,23 +184,57 @@ const print = async () => {
 const validateForm = () => {
   let status = false;
 
-  if (crjData.brcode == '' || crjData.dateFrom == '' || crjData.dateTo == '') {
+  if (
+    crjData.branch_code == '' ||
+    crjData.dateFrom == '' ||
+    crjData.dateTo == ''
+  ) {
     status = true;
-    danger('Please complete all fields.');
+    warning('Please complete all fields.');
   }
 
   if (crjData.dateFrom > crjData.dateTo) {
     status = true;
-    danger('Please input proper date');
+    warning('Please input proper date');
   }
 
   return status;
 };
 
-const confirmAction = () => {
+const confirmAction = (action_type: string) => {
+  let title = '';
+  let message = '';
+  let action: () => Promise<void>;
+
+  switch (action_type) {
+    case 'EXTRACT':
+      title = 'Extract Confirmation';
+      message = 'Are you sure you want to extract?';
+      action = extractCRJ;
+      break;
+    case 'PRINT':
+      title = 'Print Confirmation';
+      message = 'Are you sure you want to print?';
+      action = printCRJ;
+      break;
+    case 'POST':
+      title = 'Post Confirmation';
+      message = 'Are you sure you want to post?';
+      action = postCRJ;
+      break;
+    case 'UNPOST':
+      title = 'Unpost Confirmation';
+      message = 'Are you sure you want to unpost?';
+      action = unpostCRJ;
+      break;
+    default:
+      danger('Unknown action type');
+      return;
+  }
+
   $q.dialog({
-    title: 'Print this period?',
-    message: 'Would you like to proceed?',
+    title: title || 'Confirm',
+    message: message || 'Would you like to proceed?',
     persistent: true,
     ok: {
       label: 'Yes',
@@ -152,7 +253,7 @@ const confirmAction = () => {
       }
 
       loading.value = true;
-      print();
+      action();
     })
     .onCancel(() => {
       console.log('cancelled');
@@ -175,10 +276,32 @@ const confirmAction = () => {
           <q-btn-group push>
             <q-btn
               push
+              label="EXTRACT"
+              color="white-7"
+              class="text-black"
+              icon="eject"
+              @click="confirmAction('EXTRACT')"
+            />
+            <q-btn
+              push
               label="PRINT"
               color="cyan-7"
               icon="print"
-              @click="confirmAction"
+              @click="confirmAction('PRINT')"
+            />
+            <q-btn
+              push
+              label="POST"
+              color="green-7"
+              icon="send"
+              @click="confirmAction('POST')"
+            />
+            <q-btn
+              push
+              label="UNPOST"
+              color="red-7"
+              icon="history"
+              @click="confirmAction('UNPOST')"
             />
           </q-btn-group>
         </div>

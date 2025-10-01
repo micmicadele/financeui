@@ -8,8 +8,9 @@ const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 
 const useCRJStore = defineStore(storeName, () => {
-  const UserId = currentUser.user.EmpId;
-  const user_brcode = currentUser.user.brcode;
+  const { EmpId, brcode } = currentUser.user;
+  const user_brcode = brcode;
+  const UserId = EmpId;
 
   const printCRJ = async (formData: { [key: string]: any }) => {
     if (
@@ -47,7 +48,7 @@ const useCRJStore = defineStore(storeName, () => {
   };
 
   // HERE
-  const extractionCRJ = async (formData: { [key: string]: any }) => {
+  const extractCRJ = async (formData: { [key: string]: any }) => {
     const response = await api.get(
       `crj/extract/${formData.brcode}/${formData.dateFrom}/${formData.dateTo}`
     );
@@ -83,18 +84,7 @@ const useCRJStore = defineStore(storeName, () => {
 
   const unpostCRJ = async (formData: object) => {
     const response = await api.post('crj/unpost', formData);
-
-    if (response.status === 200) {
-      const { data } = response;
-
-      const result = data.map((dt: Array<object>, index: number) => ({
-        no: index + 1,
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
+    return response;
   };
 
   const getOrDetails = async (formData: object) => {
@@ -122,7 +112,7 @@ const useCRJStore = defineStore(storeName, () => {
 
   return {
     printCRJ,
-    extractionCRJ,
+    extractCRJ,
     postCRJ,
     unpostCRJ,
     getOrDetails,
