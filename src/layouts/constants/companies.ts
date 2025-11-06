@@ -33,7 +33,6 @@ export const companies = [
     logo: PAWIcon,
     value: 'PAW',
     color: '#c10015',
-    disabled: true,
   },
   {
     name: 'Batangas Ventures',
