@@ -4,6 +4,7 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
 import useCRMStore from 'src/stores/gardens/AccountsReceivable/crm-store/crm-store';
+import { usePrintStore } from 'src/stores/helpers/print-store';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import ConfirmDialog from 'src/components/ConfirmDialog.vue';
@@ -16,6 +17,7 @@ import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBr
 
 const crmStore = useCRMStore();
 const { success, danger, warning, pageLoading } = useNotify();
+const { print: printFunction } = usePrintStore();
 
 const authStore = useAuthStore();
 const loading = ref<boolean>(true);
@@ -34,6 +36,7 @@ const confirmDialogProps = reactive({
 });
 
 const crmData = reactive({
+  branch_code: '',
   brcode: '',
   dateFrom: '',
   dateTo: '',
@@ -84,7 +87,7 @@ const optionBranch = reactive({
 });
 
 const validations = () => {
-  if (!crmData.brcode) {
+  if (!crmData.branch_code) {
     danger('Please select a branch.');
     return false;
   }
@@ -109,7 +112,7 @@ const extract = () => {
       date_to: crmData.dateTo,
       branch_code: crmData.brcode,
     };
-    isExtract.value = true;
+    // isExtract.value = true;
     disableButton.value = true;
     try {
       const response = await crmStore.extractCRM(fromData);
@@ -152,47 +155,43 @@ const printStatusDialog = reactive({
 
 const handlePrint = async () => {
   if (!validations()) return;
-  const startDate = crmData.dateFrom.replace(/\//g, '-');
-  const endDate = crmData.dateTo.replace(/\//g, '-');
 
   try {
-    isPrinting.value = true;
-    disableButton.value = true;
+    // isPrinting.value = true;
+    // disableButton.value = true;
+
+    const formdata = {
+      brcode: crmData.branch_code,
+      date_from: crmData.dateFrom.replace(/\//g, '-'),
+      date_to: crmData.dateTo.replace(/\//g, '-'),
+      empid: currentUser.user.EmpId,
+      type: '',
+    };
 
     const printRequests = [
       {
         name: 'CRM Lot',
-        request: crmStore.printCRMLot(crmData.brcode, startDate, endDate),
+        request: printFunction(formdata, 'crm-print-1'),
       },
       {
         name: 'CRM Summary',
-        request: crmStore.printCRMSummary(
-          crmData.brcode,
-          startDate,
-          endDate,
-          currentUser.user.EmpId
-        ),
+        request: printFunction(formdata, 'crm-print-3'),
       },
       {
         name: 'EPI Report',
-        request: crmStore.printEPI(
-          crmData.brcode,
-          startDate,
-          endDate,
-          currentUser.user.EmpId
-        ),
+        request: printFunction(formdata, 'crm-epi'),
       },
       {
         name: 'CRM Expansion',
-        request: crmStore.printCRMExp(crmData.brcode, startDate, endDate),
+        request: printFunction(formdata, 'crm-expn'),
       },
       {
         name: 'CRM Checker',
-        request: crmStore.printCRMChecker(crmData.brcode, startDate, endDate),
+        request: printFunction(formdata, 'crm-print-4'),
       },
       {
         name: 'CRM Plan',
-        request: crmStore.printCRMPlan(crmData.brcode, startDate, endDate),
+        request: printFunction(formdata, 'crm-print-2'),
       },
     ];
 
@@ -200,42 +199,47 @@ const handlePrint = async () => {
       printRequests.map((p) => p.request)
     );
 
-    responses.forEach((result, index) => {
-      let statusOfPrint = 1;
-      const { name } = printRequests[index]; // Get the corresponding print type name
-
-      if (result.status === 'fulfilled') {
-        const url = result.value.request.responseURL;
-
-        if (url) {
-          const win = printPopUp(`${name}`, url);
-          if (win) {
-            win.focus();
-          } else {
-            statusOfPrint = 2;
-            warning(
-              'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-            );
-          }
-        } else {
-          statusOfPrint = 0;
-        }
-      } else {
-        statusOfPrint = 0;
-        // Get the error message from the API response
-        const errorMessage =
-          result.reason?.response?.data?.message || 'Unknown error occurred';
-        console.error(`Print request for ${name} failed:`, result.reason);
-        danger(`Failed to fetch ${name}: ${errorMessage}`);
-      }
-      //
-      printStatusDialog.data.push({
-        printout: name,
-        status: statusOfPrint,
-      });
-
-      printStatusDialog.show = true;
+    responses.forEach((response, i) => {
+      if (response.status == 'fulfilled') console.log(`Print ${i} success.`);
+      else console.log(`Print ${response.reason} success.`);
     });
+
+    // responses.forEach((result, index) => {
+    //   let statusOfPrint = 1;
+    //   const { name } = printRequests[index]; // Get the corresponding print type name
+
+    //   if (result.status === 'fulfilled') {
+    //     const url = result.value.request.responseURL;
+
+    //     if (url) {
+    //       const win = printPopUp(`${name}`, url);
+    //       if (win) {
+    //         win.focus();
+    //       } else {
+    //         statusOfPrint = 2;
+    //         warning(
+    //           'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+    //         );
+    //       }
+    //     } else {
+    //       statusOfPrint = 0;
+    //     }
+    //   } else {
+    //     statusOfPrint = 0;
+    //     // Get the error message from the API response
+    //     const errorMessage =
+    //       result.reason?.response?.data?.message || 'Unknown error occurred';
+    //     console.error(`Print request for ${name} failed:`, result.reason);
+    //     danger(`Failed to fetch ${name}: ${errorMessage}`);
+    //   }
+    //   //
+    //   printStatusDialog.data.push({
+    //     printout: name,
+    //     status: statusOfPrint,
+    //   });
+
+    //   printStatusDialog.show = true;
+    // });
   } catch (error: any) {
     // Capture any global errors, including network issues
     console.error('Error during printing:', error);
@@ -268,12 +272,11 @@ const print = async () => {
   })
     .onOk(() => {
       let is_valid = validations();
-
       if (!is_valid) {
         return;
       }
 
-      loading.value = true;
+      // loading.value = true;
       handlePrint();
     })
     .onCancel(() => {
