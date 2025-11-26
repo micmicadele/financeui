@@ -11,6 +11,7 @@ import { useAuditStore } from 'src/stores/gardens/CentralServices/Audit/audit-st
 
 const formdata = reactive({
   branch_code: '',
+  due_date: '',
 });
 
 const optionBranch = reactive({
@@ -36,7 +37,7 @@ const handleBranchOnChange = (branch: any) => {
 };
 
 const handleExtract = async () => {
-  await extractAccounts(formdata.branch_code);
+  await extractAccounts(formdata.branch_code, formdata.due_date);
 };
 
 onMounted(async () => {
@@ -51,8 +52,33 @@ onMounted(async () => {
   <PageContainer>
     <CardContainer>
       <div class="row">
+        <q-input
+          class="col-xs-12 col-md-6 q-px-sm"
+          outlined
+          readonly
+          use-input
+          fill-input
+          v-model="formdata.due_date"
+          label="Report As Of:"
+        >
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="formdata.due_date" minimal mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
         <SelectFilter
-          design="col-xs-12 col-md-12 q-px-sm "
+          design="col-xs-12 col-md-6 q-px-sm "
           :optionProps="optionBranch"
           :action="handleBranchOnChange"
           icon="location_on"

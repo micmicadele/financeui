@@ -22,10 +22,10 @@ export const useAuditStore = defineStore('audit-store', () => {
     }
   };
 
-  const extractAccounts = async (brcode: string) => {
+  const extractAccounts = async (brcode: string, duedate: string) => {
     try {
       pageLoading(true);
-      const { data } = await api.get(`audit/account-profile/${brcode}`);
+      const { data } = await api.get(`audit/account-profile/${brcode}/${duedate}`);
       const { message, status } = data;
       pageLoading(false);
 
