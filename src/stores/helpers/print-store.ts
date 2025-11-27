@@ -18,9 +18,9 @@ export const usePrintStore = defineStore('print-store', () => {
 
       printNewWindow(data);
       return pageLoading(false);
-    } catch (e) {
-      console.log(e);
-      return pageLoading(false);
+    } catch (error) {
+      pageLoading(false);
+      throw error;
     }
   };
 

@@ -6,7 +6,7 @@ export const audit: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'EG',
+        role: 'EGMPC',
         title: 'Lot Status',
         NavCode: '400-01-01',
         show: true,
@@ -24,7 +24,7 @@ export const audit: { routes: any[] } = {
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
-        role: 'EG',
+        role: 'EGMPC',
         title: 'Account Profile',
         NavCode: '400-01-02',
         show: true,
