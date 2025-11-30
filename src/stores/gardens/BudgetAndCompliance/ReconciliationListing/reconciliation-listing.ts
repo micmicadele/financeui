@@ -11,8 +11,16 @@ const useReconciliationStore = defineStore(storeName, () => {
     return response;
   };
 
+  const finalizeReconList = async (formData: object) => {
+    const response = await api.post(
+      'budget-compliance/reconciliation/finalizeReconc',
+      formData
+    );
+    return response;
+  };
   return {
     getReconciliations,
+    finalizeReconList,
   };
 });
 export default useReconciliationStore;

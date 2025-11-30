@@ -16,7 +16,7 @@ import LoadingComponent from 'src/components/LoadingComponent.vue';
 const { danger, success } = useNotify();
 const $q = useQuasar();
 const isLoading = ref(false);
-const reconcStore = useReconciliationStore();
+const { getReconciliations, finalizeReconList } = useReconciliationStore();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -55,12 +55,23 @@ const handleBranchOnChange = (data: any) => {
   reconcData.br_code = data.branch_code;
 };
 onMounted(async () => {
-  await getData();
+  //await getData();
+  rows.value = sampleData;
 });
-const confirmAction = () => {
+const confirmAction = (action: string) => {
+  let msg = '';
+
+  switch (action) {
+    case 'extraction':
+      msg = 'extract Reconciliation List?';
+      break;
+    case 'finalize':
+      msg = 'finalize this Reconciliation List?';
+      break;
+  }
   $q.dialog({
-    title: 'Extract this period?',
-    message: 'Would you like to proceed?',
+    title: 'Confirm',
+    message: `Would you like to ${msg}`,
     persistent: true,
     ok: {
       label: 'Yes',
@@ -77,9 +88,15 @@ const confirmAction = () => {
       if (is_not_valid) {
         return;
       }
-
       isLoading.value = true;
-      view();
+      switch (action) {
+        case 'extraction':
+          view();
+          break;
+        case 'finalize':
+          finalizeTable();
+          break;
+      }
     })
     .onCancel(() => {
       console.log('cancelled');
@@ -108,13 +125,12 @@ const view = async () => {
       year: reconcData.year,
       branch_code: reconcData.br_code,
     };
-    const response = await reconcStore.getReconciliations(formData);
+    const response = await getReconciliations(formData);
     if (response?.data.success == false) {
       isLoading.value = false;
       danger(response?.data.message);
       return;
     }
-    console.log(response.data.tableData);
     rows.value = response.data.tableData;
     success(response?.data.message);
     isLoading.value = false;
@@ -126,9 +142,37 @@ const view = async () => {
   isLoading.value = false;
 };
 
-const showTable = () => {
+const finalizeTable = async () => {
+  isLoading.value = true;
   // console.log(rows.value);
-  console.log(sampleData);
+  const formData = {
+    ...rows.value,
+  };
+  try {
+    const response = await finalizeReconList(formData);
+    if (response?.data.success == false) {
+      isLoading.value = false;
+      danger(response?.data.message);
+      return;
+    }
+    isLoading.value = false;
+    success(response?.data.message);
+  } catch (error) {
+    console.log(error);
+    danger(error || 'An Error Occured');
+  }
+};
+
+const updateAmount = (label: string, id: string, newAmount: number) => {
+  switch (label) {
+    case 'gross_sales':
+      /// rows.value = rows.value.map((item) =>
+      //   item.ornumber == id ? { ...item, gross_sales: newAmount } : item
+      // );
+      break;
+    default:
+      break;
+  }
 };
 </script>
 <template>
@@ -200,7 +244,7 @@ const showTable = () => {
             label="Extract"
             color="green"
             icon="keyboard_return"
-            @click="confirmAction"
+            @click="confirmAction('extraction')"
           >
           </q-btn>
         </q-btn-group>
@@ -208,7 +252,7 @@ const showTable = () => {
     </CardContainer>
     <CardContainer>
       <q-table
-        :rows="sampleData"
+        :rows="rows"
         flat
         bordered
         dense
@@ -217,10 +261,17 @@ const showTable = () => {
         :rows-per-page-options="[10]"
       >
         <template v-slot:body-cell-gross_sales="props">
-          <q-td :props="props">
+          <q-td>
             <q-input
-              v-model.number="props.row[props.col.name]"
+              v-model.number="props.row.gross_sales"
               input-class="text-right"
+              @blur="
+                updateAmount(
+                  'gross_sales',
+                  props.row.ornumber,
+                  props.row.gross_sales
+                )
+              "
               type="number"
               dense
               borderless
@@ -230,7 +281,13 @@ const showTable = () => {
       </q-table>
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
         <q-btn-group push>
-          <q-btn push label="Save" color="green" icon="save" @click="showTable">
+          <q-btn
+            push
+            label="Save"
+            color="green"
+            icon="save"
+            @click="confirmAction('finalize')"
+          >
           </q-btn>
         </q-btn-group>
       </div>
