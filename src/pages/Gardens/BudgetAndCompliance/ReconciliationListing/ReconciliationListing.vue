@@ -11,6 +11,7 @@ import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import { recon_columns } from './constants/columns';
+import { sampleData } from './constants/sampleData';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 const { danger, success } = useNotify();
 const $q = useQuasar();
@@ -113,7 +114,7 @@ const view = async () => {
       danger(response?.data.message);
       return;
     }
-    console.log(response);
+    console.log(response.data.tableData);
     rows.value = response.data.tableData;
     success(response?.data.message);
     isLoading.value = false;
@@ -123,6 +124,11 @@ const view = async () => {
     danger(error || 'An Error Occured');
   }
   isLoading.value = false;
+};
+
+const showTable = () => {
+  // console.log(rows.value);
+  console.log(sampleData);
 };
 </script>
 <template>
@@ -202,11 +208,32 @@ const view = async () => {
     </CardContainer>
     <CardContainer>
       <q-table
-        :rows="rows"
+        :rows="sampleData"
+        flat
+        bordered
+        dense
         :columns="recon_columns"
         row-key="no"
         :rows-per-page-options="[10]"
-      ></q-table>
+      >
+        <template v-slot:body-cell-gross_sales="props">
+          <q-td :props="props">
+            <q-input
+              v-model.number="props.row[props.col.name]"
+              input-class="text-right"
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+      </q-table>
+      <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
+        <q-btn-group push>
+          <q-btn push label="Save" color="green" icon="save" @click="showTable">
+          </q-btn>
+        </q-btn-group>
+      </div>
     </CardContainer>
   </PageWrapper>
   <LoadingComponent :isLoading="isLoading" />
