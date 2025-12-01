@@ -2,6 +2,22 @@ import { BaseColumn } from 'src/hooks/models';
 
 export const recon_columns: BaseColumn[] = [
   {
+    name: 'orsource',
+    required: true,
+    label: 'Branch Code',
+    align: 'center',
+    field: 'orsource',
+    sortable: false,
+  },
+  {
+    name: 'ornumber',
+    required: true,
+    label: 'O.R Number',
+    align: 'center',
+    field: 'ornumber',
+    sortable: false,
+  },
+  {
     name: 'tax_month',
     required: true,
     label: 'Taxable Month',

@@ -21,6 +21,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  mapping: {
+    type: Boolean,
+    default: true,
+  },
   loading: {
     type: Boolean,
     default: false,
@@ -51,7 +55,7 @@ const setModel = (val) => {
     :label="label"
     use-input
     hide-selected
-    map-options
+    :map-options="mapping"
     fill-input
     input-debounce="0"
     v-model="model[key]"

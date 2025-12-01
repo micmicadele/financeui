@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 
 export const sampleData = reactive([
   {
-    brcode: '105',
+    orsource: '105',
     ordate: '2025-07-19',
     ornumber: '732434384',
     refdoc: 'OR',
@@ -21,9 +21,10 @@ export const sampleData = reactive([
     taxable_sales: '5129.00',
     outputamt: '615.48',
     gtaxablesales: '5744.48',
+    isNew: false,
   },
   {
-    brcode: '010',
+    orsource: '010',
     ordate: '2025-07-26',
     ornumber: '0159711',
     refdoc: 'OR',
@@ -42,9 +43,10 @@ export const sampleData = reactive([
     taxable_sales: '9256.00',
     outputamt: '1110.72',
     gtaxablesales: '10366.72',
+    isNew: false,
   },
   {
-    brcode: '010',
+    orsource: '010',
     ordate: '2025-07-28',
     ornumber: '0159758',
     refdoc: 'OR',
@@ -63,9 +65,10 @@ export const sampleData = reactive([
     taxable_sales: '1349.00',
     outputamt: '161.88',
     gtaxablesales: '1510.88',
+    isNew: false,
   },
   {
-    brcode: '105',
+    orsource: '105',
     ordate: '2025-07-04',
     ornumber: '688473510',
     refdoc: 'OR',
@@ -84,9 +87,10 @@ export const sampleData = reactive([
     taxable_sales: '1944.00',
     outputamt: '233.28',
     gtaxablesales: '2177.28',
+    isNew: false,
   },
   {
-    brcode: '105',
+    orsource: '105',
     ordate: '2025-07-04',
     ornumber: '688453657',
     refdoc: 'OR',
@@ -105,9 +109,10 @@ export const sampleData = reactive([
     taxable_sales: '1625.00',
     outputamt: '195.00',
     gtaxablesales: '1820.00',
+    isNew: false,
   },
   {
-    brcode: '105',
+    orsource: '105',
     ordate: '2025-07-24',
     ornumber: '553194693',
     refdoc: 'OR',
@@ -126,9 +131,10 @@ export const sampleData = reactive([
     taxable_sales: '4940.92',
     outputamt: '592.91',
     gtaxablesales: '5533.83',
+    isNew: false,
   },
   {
-    brcode: '010',
+    orsource: '010',
     ordate: '2025-07-10',
     ornumber: '0159416',
     refdoc: 'OR',
@@ -147,9 +153,10 @@ export const sampleData = reactive([
     taxable_sales: '1200.00',
     outputamt: '144.00',
     gtaxablesales: '1344.00',
+    isNew: false,
   },
   {
-    brcode: '010',
+    orsource: '010',
     ordate: '2025-07-05',
     ornumber: '0159373',
     refdoc: 'OR',
@@ -168,5 +175,6 @@ export const sampleData = reactive([
     taxable_sales: '6944.00',
     outputamt: '833.28',
     gtaxablesales: '7777.28',
+    isNew: false,
   },
 ]);

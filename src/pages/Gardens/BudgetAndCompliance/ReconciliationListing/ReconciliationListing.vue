@@ -7,7 +7,7 @@ import useAuthStore from 'src/stores/auth-user/auth-user';
 import { months } from 'src/hooks/options';
 import { ref, onMounted, reactive } from 'vue';
 import useReconciliationStore from 'src/stores/gardens/BudgetAndCompliance/ReconciliationListing/reconciliation-listing';
-import { BranchArray, ICurrentUser } from 'src/hooks/models';
+import { BranchArray, ICurrentUser, OrNumberArray } from 'src/hooks/models';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import { recon_columns } from './constants/columns';
@@ -16,7 +16,9 @@ import LoadingComponent from 'src/components/LoadingComponent.vue';
 const { danger, success } = useNotify();
 const $q = useQuasar();
 const isLoading = ref(false);
-const { getReconciliations, finalizeReconList } = useReconciliationStore();
+const optionLoading = ref(false);
+const { getReconciliations, finalizeReconList, getBranchOr } =
+  useReconciliationStore();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -29,6 +31,10 @@ const reconcData = reactive({
   exemptSale: '',
   br_code: '',
 });
+const newRow = reactive({
+  br_Code: '',
+  ornumber: '',
+});
 const rows = ref<Array<object>>([]);
 const optionBranch = reactive({
   label: 'Branch',
@@ -39,6 +45,24 @@ const optionBranch = reactive({
   key: 'branch_code',
   model: reconcData,
 });
+const optiontableBranch = reactive({
+  label: 'BrCode',
+  options: [] as BranchArray[],
+  optionClone: [] as BranchArray[],
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'br_Code',
+  model: newRow,
+});
+const optiontableOrNumber = reactive({
+  label: 'OrNumber',
+  options: [] as OrNumberArray[],
+  optionClone: [] as OrNumberArray[],
+  optionLabel: 'ornumber',
+  optionValue: 'ornumber',
+  key: 'ornumber',
+  model: newRow,
+});
 
 const getData = async () => {
   const response = await authStore.getBranchAccess(
@@ -46,7 +70,11 @@ const getData = async () => {
     company
   );
 
-  optionBranch.options = optionBranch.optionClone = response;
+  optionBranch.options =
+    optionBranch.optionClone =
+    optiontableBranch.options =
+    optiontableBranch.optionClone =
+      response;
 
   isLoading.value = false;
   return;
@@ -55,7 +83,8 @@ const handleBranchOnChange = (data: any) => {
   reconcData.br_code = data.branch_code;
 };
 onMounted(async () => {
-  //await getData();
+  await getData();
+
   rows.value = sampleData;
 });
 const confirmAction = (action: string) => {
@@ -166,13 +195,75 @@ const finalizeTable = async () => {
 const updateAmount = (label: string, id: string, newAmount: number) => {
   switch (label) {
     case 'gross_sales':
-      /// rows.value = rows.value.map((item) =>
-      //   item.ornumber == id ? { ...item, gross_sales: newAmount } : item
-      // );
+      rows.value = rows.value.map((item) =>
+        item.ornumber == id ? { ...item, gross_sales: newAmount } : item
+      );
+      break;
+    case 'exempt_sales':
+      rows.value = rows.value.map((item) =>
+        item.ornumber == id ? { ...item, exempt_sales: newAmount } : item
+      );
+      break;
+    case 'zero_rated_sales':
+      rows.value = rows.value.map((item) =>
+        item.ornumber == id ? { ...item, zero_rated_sales: newAmount } : item
+      );
+      break;
+    case 'taxable_sales':
+      rows.value = rows.value.map((item) =>
+        item.ornumber == id ? { ...item, taxable_sales: newAmount } : item
+      );
+      break;
+    case 'outputamt':
+      rows.value = rows.value.map((item) =>
+        item.ornumber == id ? { ...item, outputamt: newAmount } : item
+      );
       break;
     default:
       break;
   }
+};
+const addRow = () => {
+  const newDataRow = {
+    brcode: '',
+    ordate: '',
+    ornumber: '',
+    refdoc: '',
+    tax_month: '',
+    seq_no: '',
+    tin: '--',
+    registered_name: '',
+    last_name: '',
+    first_name: '',
+    middle_name: '',
+    address1: '',
+    address2: '',
+    gross_sales: '',
+    exempt_sales: '',
+    zero_rated_sales: '',
+    taxable_sales: '',
+    outputamt: '',
+    gtaxablesales: '',
+    isNew: true,
+  };
+  rows.value.push(newDataRow);
+
+  // rows.value.sort((a, b) => b.No - a.No); for pagination when implemented
+};
+
+const handleBrCodeOnChange = async () => {
+  const formData = {
+    month: reconcData.month,
+    year: reconcData.year,
+    branch_code: newRow.br_Code,
+  };
+  try {
+    optionLoading.value = true;
+    const response = await getBranchOr(formData);
+    optiontableOrNumber.options = optiontableOrNumber.optionClone =
+      response.data;
+    optionLoading.value = false;
+  } catch (error) {}
 };
 </script>
 <template>
@@ -260,6 +351,39 @@ const updateAmount = (label: string, id: string, newAmount: number) => {
         row-key="no"
         :rows-per-page-options="[10]"
       >
+        <template v-slot:body-cell-orsource="props">
+          <q-td>
+            <SelectFilter
+              v-if="props.row.isNew"
+              dense
+              design="col-xs-12 col-md-4 q-px-sm "
+              :optionProps="optiontableBranch"
+              v-model="newRow.br_Code"
+              :single="true"
+              :mapping="false"
+              borderless
+              :action="handleBrCodeOnChange"
+              :icon="''"
+            />
+            <span v-else>{{ props.row.orsource }}</span>
+          </q-td>
+        </template>
+        <template v-slot:body-cell-ornumber="props">
+          <q-td>
+            <SelectFilter
+              v-if="props.row.isNew"
+              dense
+              design="col-xs-12 col-md-4 q-px-sm "
+              :optionProps="optiontableOrNumber"
+              v-model="props.row.ornumber"
+              :single="false"
+              :loading="optionLoading"
+              borderless
+              :icon="''"
+            />
+            <span v-else>{{ props.row.ornumber }}</span>
+          </q-td>
+        </template>
         <template v-slot:body-cell-gross_sales="props">
           <q-td>
             <q-input
@@ -277,6 +401,108 @@ const updateAmount = (label: string, id: string, newAmount: number) => {
               borderless
             />
           </q-td>
+        </template>
+        <template v-slot:body-cell-exempt_sales="props">
+          <q-td>
+            <q-input
+              v-model.number="props.row.exempt_sales"
+              input-class="text-right"
+              @blur="
+                updateAmount(
+                  'exempt_sales',
+                  props.row.ornumber,
+                  props.row.exempt_sales
+                )
+              "
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-slot:body-cell-zero_rated_sales="props">
+          <q-td>
+            <q-input
+              v-model.number="props.row.zero_rated_sales"
+              input-class="text-right"
+              @blur="
+                updateAmount(
+                  'zero_rated_sales',
+                  props.row.ornumber,
+                  props.row.zero_rated_sales
+                )
+              "
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-slot:body-cell-taxable_sales="props">
+          <q-td>
+            <q-input
+              v-model.number="props.row.taxable_sales"
+              input-class="text-right"
+              @blur="
+                updateAmount(
+                  'taxable_sales',
+                  props.row.ornumber,
+                  props.row.taxable_sales
+                )
+              "
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-slot:body-cell-outputamt="props">
+          <q-td>
+            <q-input
+              v-model.number="props.row.outputamt"
+              input-class="text-right"
+              @blur="
+                updateAmount(
+                  'outputamt',
+                  props.row.ornumber,
+                  props.row.outputamt
+                )
+              "
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-slot:body-cell-gtaxablesales="props">
+          <q-td>
+            <q-input
+              v-model.number="props.row.gtaxablesales"
+              input-class="text-right"
+              @blur="
+                updateAmount(
+                  'gtaxablesales',
+                  props.row.ornumber,
+                  props.row.gtaxablesales
+                )
+              "
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-slot:bottom>
+          <div align="left">
+            <q-btn
+              class="q-mx-md q-my-md"
+              push
+              label="Add"
+              icon="add"
+              color="green"
+              @click="addRow"
+            />
+          </div>
         </template>
       </q-table>
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
