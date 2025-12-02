@@ -25,8 +25,17 @@ const useReconciliationStore = defineStore(storeName, () => {
     return response;
   };
 
+  const extractOrNumber = async (formData: { [key: string]: any }) => {
+    const response = await api.post(
+      'budget-compliance/reconciliation/extractOr',
+      formData
+    );
+    return response;
+  };
+
   return {
     getReconciliations,
+    extractOrNumber,
     getBranchOr,
     finalizeReconList,
   };

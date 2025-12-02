@@ -17,7 +17,7 @@ const { danger, success } = useNotify();
 const $q = useQuasar();
 const isLoading = ref(false);
 const optionLoading = ref(false);
-const { getReconciliations, finalizeReconList, getBranchOr } =
+const { getReconciliations, finalizeReconList, getBranchOr, extractOrNumber } =
   useReconciliationStore();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
@@ -33,7 +33,7 @@ const reconcData = reactive({
 });
 const newRow = reactive({
   br_Code: '',
-  ornumber: '',
+  OrNumber: '',
 });
 const rows = ref<Array<object>>([]);
 const optionBranch = reactive({
@@ -58,9 +58,9 @@ const optiontableOrNumber = reactive({
   label: 'OrNumber',
   options: [] as OrNumberArray[],
   optionClone: [] as OrNumberArray[],
-  optionLabel: 'ornumber',
-  optionValue: 'ornumber',
-  key: 'ornumber',
+  optionLabel: 'OrNumber',
+  optionValue: 'OrNumber',
+  key: 'OrNumber',
   model: newRow,
 });
 
@@ -69,7 +69,7 @@ const getData = async () => {
     currentUser.user.EmpId,
     company
   );
-
+  console.log(response);
   optionBranch.options =
     optionBranch.optionClone =
     optiontableBranch.options =
@@ -252,17 +252,33 @@ const addRow = () => {
 };
 
 const handleBrCodeOnChange = async () => {
+  const last = rows.value[rows.value.length - 2];
+  optionLoading.value = true;
   const formData = {
     month: reconcData.month,
     year: reconcData.year,
     branch_code: newRow.br_Code,
+    seq_no: last.seq_no + 1,
   };
   try {
-    optionLoading.value = true;
     const response = await getBranchOr(formData);
     optiontableOrNumber.options = optiontableOrNumber.optionClone =
       response.data;
+    console.log(response.data);
     optionLoading.value = false;
+  } catch (error) {}
+};
+const handleOrChange = async () => {
+  const last = rows.value[rows.value.length - 2];
+  optionLoading.value = true;
+  const formData = {
+    ...newRow,
+    seq_no: last.seq_no + 1,
+  };
+  try {
+    const response = await extractOrNumber(formData);
+    rows.value.push(response.data);
+    console.log(response.data);
   } catch (error) {}
 };
 </script>
@@ -356,14 +372,15 @@ const handleBrCodeOnChange = async () => {
             <SelectFilter
               v-if="props.row.isNew"
               dense
-              design="col-xs-12 col-md-4 q-px-sm "
+              design=""
               :optionProps="optiontableBranch"
               v-model="newRow.br_Code"
               :single="true"
+              style="width: 150px"
               :mapping="false"
               borderless
               :action="handleBrCodeOnChange"
-              :icon="''"
+              :showicon="false"
             />
             <span v-else>{{ props.row.orsource }}</span>
           </q-td>
@@ -373,13 +390,14 @@ const handleBrCodeOnChange = async () => {
             <SelectFilter
               v-if="props.row.isNew"
               dense
-              design="col-xs-12 col-md-4 q-px-sm "
               :optionProps="optiontableOrNumber"
-              v-model="props.row.ornumber"
-              :single="false"
+              design=""
+              v-model="newRow.OrNumber"
               :loading="optionLoading"
+              style="width: 150px"
+              :action="handleOrChange"
               borderless
-              :icon="''"
+              :showicon="false"
             />
             <span v-else>{{ props.row.ornumber }}</span>
           </q-td>

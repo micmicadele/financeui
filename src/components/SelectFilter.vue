@@ -25,6 +25,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  showicon: {
+    type: Boolean,
+    default: true,
+  },
   loading: {
     type: Boolean,
     default: false,
@@ -74,7 +78,7 @@ const setModel = (val) => {
         `${label} is Required`,
     ]"
   >
-    <template v-slot:prepend>
+    <template v-slot:prepend v-if="showicon">
       <q-icon :name="icon" />
     </template>
 

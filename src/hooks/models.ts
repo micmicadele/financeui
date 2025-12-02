@@ -13,7 +13,7 @@ export interface BranchArray {
 }
 
 export interface OrNumberArray {
-  ornumber: string;
+  OrNumber: string;
 }
 
 export interface User {
