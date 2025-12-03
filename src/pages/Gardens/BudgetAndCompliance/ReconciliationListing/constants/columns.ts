@@ -20,7 +20,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'tax_month',
     required: true,
-    label: 'Taxable Month',
+    label: 'TaxMonth',
     align: 'center',
     field: 'tax_month',
     sortable: false,
@@ -28,7 +28,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'tin',
     required: true,
-    label: 'TaxPayer Identification Number',
+    label: 'TIN',
     align: 'center',
     field: 'tin',
     sortable: false,
@@ -44,7 +44,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'fullcustomername',
     required: true,
-    label: 'Name of Customer',
+    label: 'Customer',
     align: 'right',
     field: 'fullcustomername',
     sortable: false,
@@ -52,7 +52,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'address1',
     required: true,
-    label: 'Customer Address',
+    label: 'Address',
     align: 'right',
     field: 'address1',
     sortable: false,
@@ -60,7 +60,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'gross_sales',
     required: true,
-    label: 'Amount of Gross Sales',
+    label: 'Gross Sales',
     align: 'right',
     field: 'gross_sales',
     sortable: false,
@@ -68,7 +68,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'exempt_sales',
     required: true,
-    label: 'Amount of Exempt Sales',
+    label: 'Exempt Sales',
     align: 'right',
     field: 'exempt_sales',
     sortable: false,
@@ -76,7 +76,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'zero_rated_sales',
     required: true,
-    label: 'Amount of Zero Rated Sales',
+    label: 'Zero Rated Sales',
     align: 'right',
     field: 'zero_rated_sales',
     sortable: false,
@@ -84,7 +84,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'taxable_sales',
     required: true,
-    label: 'Amount of Taxable Sales',
+    label: 'Tax Sales',
     align: 'right',
     field: 'taxable_sales',
     sortable: false,
@@ -92,7 +92,7 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'outputamt',
     required: true,
-    label: 'Amount of Output Tax',
+    label: 'Output Tax',
     align: 'right',
     field: 'outputamt',
     sortable: false,
@@ -100,9 +100,15 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'gtaxablesales',
     required: true,
-    label: 'Amount of Gross Taxable Sales',
+    label: 'Gross Tax Sales',
     align: 'right',
     field: 'gtaxablesales',
     sortable: false,
+  },
+  {
+    name: 'action',
+    required: true,
+    label: 'Actions',
+    field: 'action',
   },
 ];

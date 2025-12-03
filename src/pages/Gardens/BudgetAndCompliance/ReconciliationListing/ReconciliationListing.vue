@@ -15,6 +15,10 @@ import { sampleData } from './constants/sampleData';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 const { danger, success } = useNotify();
 const $q = useQuasar();
+const pagination = ref({
+  page: 1,
+  rowsPerPage: 10,
+});
 const isLoading = ref(false);
 const optionLoading = ref(false);
 const { getReconciliations, finalizeReconList, getBranchOr, extractOrNumber } =
@@ -84,8 +88,7 @@ const handleBranchOnChange = (data: any) => {
 };
 onMounted(async () => {
   await getData();
-
-  rows.value = sampleData;
+  // rows.value = sampleData;
 });
 const confirmAction = (action: string) => {
   let msg = '';
@@ -192,31 +195,46 @@ const finalizeTable = async () => {
   }
 };
 
-const updateAmount = (label: string, id: string, newAmount: number) => {
+const updateAmount = (
+  label: string,
+  ornum: string,
+  brC: string,
+  newAmount: number
+) => {
   switch (label) {
     case 'gross_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == id ? { ...item, gross_sales: newAmount } : item
+        item.ornumber == ornum && item.brC
+          ? { ...item, gross_sales: newAmount }
+          : item
       );
       break;
     case 'exempt_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == id ? { ...item, exempt_sales: newAmount } : item
+        item.ornumber == ornum && item.brC
+          ? { ...item, exempt_sales: newAmount }
+          : item
       );
       break;
     case 'zero_rated_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == id ? { ...item, zero_rated_sales: newAmount } : item
+        item.ornumber == ornum && item.brC
+          ? { ...item, zero_rated_sales: newAmount }
+          : item
       );
       break;
     case 'taxable_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == id ? { ...item, taxable_sales: newAmount } : item
+        item.ornumber == ornum && item.brC
+          ? { ...item, taxable_sales: newAmount }
+          : item
       );
       break;
     case 'outputamt':
       rows.value = rows.value.map((item) =>
-        item.ornumber == id ? { ...item, outputamt: newAmount } : item
+        item.ornumber == ornum && item.brC
+          ? { ...item, outputamt: newAmount }
+          : item
       );
       break;
     default:
@@ -246,8 +264,12 @@ const addRow = () => {
     gtaxablesales: '',
     isNew: true,
   };
-  rows.value.push(newDataRow);
 
+  rows.value.push(newDataRow);
+  const totalPages = Math.ceil(
+    rows.value.length / pagination.value.rowsPerPage
+  );
+  pagination.value.page = totalPages;
   // rows.value.sort((a, b) => b.No - a.No); for pagination when implemented
 };
 
@@ -269,15 +291,18 @@ const handleBrCodeOnChange = async () => {
   } catch (error) {}
 };
 const handleOrChange = async () => {
+  isLoading.value = true;
   const last = rows.value[rows.value.length - 2];
-  optionLoading.value = true;
+
   const formData = {
     ...newRow,
     seq_no: last.seq_no + 1,
   };
   try {
     const response = await extractOrNumber(formData);
+    rows.value.pop();
     rows.value.push(response.data);
+    isLoading.value = false;
     console.log(response.data);
   } catch (error) {}
 };
@@ -364,8 +389,9 @@ const handleOrChange = async () => {
         bordered
         dense
         :columns="recon_columns"
-        row-key="no"
-        :rows-per-page-options="[10]"
+        class="my-sticky-header-column-table"
+        v-model:pagination="pagination"
+        :rows-per-page-options="[0]"
       >
         <template v-slot:body-cell-orsource="props">
           <q-td>
@@ -405,11 +431,14 @@ const handleOrChange = async () => {
         <template v-slot:body-cell-gross_sales="props">
           <q-td>
             <q-input
+              outlined
+              style="width: 100px"
               v-model.number="props.row.gross_sales"
               input-class="text-right"
               @blur="
                 updateAmount(
                   'gross_sales',
+                  props.row.orsource,
                   props.row.ornumber,
                   props.row.gross_sales
                 )
@@ -423,11 +452,14 @@ const handleOrChange = async () => {
         <template v-slot:body-cell-exempt_sales="props">
           <q-td>
             <q-input
+              outlined
+              style="width: 100px"
               v-model.number="props.row.exempt_sales"
               input-class="text-right"
               @blur="
                 updateAmount(
                   'exempt_sales',
+                  props.row.orsource,
                   props.row.ornumber,
                   props.row.exempt_sales
                 )
@@ -441,11 +473,14 @@ const handleOrChange = async () => {
         <template v-slot:body-cell-zero_rated_sales="props">
           <q-td>
             <q-input
+              outlined
+              style="width: 100px"
               v-model.number="props.row.zero_rated_sales"
               input-class="text-right"
               @blur="
                 updateAmount(
                   'zero_rated_sales',
+                  props.row.orsource,
                   props.row.ornumber,
                   props.row.zero_rated_sales
                 )
@@ -460,10 +495,13 @@ const handleOrChange = async () => {
           <q-td>
             <q-input
               v-model.number="props.row.taxable_sales"
+              outlined
+              style="width: 100px"
               input-class="text-right"
               @blur="
                 updateAmount(
                   'taxable_sales',
+                  props.row.orsource,
                   props.row.ornumber,
                   props.row.taxable_sales
                 )
@@ -479,9 +517,12 @@ const handleOrChange = async () => {
             <q-input
               v-model.number="props.row.outputamt"
               input-class="text-right"
+              outlined
+              style="width: 100px"
               @blur="
                 updateAmount(
                   'outputamt',
+                  props.row.orsource,
                   props.row.ornumber,
                   props.row.outputamt
                 )
@@ -497,10 +538,13 @@ const handleOrChange = async () => {
             <q-input
               v-model.number="props.row.gtaxablesales"
               input-class="text-right"
+              outlined
+              style="width: 100px"
               @blur="
                 updateAmount(
                   'gtaxablesales',
                   props.row.ornumber,
+                  props.row.orsource,
                   props.row.gtaxablesales
                 )
               "
@@ -510,30 +554,37 @@ const handleOrChange = async () => {
             />
           </q-td>
         </template>
-        <template v-slot:bottom>
-          <div align="left">
-            <q-btn
-              class="q-mx-md q-my-md"
-              push
-              label="Add"
-              icon="add"
-              color="green"
-              @click="addRow"
-            />
-          </div>
+        <template v-slot:body-cell-action="props">
+          <q-btn
+            round
+            flat
+            color="red-6"
+            icon="delete"
+            @click="console.log(props.row.br_Code)"
+          />
         </template>
       </q-table>
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
-        <q-btn-group push>
+        <div align="left">
+          <q-btn
+            push
+            label="Add"
+            align="left"
+            icon="add"
+            color="green"
+            @click="addRow"
+          />
+          <q-space />
           <q-btn
             push
             label="Save"
             color="green"
+            align="right"
             icon="save"
             @click="confirmAction('finalize')"
           >
           </q-btn>
-        </q-btn-group>
+        </div>
       </div>
     </CardContainer>
   </PageWrapper>
