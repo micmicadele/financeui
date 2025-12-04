@@ -12,6 +12,10 @@ export interface BranchArray {
   brloc: string;
 }
 
+export interface OrNumberArray {
+  OrNumber: string;
+}
+
 export interface User {
   EmpId: string | number;
   brcode: string;

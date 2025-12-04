@@ -18,8 +18,25 @@ const useReconciliationStore = defineStore(storeName, () => {
     );
     return response;
   };
+  const getBranchOr = async (formData: { [key: string]: any }) => {
+    const response = await api.get(
+      `budget-compliance/reconciliation/brOr/${formData.branch_code}/${formData.year}/${formData.month}`
+    );
+    return response;
+  };
+
+  const extractOrNumber = async (formData: { [key: string]: any }) => {
+    const response = await api.post(
+      'budget-compliance/reconciliation/extractOr',
+      formData
+    );
+    return response;
+  };
+
   return {
     getReconciliations,
+    extractOrNumber,
+    getBranchOr,
     finalizeReconList,
   };
 });

@@ -21,6 +21,14 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  mapping: {
+    type: Boolean,
+    default: true,
+  },
+  showicon: {
+    type: Boolean,
+    default: true,
+  },
   loading: {
     type: Boolean,
     default: false,
@@ -51,7 +59,7 @@ const setModel = (val) => {
     :label="label"
     use-input
     hide-selected
-    map-options
+    :map-options="mapping"
     fill-input
     input-debounce="0"
     v-model="model[key]"
@@ -70,7 +78,7 @@ const setModel = (val) => {
         `${label} is Required`,
     ]"
   >
-    <template v-slot:prepend>
+    <template v-slot:prepend v-if="showicon">
       <q-icon :name="icon" />
     </template>
 

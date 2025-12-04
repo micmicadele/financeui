@@ -1,0 +1,46 @@
+.my-sticky-header-column-table {
+  max-width: auto;
+
+  /* Sticky column backgrounds so text doesn't overlap */
+  td:nth-child(1),
+  td:nth-child(2) {
+    background-color: #cecece;
+    z-index: 1;
+  }
+  th:nth-child(1),
+  th:nth-child(2) {
+    background-color: #cecece;
+    z-index: 3;
+  }
+  /* Sticky Header */
+  tr th {
+    background: #cecece;
+  }
+  /* Multi-row header stacking */
+  thead tr:last-child th {
+    top: 48px;
+    z-index: 3;
+  }
+  thead tr:first-child th {
+    top: 0;
+    z-index: 1;
+  }
+  /* Sticky Column 1 */
+  td:nth-child(1),
+  th:nth-child(1) {
+    position: sticky;
+    left: 0;
+    z-index: 3; // must be higher than col 2
+  }
+  /* Sticky Column 2 */
+  td:nth-child(2),
+  th:nth-child(2) {
+    position: sticky;
+    left: 90px; // width of column 1 (adjust based on your actual column width)
+    z-index: 2;
+  }
+  /* Prevent scroll glitches */
+  tbody {
+    scroll-margin-top: 48px;
+  }
+}
