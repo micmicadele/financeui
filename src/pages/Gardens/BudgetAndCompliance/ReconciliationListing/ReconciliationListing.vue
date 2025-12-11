@@ -12,17 +12,28 @@ import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import { recon_columns } from './constants/columns';
 import { sampleData } from './constants/sampleData';
+import { printPopUp } from 'src/hooks/usePopUp';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
-const { danger, success } = useNotify();
+const { danger, success, warning } = useNotify();
 const $q = useQuasar();
 const pagination = ref({
   page: 1,
   rowsPerPage: 10,
 });
+const showaddcell = ref(true);
+const showremove = ref(false);
+const disb = ref(false);
+const filter = ref('');
 const isLoading = ref(false);
 const optionLoading = ref(false);
-const { getReconciliations, finalizeReconList, getBranchOr, extractOrNumber } =
-  useReconciliationStore();
+const {
+  getReconciliations,
+  saveReconList,
+  getBranchOr,
+  extractOrNumber,
+  postReconList,
+  printReconList,
+} = useReconciliationStore();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -40,6 +51,7 @@ const newRow = reactive({
   OrNumber: '',
 });
 const rows = ref<Array<object>>([]);
+const rowsClone = ref<Array<object>>([]);
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
@@ -97,8 +109,15 @@ const confirmAction = (action: string) => {
     case 'extraction':
       msg = 'extract Reconciliation List?';
       break;
-    case 'finalize':
-      msg = 'finalize this Reconciliation List?';
+    case 'save':
+      msg = 'save this Reconciliation List?';
+      break;
+    case 'posting':
+      msg = 'post this Reconciliation List?';
+      break;
+    case 'print':
+      msg =
+        'print this Reconciliation List? Make sure you have saved the latest changes.';
       break;
   }
   $q.dialog({
@@ -125,8 +144,14 @@ const confirmAction = (action: string) => {
         case 'extraction':
           view();
           break;
-        case 'finalize':
-          finalizeTable();
+        case 'save':
+          saveTable();
+          break;
+        case 'posting':
+          postTable();
+          break;
+        case 'print':
+          printList();
           break;
       }
     })
@@ -164,6 +189,7 @@ const view = async () => {
       return;
     }
     rows.value = response.data.tableData;
+    rowsClone.value = response.data.tableData;
     success(response?.data.message);
     isLoading.value = false;
   } catch (error) {
@@ -174,25 +200,45 @@ const view = async () => {
   isLoading.value = false;
 };
 
-const finalizeTable = async () => {
+const saveTable = async () => {
   isLoading.value = true;
   // console.log(rows.value);
   const formData = {
-    ...rows.value,
+    ...rowsClone.value,
   };
   try {
-    const response = await finalizeReconList(formData);
+    const response = await saveReconList(formData);
     if (response?.data.success == false) {
       isLoading.value = false;
       danger(response?.data.message);
       return;
     }
+    console.log(response.data);
     isLoading.value = false;
     success(response?.data.message);
   } catch (error) {
     console.log(error);
     danger(error || 'An Error Occured');
   }
+};
+const postTable = async () => {
+  isLoading.value = true;
+  // console.log(rows.value);
+
+  try {
+    const response = await postReconList(reconcData);
+    if (response?.data.success == false) {
+      isLoading.value = false;
+      danger(response?.data.message);
+      return;
+    }
+
+    success(response?.data.message);
+  } catch (error) {
+    console.log(error);
+    danger(error || 'An Error Occured');
+  }
+  isLoading.value = false;
 };
 
 const updateAmount = (
@@ -204,35 +250,35 @@ const updateAmount = (
   switch (label) {
     case 'gross_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == ornum && item.brC
+        item.ornumber == ornum && item.orsource == brC
           ? { ...item, gross_sales: newAmount }
           : item
       );
       break;
     case 'exempt_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == ornum && item.brC
+        item.ornumber == ornum && item.orsource == brC
           ? { ...item, exempt_sales: newAmount }
           : item
       );
       break;
     case 'zero_rated_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == ornum && item.brC
+        item.ornumber == ornum && item.orsource == brC
           ? { ...item, zero_rated_sales: newAmount }
           : item
       );
       break;
     case 'taxable_sales':
       rows.value = rows.value.map((item) =>
-        item.ornumber == ornum && item.brC
+        item.ornumber == ornum && item.orsource == brC
           ? { ...item, taxable_sales: newAmount }
           : item
       );
       break;
     case 'outputamt':
       rows.value = rows.value.map((item) =>
-        item.ornumber == ornum && item.brC
+        item.ornumber == ornum && item.orsource == brC
           ? { ...item, outputamt: newAmount }
           : item
       );
@@ -270,6 +316,9 @@ const addRow = () => {
     rows.value.length / pagination.value.rowsPerPage
   );
   pagination.value.page = totalPages;
+  showremove.value = true;
+  showaddcell.value = false;
+  disb.value = true;
   // rows.value.sort((a, b) => b.No - a.No); for pagination when implemented
 };
 
@@ -297,6 +346,8 @@ const handleOrChange = async () => {
   const formData = {
     ...newRow,
     seq_no: last.seq_no + 1,
+    month: reconcData.month,
+    year: reconcData.year,
   };
   try {
     const response = await extractOrNumber(formData);
@@ -305,6 +356,72 @@ const handleOrChange = async () => {
     isLoading.value = false;
     console.log(response.data);
   } catch (error) {}
+};
+const removeRow = (brcode: string, ornumber: string) => {
+  $q.dialog({
+    title: 'Confirm',
+    message: 'Would you like to remove this O.R Number?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      rows.value = rows.value.map((item) =>
+        item.ornumber == ornumber && item.orsource == brcode
+          ? { ...item, isDeleted: 1 }
+          : item
+      );
+      rowsClone.value = rowsClone.value.map((item) =>
+        item.ornumber == ornumber && item.orsource == brcode
+          ? { ...item, isDeleted: 1 }
+          : item
+      );
+      rows.value = rows.value.filter((ordata) => Number(ordata.isDeleted) == 0);
+      console.log(rowsClone.value);
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
+};
+const handleRemoveCell = () => {
+  // rows.value.sort((a, b) => a.No - b.No); for pagination when implemented
+  rows.value.pop();
+  showremove.value = false;
+  showaddcell.value = true;
+  disb.value = false;
+};
+const printList = async () => {
+  try {
+    const response = await printReconList(reconcData);
+    if (response.status === 200) {
+      const openRecListPrint = response.request.responseURL;
+
+      const win = printPopUp(
+        `Reconciliation List - ${reconcData.br_code}_${reconcData.month}_${reconcData.year}`,
+        openRecListPrint
+      );
+
+      if (win && typeof win.focus === 'function') {
+        win.focus();
+      } else {
+        warning(
+          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+        );
+      }
+    }
+  } catch (error: any) {
+    $q.notify({
+      message: 'Current Record Empty!',
+      type: 'negative',
+    });
+  }
+  isLoading.value = false;
 };
 </script>
 <template>
@@ -385,14 +502,78 @@ const handleOrChange = async () => {
     <CardContainer>
       <q-table
         :rows="rows"
+        :filter="filter"
         flat
         bordered
         dense
         :columns="recon_columns"
         class="my-sticky-header-column-table"
         v-model:pagination="pagination"
-        :rows-per-page-options="[0]"
       >
+        <template v-slot:bottom>
+          <div align="left">
+            <q-btn
+              push
+              v-if="showaddcell"
+              class="q-mx-md q-my-md"
+              label="Add"
+              icon="add"
+              color="green"
+              @click="addRow"
+            />
+            <q-btn
+              push
+              v-if="showremove"
+              class="q-mx-md q-my-md"
+              label="Remove Cell"
+              icon="remove"
+              color="red"
+              @click="handleRemoveCell"
+            />
+            <q-btn
+              :disable="disb"
+              push
+              class="q-mx-md q-my-md"
+              label="Print"
+              icon="print"
+              color="positive"
+              @click="confirmAction('print')"
+            />
+            <q-btn
+              :disable="disb"
+              push
+              class="q-mx-md q-my-md"
+              label="Save"
+              icon="save"
+              color="positive"
+              @click="confirmAction('save')"
+            />
+            <q-btn
+              :disable="disb"
+              push
+              class="q-mx-md q-my-md"
+              label="Post"
+              icon="print"
+              color="positive"
+              @click="confirmAction('posting')"
+            />
+          </div>
+        </template>
+        <template v-slot:top>
+          <q-space />
+          <q-input
+            outlined
+            dense
+            class="q-mr-sm"
+            debounce="300"
+            v-model="filter"
+            placeholder="Search"
+          >
+            <template v-slot:append>
+              <q-icon name="search" />
+            </template>
+          </q-input>
+        </template>
         <template v-slot:body-cell-orsource="props">
           <q-td>
             <SelectFilter
@@ -560,21 +741,13 @@ const handleOrChange = async () => {
             flat
             color="red-6"
             icon="delete"
-            @click="console.log(props.row.br_Code)"
+            @click="removeRow(props.row.orsource, props.row.ornumber)"
           />
         </template>
       </q-table>
-      <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
-        <div align="left">
-          <q-btn
-            push
-            label="Add"
-            align="left"
-            icon="add"
-            color="green"
-            @click="addRow"
-          />
-          <q-space />
+
+      <!-- <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
+        <div align="right">
           <q-btn
             push
             label="Save"
@@ -585,7 +758,7 @@ const handleOrChange = async () => {
           >
           </q-btn>
         </div>
-      </div>
+      </div> -->
     </CardContainer>
   </PageWrapper>
   <LoadingComponent :isLoading="isLoading" />
