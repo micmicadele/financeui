@@ -59,7 +59,7 @@ const useAuthStore = defineStore(storeName, () => {
   };
 
   const getUAC = async (empid: string | number | any) => {
-    const response = await api.post('/menu/user/', {
+    const response = await api.post('/menu/user', {
       empid: empid,
       program: 'finance',
       company: 'EGMPC',
