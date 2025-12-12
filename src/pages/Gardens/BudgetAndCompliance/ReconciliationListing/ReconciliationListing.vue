@@ -43,7 +43,7 @@ const reconcData = reactive({
     parseFloat(new Date().getMonth().toLocaleString()) + 1
   ).toLocaleString(),
   year: new Date().getFullYear(),
-  exemptSale: '',
+  amtlimit: '',
   br_code: '',
 });
 const newRow = reactive({
@@ -163,7 +163,7 @@ const validate = () => {
   let status = false;
 
   if (
-    !reconcData.exemptSale &&
+    !reconcData.amtlimit &&
     !reconcData.month &&
     !reconcData.year &&
     !reconcData.branch_code
@@ -177,10 +177,10 @@ const validate = () => {
 const view = async () => {
   try {
     const formData = {
-      exemptSale: reconcData.exemptSale,
+      amtlimit: reconcData.amtlimit,
       month: reconcData.month,
       year: reconcData.year,
-      branch_code: reconcData.br_code,
+      br_code: reconcData.br_code,
     };
     const response = await getReconciliations(formData);
     if (response?.data.success == false) {
@@ -454,7 +454,7 @@ const printList = async () => {
           outlined
           class="col-xs-12 col-md-2 q-px-xs q-pb-md"
           label="Exempt Sales Limit"
-          v-model="reconcData.exemptSale"
+          v-model="reconcData.amtlimit"
         />
         <q-select
           outlined
