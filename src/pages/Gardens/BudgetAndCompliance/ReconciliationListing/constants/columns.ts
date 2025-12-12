@@ -24,6 +24,7 @@ export const recon_columns: BaseColumn[] = [
     align: 'center',
     field: 'tax_month',
     sortable: false,
+    format: (val) => `${val}`,
   },
   {
     name: 'tin',

@@ -11,10 +11,17 @@ const useReconciliationStore = defineStore(storeName, () => {
     return response;
   };
 
-  const finalizeReconList = async (formData: object) => {
+  const saveReconList = async (formData: object) => {
     const response = await api.post(
-      'budget-compliance/reconciliation/finalizeReconc',
+      'budget-compliance/reconciliation/saveReconc',
       formData
+    );
+    return response;
+  };
+
+  const postReconList = async (reconcData: { [key: string]: any }) => {
+    const response = await api.get(
+      `budget-compliance/reconciliation/postReconc/${reconcData.br_code}/${reconcData.year}/${reconcData.month}`
     );
     return response;
   };
@@ -32,12 +39,21 @@ const useReconciliationStore = defineStore(storeName, () => {
     );
     return response;
   };
+  const printReconList = async (reconcData: { [key: string]: any }) => {
+    const response = await api.get(
+      `budget-compliance/reconciliation/printReconc/${reconcData.br_code}/${reconcData.year}/${reconcData.month}`
+    );
+
+    return response;
+  };
 
   return {
     getReconciliations,
     extractOrNumber,
     getBranchOr,
-    finalizeReconList,
+    saveReconList,
+    postReconList,
+    printReconList,
   };
 });
 export default useReconciliationStore;

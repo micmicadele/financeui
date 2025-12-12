@@ -22,6 +22,7 @@ export const sampleData = reactive([
     outputamt: '615.48',
     gtaxablesales: '5744.48',
     isNew: false,
+    isDeleted: 0,
   },
   {
     orsource: '010',
@@ -44,6 +45,7 @@ export const sampleData = reactive([
     outputamt: '1110.72',
     gtaxablesales: '10366.72',
     isNew: false,
+    isDeleted: 0,
   },
   {
     orsource: '010',
@@ -66,6 +68,7 @@ export const sampleData = reactive([
     outputamt: '161.88',
     gtaxablesales: '1510.88',
     isNew: false,
+    isDeleted: 0,
   },
   {
     orsource: '105',
@@ -88,6 +91,7 @@ export const sampleData = reactive([
     outputamt: '233.28',
     gtaxablesales: '2177.28',
     isNew: false,
+    isDeleted: 0,
   },
   {
     orsource: '105',
@@ -110,6 +114,7 @@ export const sampleData = reactive([
     outputamt: '195.00',
     gtaxablesales: '1820.00',
     isNew: false,
+    isDeleted: 0,
   },
   {
     orsource: '105',
@@ -132,6 +137,7 @@ export const sampleData = reactive([
     outputamt: '592.91',
     gtaxablesales: '5533.83',
     isNew: false,
+    isDeleted: 0,
   },
   {
     orsource: '010',
@@ -154,6 +160,7 @@ export const sampleData = reactive([
     outputamt: '144.00',
     gtaxablesales: '1344.00',
     isNew: false,
+    isDeleted: 0,
   },
   {
     orsource: '010',
@@ -176,5 +183,6 @@ export const sampleData = reactive([
     outputamt: '833.28',
     gtaxablesales: '7777.28',
     isNew: false,
+    isDeleted: 0,
   },
 ]);
