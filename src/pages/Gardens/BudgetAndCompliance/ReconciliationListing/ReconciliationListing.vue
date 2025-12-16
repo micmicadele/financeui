@@ -5,13 +5,13 @@ import CardContainer from 'src/components/CardContainer.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { months } from 'src/hooks/options';
-import { ref, onMounted, reactive } from 'vue';
+import { ref, onMounted, reactive, computed } from 'vue';
 import useReconciliationStore from 'src/stores/gardens/BudgetAndCompliance/ReconciliationListing/reconciliation-listing';
 import { BranchArray, ICurrentUser, OrNumberArray } from 'src/hooks/models';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
-import { recon_columns } from './constants/columns';
-import { sampleData } from './constants/sampleData';
+import { recon_columns } from '../constants/columns';
+import { sampleData } from '../constants/sampleData';
 import { printPopUp } from 'src/hooks/usePopUp';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 const { danger, success, warning } = useNotify();
@@ -182,6 +182,8 @@ const view = async () => {
       year: reconcData.year,
       br_code: reconcData.br_code,
     };
+    rows.value = [];
+    rowsClone.value = [];
     const response = await getReconciliations(formData);
     if (response?.data.success == false) {
       isLoading.value = false;
@@ -423,6 +425,10 @@ const printList = async () => {
   }
   isLoading.value = false;
 };
+
+const pagesNumber = computed(() => {
+  return Math.ceil(rows.value.length / pagination.value.rowsPerPage);
+});
 </script>
 <template>
   <PageWrapper>
@@ -511,7 +517,7 @@ const printList = async () => {
         v-model:pagination="pagination"
       >
         <template v-slot:bottom>
-          <div align="left">
+          <div class="row">
             <q-btn
               push
               v-if="showaddcell"
@@ -556,6 +562,47 @@ const printList = async () => {
               icon="print"
               color="positive"
               @click="confirmAction('posting')"
+            />
+          </div>
+          <div align="right" class="row items-center q-pa-sm">
+            <q-btn
+              dense
+              flat
+              icon="first_page"
+              :disable="pagination.page === 1"
+              @click="pagination.page = 1"
+            />
+
+            <!-- Prev -->
+            <q-btn
+              dense
+              flat
+              icon="chevron_left"
+              :disable="pagination.page === 1"
+              @click="pagination.page--"
+            />
+
+            <!-- Page Indicator -->
+            <span class="text-caption q-mx-sm">
+              Page {{ pagination.page }} of {{ pagesNumber }}
+            </span>
+
+            <!-- Next -->
+            <q-btn
+              dense
+              flat
+              icon="chevron_right"
+              :disable="pagination.page >= pagesNumber"
+              @click="pagination.page++"
+            />
+
+            <!-- Last Page -->
+            <q-btn
+              dense
+              flat
+              icon="last_page"
+              :disable="pagination.page >= pagesNumber"
+              @click="pagination.page = pagesNumber"
             />
           </div>
         </template>

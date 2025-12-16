@@ -113,3 +113,62 @@ export const recon_columns: BaseColumn[] = [
     field: 'action',
   },
 ];
+
+export const schedule_columns: BaseColumn[] = [
+  {
+    name: 'ordate',
+    required: true,
+    label: 'Transaction Date',
+    align: 'left',
+    field: 'ordate',
+    sortable: false,
+  },
+  {
+    name: 'refname',
+    required: true,
+    label: 'Name of Senior Citizen',
+    align: 'left',
+    field: 'refname',
+    sortable: false,
+  },
+  {
+    name: 'osca',
+    required: true,
+    label: 'OSCA ID',
+    align: 'left',
+    field: 'osca',
+    sortable: false,
+  },
+  {
+    name: 'ornumber',
+    required: true,
+    label: 'OR Number',
+    align: 'left',
+    field: 'ornumber',
+    sortable: false,
+  },
+  {
+    name: 'grosssale',
+    required: true,
+    label: 'Gross Sales',
+    align: 'right',
+    field: 'grosssale',
+    sortable: false,
+  },
+  {
+    name: 'scdiscount',
+    required: true,
+    label: 'Discount',
+    align: 'right',
+    field: 'scdiscount',
+    sortable: false,
+  },
+  {
+    name: 'netsale',
+    required: true,
+    label: 'Net Sales',
+    align: 'right',
+    field: 'netsale',
+    sortable: false,
+  },
+];
