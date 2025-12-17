@@ -21,27 +21,27 @@ export const bac_routes: { routes: object[] } = {
           'src/pages/Gardens/BudgetAndCompliance/ReconciliationListing/ReconciliationListing.vue'
         ),
     },
-    ///General Ledger
-    // {
-    //   path: '/gl-balance',
-    //   name: ' finance-route-gl-balance-page',
-    //   meta: {
-    //     requiresAuth: true,
-    //     menu_creator_show: true,
-    //     role: 'EG',
-    //     title: 'General Ledger Balance',
-    //     NavCode: '300-02',
-    //     show: true,
-    //     groupName: 'Financial Statement',
-    //     parentMenu: 'Entry Forms',
-    //     linkLabel: 'General Ledger Balance',
-    //     MenuCreatorTitle: 'General Ledger Balance',
-    //     icon: 'description',
-    //   },
-    //   component: () =>
-    //     import(
-    //       'pages/Gardens/FinancialStatements/GeneralLedger/GeneralLedgerBalance.vue'
-    //     ),
-    // },
+    ///Schedule of Sales and Discount of SC
+    {
+      path: '/schedule-sales-discount-sc',
+      name: ' finance-route-schedule-sales-dsc-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'EGMPC',
+        title: 'Schedule of Sales and Discount of SC',
+        NavCode: '500-02',
+        show: true,
+        groupName: 'Budget and Compliance',
+        parentMenu: 'Schedule of Sales and Discount of SC',
+        linkLabel: 'Schedule of Sales and Discount of SC',
+        MenuCreatorTitle: 'Schedule of Sales and Discount of SC',
+        icon: 'account_balance_wallet',
+      },
+      component: () =>
+        import(
+          'src/pages/Gardens/BudgetAndCompliance/ScheduleOfSalesDiscount/ScheduleOfSalesDiscount.vue'
+        ),
+    },
   ],
 };
