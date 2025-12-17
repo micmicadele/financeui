@@ -162,10 +162,8 @@ const view = async () => {
     rowsClone.value = response.data.tableData;
     success(response?.data.message);
     isLoading.value = false;
-  } catch (error) {
-    isLoading.value = false;
-    console.log(error);
-    danger(error || 'An Error Occured');
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
   }
   isLoading.value = false;
 };
@@ -182,10 +180,7 @@ const printList = async () => {
       window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
-    $q.notify({
-      message: 'Current Record Empty!',
-      type: 'negative',
-    });
+    danger(`${error.response.data.message}`);
   }
   isLoading.value = false;
 };

@@ -194,10 +194,8 @@ const view = async () => {
     rowsClone.value = response.data.tableData;
     success(response?.data.message);
     isLoading.value = false;
-  } catch (error) {
-    isLoading.value = false;
-    console.log(error);
-    danger(error || 'An Error Occured');
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
   }
   isLoading.value = false;
 };
@@ -210,17 +208,10 @@ const saveTable = async () => {
   };
   try {
     const response = await saveReconList(formData);
-    if (response?.data.success == false) {
-      isLoading.value = false;
-      danger(response?.data.message);
-      return;
-    }
-    console.log(response.data);
     isLoading.value = false;
     success(response?.data.message);
-  } catch (error) {
-    console.log(error);
-    danger(error || 'An Error Occured');
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
   }
 };
 const postTable = async () => {
@@ -236,9 +227,8 @@ const postTable = async () => {
     }
 
     success(response?.data.message);
-  } catch (error) {
-    console.log(error);
-    danger(error || 'An Error Occured');
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
   }
   isLoading.value = false;
 };
@@ -337,9 +327,11 @@ const handleBrCodeOnChange = async () => {
     const response = await getBranchOr(formData);
     optiontableOrNumber.options = optiontableOrNumber.optionClone =
       response.data;
-    console.log(response.data);
+
     optionLoading.value = false;
-  } catch (error) {}
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
 };
 const handleOrChange = async () => {
   isLoading.value = true;
@@ -356,8 +348,9 @@ const handleOrChange = async () => {
     rows.value.pop();
     rows.value.push(response.data);
     isLoading.value = false;
-    console.log(response.data);
-  } catch (error) {}
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
 };
 const removeRow = (brcode: string, ornumber: string) => {
   $q.dialog({
@@ -418,10 +411,7 @@ const printList = async () => {
       }
     }
   } catch (error: any) {
-    $q.notify({
-      message: 'Current Record Empty!',
-      type: 'negative',
-    });
+    danger(`${error.response.data.message}`);
   }
   isLoading.value = false;
 };
