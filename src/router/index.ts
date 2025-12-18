@@ -69,9 +69,8 @@ export default route(function (/* { store, ssrContext } */) {
 
       if (menu_code.value.length > 0) {
         const result = menu_code.value.filter(
-          (menu: { code: string }) =>
-            menu.code === to.meta.NavCode &&
-            (to.meta.role === company.value || to.meta.role === 'all')
+          (menu: { code: string }) => menu.code === to.meta.NavCode
+          // && (to.meta.role === company.value || to.meta.role === 'all')
         );
         if (result.length > 0 || to.meta.NavCode == '000-01') {
           next(true); // Proceed with navigation if the user has access
