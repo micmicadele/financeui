@@ -8,9 +8,9 @@ declare module '@vue/runtime-core' {
   }
 }
 
-const prod_mode = false;
+const prod_mode = true;
 
-const gardens_host = 'http://172.28.1.16:8181/finance-test-rest-api/api';
+const gardens_host = 'http://172.28.1.16:8181/finance-rest-api/api';
 const paw_host = '';
 const chapels_host = '';
 const crematory_host = '';
