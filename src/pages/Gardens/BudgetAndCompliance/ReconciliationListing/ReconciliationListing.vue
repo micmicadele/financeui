@@ -185,11 +185,7 @@ const view = async () => {
     rows.value = [];
     rowsClone.value = [];
     const response = await getReconciliations(formData);
-    if (response?.data.success == false) {
-      isLoading.value = false;
-      danger(response?.data.message);
-      return;
-    }
+
     rows.value = response.data.tableData;
     rowsClone.value = response.data.tableData;
     success(response?.data.message);
@@ -448,6 +444,7 @@ const pagesNumber = computed(() => {
         <q-input
           type="number"
           outlined
+          step="any"
           class="col-xs-12 col-md-2 q-px-xs q-pb-md"
           label="Exempt Sales Limit"
           v-model="reconcData.amtlimit"
@@ -651,6 +648,7 @@ const pagesNumber = computed(() => {
             <q-input
               outlined
               style="width: 100px"
+              step="any"
               v-model.number="props.row.gross_sales"
               input-class="text-right"
               @blur="
@@ -682,6 +680,7 @@ const pagesNumber = computed(() => {
                   props.row.exempt_sales
                 )
               "
+              step="any"
               type="number"
               dense
               borderless
@@ -703,6 +702,7 @@ const pagesNumber = computed(() => {
                   props.row.zero_rated_sales
                 )
               "
+              step="any"
               type="number"
               dense
               borderless
@@ -724,6 +724,7 @@ const pagesNumber = computed(() => {
                   props.row.taxable_sales
                 )
               "
+              step="any"
               type="number"
               dense
               borderless
@@ -745,6 +746,7 @@ const pagesNumber = computed(() => {
                   props.row.outputamt
                 )
               "
+              step="any"
               type="number"
               dense
               borderless
@@ -766,6 +768,7 @@ const pagesNumber = computed(() => {
                   props.row.gtaxablesales
                 )
               "
+              step="any"
               type="number"
               dense
               borderless

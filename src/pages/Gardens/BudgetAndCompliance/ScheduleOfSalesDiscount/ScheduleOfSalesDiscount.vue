@@ -153,11 +153,6 @@ const view = async () => {
     rows.value = [];
     rowsClone.value = [];
     const response = await getSalesDiscountSC(formData);
-    if (response?.data.success == false) {
-      isLoading.value = false;
-      danger(response?.data.message);
-      return;
-    }
     rows.value = response.data.tableData;
     rowsClone.value = response.data.tableData;
     success(response?.data.message);
