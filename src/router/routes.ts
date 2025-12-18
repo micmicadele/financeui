@@ -19,11 +19,12 @@ const routes: RouteRecordRaw[] = [
     ...route,
   })) ?? []),
   // Add other Sisco
+
   // ALL
   {
     path: '/',
     meta: {
-      role: 'all',
+      role: 'EGMPC',
     },
     component: () => import('layouts/MainLayout.vue'),
     children: [
