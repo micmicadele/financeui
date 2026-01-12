@@ -6,6 +6,7 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { months } from 'src/hooks/options';
 import { ref, onMounted, reactive, computed } from 'vue';
+import AddingNewReconciliation from '../components/AddingNewReconciliation.vue';
 import useReconciliationStore from 'src/stores/gardens/BudgetAndCompliance/ReconciliationListing/reconciliation-listing';
 import { BranchArray, ICurrentUser, OrNumberArray } from 'src/hooks/models';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -15,6 +16,7 @@ import { sampleData } from '../constants/sampleData';
 import { printPopUp } from 'src/hooks/usePopUp';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 const { danger, success, warning } = useNotify();
+type ActionsFunction = () => boolean | string | object | any | undefined;
 const $q = useQuasar();
 const pagination = ref({
   page: 1,
@@ -23,7 +25,7 @@ const pagination = ref({
 const showaddcell = ref(true);
 const showremove = ref(false);
 const disb = ref(false);
-const filter = ref('');
+const filterText = ref('');
 const isLoading = ref(false);
 const optionLoading = ref(false);
 const {
@@ -42,13 +44,32 @@ const reconcData = reactive({
   month: (
     parseFloat(new Date().getMonth().toLocaleString()) + 1
   ).toLocaleString(),
-  year: new Date().getFullYear(),
+  year: new Date().getFullYear() - 1,
   amtlimit: '',
-  br_code: '',
+  br_code: '011',
 });
-const newRow = reactive({
-  br_Code: '',
-  OrNumber: '',
+const newDataRow = reactive({
+  orsource: '',
+  brcode: '',
+  ordate: '',
+  ornumber: '',
+  refdoc: '',
+  tax_month: '',
+  seq_no: '',
+  tin: '--',
+  registered_name: '',
+  last_name: '',
+  first_name: '',
+  middle_name: '',
+  address1: '',
+  address2: '',
+  gross_sales: '',
+  exempt_sales: '',
+  zero_rated_sales: '',
+  taxable_sales: '',
+  outputamt: '',
+  gtaxablesales: '',
+  isNew: true,
 });
 const rows = ref<Array<object>>([]);
 const rowsClone = ref<Array<object>>([]);
@@ -68,7 +89,7 @@ const optiontableBranch = reactive({
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
   key: 'br_Code',
-  model: newRow,
+  model: newDataRow,
 });
 const optiontableOrNumber = reactive({
   label: 'OrNumber',
@@ -77,7 +98,7 @@ const optiontableOrNumber = reactive({
   optionLabel: 'OrNumber',
   optionValue: 'OrNumber',
   key: 'OrNumber',
-  model: newRow,
+  model: newDataRow,
 });
 
 const getData = async () => {
@@ -119,6 +140,13 @@ const confirmAction = (action: string) => {
       msg =
         'print this Reconciliation List? Make sure you have saved the latest changes.';
       break;
+    case 'addEntry':
+      if (reconcData.br_code != newRow.br_Code) {
+        msg = 'transfer O.R Number to this branch reconciliation list?';
+      } else {
+        msg = 'add new Reconciliation Entry?';
+      }
+      break;
   }
   $q.dialog({
     title: 'Confirm',
@@ -152,6 +180,10 @@ const confirmAction = (action: string) => {
           break;
         case 'print':
           printList();
+          break;
+        case 'addEntry':
+          rows.value.push(newDataRow);
+          isLoading.value = false;
           break;
       }
     })
@@ -199,6 +231,10 @@ const view = async () => {
 const saveTable = async () => {
   isLoading.value = true;
   // console.log(rows.value);
+  return console.log(newRow);
+
+  if (newRow.br_Code) {
+  }
   const formData = {
     ...rowsClone.value,
   };
@@ -275,38 +311,19 @@ const updateAmount = (
       break;
   }
 };
-const addRow = () => {
-  const newDataRow = {
-    brcode: '',
-    ordate: '',
-    ornumber: '',
-    refdoc: '',
-    tax_month: '',
-    seq_no: '',
-    tin: '--',
-    registered_name: '',
-    last_name: '',
-    first_name: '',
-    middle_name: '',
-    address1: '',
-    address2: '',
-    gross_sales: '',
-    exempt_sales: '',
-    zero_rated_sales: '',
-    taxable_sales: '',
-    outputamt: '',
-    gtaxablesales: '',
-    isNew: true,
-  };
 
-  rows.value.push(newDataRow);
-  const totalPages = Math.ceil(
-    rows.value.length / pagination.value.rowsPerPage
-  );
-  pagination.value.page = totalPages;
-  showremove.value = true;
-  showaddcell.value = false;
-  disb.value = true;
+const addRow = () => {
+  modalDialogProps.title = 'Add New Reconciliation Entry';
+  modalDialogProps.show = true;
+
+  // rows.value.push(newDataRow);
+  // const totalPages = Math.ceil(
+  //   rows.value.length / pagination.value.rowsPerPage
+  // );
+  // pagination.value.page = totalPages;
+  // showremove.value = true;
+  // showaddcell.value = false;
+  // disb.value = true;
   // rows.value.sort((a, b) => b.No - a.No); for pagination when implemented
 };
 
@@ -316,8 +333,8 @@ const handleBrCodeOnChange = async () => {
   const formData = {
     month: reconcData.month,
     year: reconcData.year,
-    branch_code: newRow.br_Code,
-    seq_no: last.seq_no + 1,
+    branch_code: newRow.br_Code.branch_code,
+    seq_no: 1, //last.seq_no + 1,
   };
   try {
     const response = await getBranchOr(formData);
@@ -331,18 +348,32 @@ const handleBrCodeOnChange = async () => {
 };
 const handleOrChange = async () => {
   isLoading.value = true;
+
   const last = rows.value[rows.value.length - 2];
 
   const formData = {
-    ...newRow,
-    seq_no: last.seq_no + 1,
+    OrNumber: newRow.OrNumber,
+    br_code: newRow.br_Code.branch_code,
+    seq_no: 1, //last.seq_no + 1,
     month: reconcData.month,
     year: reconcData.year,
   };
+
   try {
     const response = await extractOrNumber(formData);
-    rows.value.pop();
-    rows.value.push(response.data);
+
+    newDataRow.ordate = response.ordate;
+    newDataRow.ornumber = response.ornumber;
+    newDataRow.orsource = response.orsource;
+    newDataRow.tax_month = response.tax_month;
+    newDataRow.registered_name = response.registered_name;
+    newDataRow.gross_sales = response.gross_sales;
+    newDataRow.exempt_sales = response.exempt_sales;
+    newDataRow.zero_rated_sales = response.zero_rated_sales;
+    newDataRow.taxable_sales = response.taxable_sales;
+    newDataRow.outputamt = response.outputamt;
+    newDataRow.gtaxablesales = response.gtaxablesales;
+
     isLoading.value = false;
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -415,9 +446,26 @@ const printList = async () => {
 const pagesNumber = computed(() => {
   return Math.ceil(rows.value.length / pagination.value.rowsPerPage);
 });
+
+const saveNewEntry = async () => {
+  confirmAction('addEntry');
+};
+const modalDialogProps = reactive({
+  title: 'Add New Reconciliation Entry',
+  show: true,
+  model: newDataRow,
+  key: '',
+  action: saveNewEntry, // Specify the type explicitly
+  optionNewBranch: optiontableBranch,
+  optionOrNumber: optiontableOrNumber,
+  functionBrchange: handleBrCodeOnChange,
+  functionOrChange: handleOrChange,
+});
 </script>
 <template>
   <PageWrapper>
+    <AddingNewReconciliation :dialog="modalDialogProps" />
+
     <PageTitle />
     <CardContainer>
       <div class="row">
@@ -495,7 +543,7 @@ const pagesNumber = computed(() => {
     <CardContainer>
       <q-table
         :rows="rows"
-        :filter="filter"
+        filter
         flat
         bordered
         dense
@@ -600,7 +648,7 @@ const pagesNumber = computed(() => {
             dense
             class="q-mr-sm"
             debounce="300"
-            v-model="filter"
+            v-model="filterText"
             placeholder="Search"
           >
             <template v-slot:append>
@@ -608,7 +656,7 @@ const pagesNumber = computed(() => {
             </template>
           </q-input>
         </template>
-        <template v-slot:body-cell-orsource="props">
+        <!-- <template v-slot:body-cell-orsource="props">
           <q-td>
             <SelectFilter
               v-if="props.row.isNew"
@@ -642,7 +690,7 @@ const pagesNumber = computed(() => {
             />
             <span v-else>{{ props.row.ornumber }}</span>
           </q-td>
-        </template>
+        </template> -->
         <template v-slot:body-cell-gross_sales="props">
           <q-td>
             <q-input
