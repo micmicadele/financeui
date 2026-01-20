@@ -1,7 +1,7 @@
 <script setup>
 import { toRefs } from 'vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
-
+import { months } from '../constants/options';
 const props = defineProps({
   dialog: Object,
 });
@@ -18,20 +18,57 @@ const { dialog } = toRefs(props);
       </q-card-section>
       <q-card-section class="row items-center">
         <div class="row">
+          <q-select
+            outlined
+            class="col-xs-12 col-md-6 q-px-sm q-pb-md"
+            :options="months"
+            label="Month"
+            v-model="dialog.model.month"
+            option-label="month"
+            option-value="date"
+            emit-value
+            map-options
+            lazy-rules
+            :rules="[(val) => (val && val.length > 0) || `Month is Required`]"
+          />
+
+          <q-select
+            outlined
+            class="col-xs-12 col-md-6 q-px-sm q-pb-m"
+            :options="[
+              { label: +dialog.model.year - 2, value: +dialog.model.year - 2 },
+              { label: +dialog.model.year - 1, value: +dialog.model.year - 1 },
+              { label: +dialog.model.year, value: +dialog.model.year },
+              { label: +dialog.model.year + 1, value: +dialog.model.year + 1 },
+            ]"
+            label="Year"
+            v-model="dialog.model.year"
+            option-label="label"
+            option-value="value"
+            emit-value
+            map-options
+          />
+
           <SelectFilter
             design="col-xs-12 col-md-6 q-pa-sm"
             :optionProps="dialog.optionNewBranch"
             icon="location_on"
+            emit-value
+            map-options
             :action="dialog.functionBrchange"
             :single="false"
             :required="false"
             :rules="[]"
           />
           <SelectFilter
-            :optionProps="dialog.optionOrNumber"
             design="col-xs-12 col-md-6 q-pa-sm"
-            v-model="dialog.model.OrNumber"
+            :optionProps="dialog.optionOrNumber"
+            emit-value
+            map-options
             :action="dialog.functionOrChange"
+            :single="false"
+            :required="false"
+            :rules="[]"
             :showicon="false"
           />
           <q-input

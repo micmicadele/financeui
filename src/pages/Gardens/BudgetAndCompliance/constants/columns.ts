@@ -4,9 +4,17 @@ export const recon_columns: BaseColumn[] = [
   {
     name: 'orsource',
     required: true,
-    label: 'Branch Code',
+    label: 'Branch Source',
     align: 'left',
     field: 'orsource',
+    sortable: false,
+  },
+  {
+    name: 'brcode',
+    required: true,
+    label: 'Branch Code',
+    align: 'left',
+    field: 'brcode',
     sortable: false,
   },
   {

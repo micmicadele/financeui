@@ -4,7 +4,7 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { months } from 'src/hooks/options';
+import { months } from '../constants/options';
 import { ref, onMounted, reactive, computed } from 'vue';
 import AddingNewReconciliation from '../components/AddingNewReconciliation.vue';
 import useReconciliationStore from 'src/stores/gardens/BudgetAndCompliance/ReconciliationListing/reconciliation-listing';
@@ -23,9 +23,8 @@ const pagination = ref({
   rowsPerPage: 10,
 });
 const showaddcell = ref(true);
-const showremove = ref(false);
 const disb = ref(false);
-const filterText = ref('');
+const filter = ref('');
 const isLoading = ref(false);
 const optionLoading = ref(false);
 const {
@@ -45,15 +44,15 @@ const reconcData = reactive({
     parseFloat(new Date().getMonth().toLocaleString()) + 1
   ).toLocaleString(),
   year: new Date().getFullYear() - 1,
-  amtlimit: '',
-  br_code: '011',
+  amtlimit: 0,
+  br_code: '',
 });
 const newDataRow = reactive({
   orsource: '',
   brcode: '',
   ordate: '',
   ornumber: '',
-  refdoc: '',
+  refdoc: 'OR',
   tax_month: '',
   seq_no: '',
   tin: '--',
@@ -69,10 +68,14 @@ const newDataRow = reactive({
   taxable_sales: '',
   outputamt: '',
   gtaxablesales: '',
-  isNew: true,
+  branch_code: '',
+  month: (
+    parseFloat(new Date().getMonth().toLocaleString()) + 1
+  ).toLocaleString(),
+  year: new Date().getFullYear() - 1,
 });
 const rows = ref<Array<object>>([]);
-const rowsClone = ref<Array<object>>([]);
+const CloneData = ref<Array<object>>([]);
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
@@ -88,25 +91,22 @@ const optiontableBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
-  key: 'br_Code',
+  key: 'brcode',
   model: newDataRow,
 });
 const optiontableOrNumber = reactive({
   label: 'OrNumber',
   options: [] as OrNumberArray[],
   optionClone: [] as OrNumberArray[],
-  optionLabel: 'OrNumber',
-  optionValue: 'OrNumber',
-  key: 'OrNumber',
+  optionLabel: 'ornumber',
+  optionValue: 'ornumber',
+  key: 'ornumber',
   model: newDataRow,
 });
 
 const getData = async () => {
-  const response = await authStore.getBranchAccess(
-    currentUser.user.EmpId,
-    company
-  );
-  console.log(response);
+  const response = await authStore.getBranchesForCompany(company);
+
   optionBranch.options =
     optionBranch.optionClone =
     optiontableBranch.options =
@@ -141,7 +141,7 @@ const confirmAction = (action: string) => {
         'print this Reconciliation List? Make sure you have saved the latest changes.';
       break;
     case 'addEntry':
-      if (reconcData.br_code != newRow.br_Code) {
+      if (reconcData.br_code != newDataRow.brcode) {
         msg = 'transfer O.R Number to this branch reconciliation list?';
       } else {
         msg = 'add new Reconciliation Entry?';
@@ -183,6 +183,7 @@ const confirmAction = (action: string) => {
           break;
         case 'addEntry':
           rows.value.push(newDataRow);
+          CloneData.value.push(newDataRow);
           isLoading.value = false;
           break;
       }
@@ -215,11 +216,11 @@ const view = async () => {
       br_code: reconcData.br_code,
     };
     rows.value = [];
-    rowsClone.value = [];
+    CloneData.value = [];
     const response = await getReconciliations(formData);
 
     rows.value = response.data.tableData;
-    rowsClone.value = response.data.tableData;
+    CloneData.value = response.data.clone;
     success(response?.data.message);
     isLoading.value = false;
   } catch (error: any) {
@@ -231,13 +232,10 @@ const view = async () => {
 const saveTable = async () => {
   isLoading.value = true;
   // console.log(rows.value);
-  return console.log(newRow);
-
-  if (newRow.br_Code) {
-  }
   const formData = {
-    ...rowsClone.value,
+    ...CloneData.value,
   };
+
   try {
     const response = await saveReconList(formData);
     isLoading.value = false;
@@ -315,29 +313,21 @@ const updateAmount = (
 const addRow = () => {
   modalDialogProps.title = 'Add New Reconciliation Entry';
   modalDialogProps.show = true;
-
-  // rows.value.push(newDataRow);
-  // const totalPages = Math.ceil(
-  //   rows.value.length / pagination.value.rowsPerPage
-  // );
-  // pagination.value.page = totalPages;
-  // showremove.value = true;
-  // showaddcell.value = false;
-  // disb.value = true;
-  // rows.value.sort((a, b) => b.No - a.No); for pagination when implemented
 };
 
 const handleBrCodeOnChange = async () => {
   const last = rows.value[rows.value.length - 2];
   optionLoading.value = true;
   const formData = {
-    month: reconcData.month,
-    year: reconcData.year,
-    branch_code: newRow.br_Code.branch_code,
-    seq_no: 1, //last.seq_no + 1,
+    month: newDataRow.month,
+    year: newDataRow.year,
+    branch_code: newDataRow.brcode,
+    seq_no: last.seq_no + 1,
   };
+
   try {
     const response = await getBranchOr(formData);
+
     optiontableOrNumber.options = optiontableOrNumber.optionClone =
       response.data;
 
@@ -352,8 +342,9 @@ const handleOrChange = async () => {
   const last = rows.value[rows.value.length - 2];
 
   const formData = {
-    OrNumber: newRow.OrNumber,
-    br_code: newRow.br_Code.branch_code,
+    ornumber: newDataRow.ornumber,
+    br_code: newDataRow.brcode,
+    otherCode: reconcData.br_code,
     seq_no: 1, //last.seq_no + 1,
     month: reconcData.month,
     year: reconcData.year,
@@ -364,6 +355,7 @@ const handleOrChange = async () => {
 
     newDataRow.ordate = response.ordate;
     newDataRow.ornumber = response.ornumber;
+    newDataRow.brcode = response.brcode;
     newDataRow.orsource = response.orsource;
     newDataRow.tax_month = response.tax_month;
     newDataRow.registered_name = response.registered_name;
@@ -399,25 +391,24 @@ const removeRow = (brcode: string, ornumber: string) => {
           ? { ...item, isDeleted: 1 }
           : item
       );
-      rowsClone.value = rowsClone.value.map((item) =>
+      CloneData.value = CloneData.value.map((item) =>
         item.ornumber == ornumber && item.orsource == brcode
           ? { ...item, isDeleted: 1 }
           : item
       );
       rows.value = rows.value.filter((ordata) => Number(ordata.isDeleted) == 0);
-      console.log(rowsClone.value);
     })
     .onCancel(() => {
       console.log('cancelled');
     });
 };
-const handleRemoveCell = () => {
-  // rows.value.sort((a, b) => a.No - b.No); for pagination when implemented
-  rows.value.pop();
-  showremove.value = false;
-  showaddcell.value = true;
-  disb.value = false;
-};
+// const handleRemoveCell = () => {
+//   // rows.value.sort((a, b) => a.No - b.No); for pagination when implemented
+//   rows.value.pop();
+//   showremove.value = false;
+//   showaddcell.value = true;
+//   disb.value = false;
+// };
 const printList = async () => {
   try {
     const response = await printReconList(reconcData);
@@ -450,14 +441,16 @@ const pagesNumber = computed(() => {
 const saveNewEntry = async () => {
   confirmAction('addEntry');
 };
+
 const modalDialogProps = reactive({
   title: 'Add New Reconciliation Entry',
-  show: true,
+  show: false,
   model: newDataRow,
   key: '',
   action: saveNewEntry, // Specify the type explicitly
   optionNewBranch: optiontableBranch,
   optionOrNumber: optiontableOrNumber,
+
   functionBrchange: handleBrCodeOnChange,
   functionOrChange: handleOrChange,
 });
@@ -465,7 +458,6 @@ const modalDialogProps = reactive({
 <template>
   <PageWrapper>
     <AddingNewReconciliation :dialog="modalDialogProps" />
-
     <PageTitle />
     <CardContainer>
       <div class="row">
@@ -562,7 +554,7 @@ const modalDialogProps = reactive({
               color="green"
               @click="addRow"
             />
-            <q-btn
+            <!-- <q-btn
               push
               v-if="showremove"
               class="q-mx-md q-my-md"
@@ -570,7 +562,7 @@ const modalDialogProps = reactive({
               icon="remove"
               color="red"
               @click="handleRemoveCell"
-            />
+            /> -->
             <q-btn
               :disable="disb"
               push
@@ -594,7 +586,7 @@ const modalDialogProps = reactive({
               push
               class="q-mx-md q-my-md"
               label="Post"
-              icon="print"
+              icon="post_add"
               color="positive"
               @click="confirmAction('posting')"
             />
@@ -648,7 +640,7 @@ const modalDialogProps = reactive({
             dense
             class="q-mr-sm"
             debounce="300"
-            v-model="filterText"
+            v-model="filter"
             placeholder="Search"
           >
             <template v-slot:append>
