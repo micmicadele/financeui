@@ -38,7 +38,7 @@ const useReconciliationStore = defineStore(storeName, () => {
       'budget-compliance/reconciliation/extractOr',
       formData
     );
-    return response;
+    return response.data;
   };
   const printReconList = async (reconcData: { [key: string]: any }) => {
     const response = await api.get(

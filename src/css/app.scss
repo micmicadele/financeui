@@ -3,12 +3,14 @@
 
   /* Sticky column backgrounds so text doesn't overlap */
   td:nth-child(1),
-  td:nth-child(2) {
+  td:nth-child(2),
+  td:nth-child(3) {
     background-color: #cecece;
     z-index: 1;
   }
   th:nth-child(1),
-  th:nth-child(2) {
+  th:nth-child(2),
+  th:nth-child(3) {
     background-color: #cecece;
     z-index: 3;
   }
@@ -36,8 +38,15 @@
   td:nth-child(2),
   th:nth-child(2) {
     position: sticky;
-    left: 90px; // width of column 1 (adjust based on your actual column width)
+    left: 102px; // width of column 1 (adjust based on your actual column width)
     z-index: 2;
+  }
+  /* Sticky Column 3 */
+  td:nth-child(3),
+  th:nth-child(3) {
+    position: sticky;
+    left: 182px; // width of column 1 (adjust based on your actual column width)
+    z-index: 1;
   }
   /* Prevent scroll glitches */
   tbody {

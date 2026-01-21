@@ -4,8 +4,9 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { months } from 'src/hooks/options';
+import { months } from '../constants/options';
 import { ref, onMounted, reactive, computed } from 'vue';
+import AddingNewReconciliation from '../components/AddingNewReconciliation.vue';
 import useReconciliationStore from 'src/stores/gardens/BudgetAndCompliance/ReconciliationListing/reconciliation-listing';
 import { BranchArray, ICurrentUser, OrNumberArray } from 'src/hooks/models';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -15,13 +16,13 @@ import { sampleData } from '../constants/sampleData';
 import { printPopUp } from 'src/hooks/usePopUp';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 const { danger, success, warning } = useNotify();
+type ActionsFunction = () => boolean | string | object | any | undefined;
 const $q = useQuasar();
 const pagination = ref({
   page: 1,
   rowsPerPage: 10,
 });
 const showaddcell = ref(true);
-const showremove = ref(false);
 const disb = ref(false);
 const filter = ref('');
 const isLoading = ref(false);
@@ -42,16 +43,39 @@ const reconcData = reactive({
   month: (
     parseFloat(new Date().getMonth().toLocaleString()) + 1
   ).toLocaleString(),
-  year: new Date().getFullYear(),
-  amtlimit: '',
+  year: new Date().getFullYear() - 1,
+  amtlimit: 0,
   br_code: '',
 });
-const newRow = reactive({
-  br_Code: '',
-  OrNumber: '',
+const newDataRow = reactive({
+  orsource: '',
+  brcode: '',
+  ordate: '',
+  ornumber: '',
+  refdoc: 'OR',
+  tax_month: '',
+  seq_no: '',
+  tin: '--',
+  registered_name: '',
+  last_name: '',
+  first_name: '',
+  middle_name: '',
+  address1: '',
+  address2: '',
+  gross_sales: '',
+  exempt_sales: '',
+  zero_rated_sales: '',
+  taxable_sales: '',
+  outputamt: '',
+  gtaxablesales: '',
+  branch_code: '',
+  month: (
+    parseFloat(new Date().getMonth().toLocaleString()) + 1
+  ).toLocaleString(),
+  year: new Date().getFullYear() - 1,
 });
 const rows = ref<Array<object>>([]);
-const rowsClone = ref<Array<object>>([]);
+const CloneData = ref<Array<object>>([]);
 const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
@@ -67,25 +91,22 @@ const optiontableBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'branch_location',
   optionValue: 'branch_code',
-  key: 'br_Code',
-  model: newRow,
+  key: 'brcode',
+  model: newDataRow,
 });
 const optiontableOrNumber = reactive({
   label: 'OrNumber',
   options: [] as OrNumberArray[],
   optionClone: [] as OrNumberArray[],
-  optionLabel: 'OrNumber',
-  optionValue: 'OrNumber',
-  key: 'OrNumber',
-  model: newRow,
+  optionLabel: 'ornumber',
+  optionValue: 'ornumber',
+  key: 'ornumber',
+  model: newDataRow,
 });
 
 const getData = async () => {
-  const response = await authStore.getBranchAccess(
-    currentUser.user.EmpId,
-    company
-  );
-  console.log(response);
+  const response = await authStore.getBranchesForCompany(company);
+
   optionBranch.options =
     optionBranch.optionClone =
     optiontableBranch.options =
@@ -118,6 +139,13 @@ const confirmAction = (action: string) => {
     case 'print':
       msg =
         'print this Reconciliation List? Make sure you have saved the latest changes.';
+      break;
+    case 'addEntry':
+      if (reconcData.br_code != newDataRow.brcode) {
+        msg = 'transfer O.R Number to this branch reconciliation list?';
+      } else {
+        msg = 'add new Reconciliation Entry?';
+      }
       break;
   }
   $q.dialog({
@@ -153,6 +181,11 @@ const confirmAction = (action: string) => {
         case 'print':
           printList();
           break;
+        case 'addEntry':
+          rows.value.push(newDataRow);
+          CloneData.value.push(newDataRow);
+          isLoading.value = false;
+          break;
       }
     })
     .onCancel(() => {
@@ -183,11 +216,11 @@ const view = async () => {
       br_code: reconcData.br_code,
     };
     rows.value = [];
-    rowsClone.value = [];
+    CloneData.value = [];
     const response = await getReconciliations(formData);
 
     rows.value = response.data.tableData;
-    rowsClone.value = response.data.tableData;
+    CloneData.value = response.data.clone;
     success(response?.data.message);
     isLoading.value = false;
   } catch (error: any) {
@@ -200,8 +233,9 @@ const saveTable = async () => {
   isLoading.value = true;
   // console.log(rows.value);
   const formData = {
-    ...rowsClone.value,
+    ...CloneData.value,
   };
+
   try {
     const response = await saveReconList(formData);
     isLoading.value = false;
@@ -275,52 +309,25 @@ const updateAmount = (
       break;
   }
 };
-const addRow = () => {
-  const newDataRow = {
-    brcode: '',
-    ordate: '',
-    ornumber: '',
-    refdoc: '',
-    tax_month: '',
-    seq_no: '',
-    tin: '--',
-    registered_name: '',
-    last_name: '',
-    first_name: '',
-    middle_name: '',
-    address1: '',
-    address2: '',
-    gross_sales: '',
-    exempt_sales: '',
-    zero_rated_sales: '',
-    taxable_sales: '',
-    outputamt: '',
-    gtaxablesales: '',
-    isNew: true,
-  };
 
-  rows.value.push(newDataRow);
-  const totalPages = Math.ceil(
-    rows.value.length / pagination.value.rowsPerPage
-  );
-  pagination.value.page = totalPages;
-  showremove.value = true;
-  showaddcell.value = false;
-  disb.value = true;
-  // rows.value.sort((a, b) => b.No - a.No); for pagination when implemented
+const addRow = () => {
+  modalDialogProps.title = 'Add New Reconciliation Entry';
+  modalDialogProps.show = true;
 };
 
 const handleBrCodeOnChange = async () => {
   const last = rows.value[rows.value.length - 2];
   optionLoading.value = true;
   const formData = {
-    month: reconcData.month,
-    year: reconcData.year,
-    branch_code: newRow.br_Code,
+    month: newDataRow.month,
+    year: newDataRow.year,
+    branch_code: newDataRow.brcode,
     seq_no: last.seq_no + 1,
   };
+
   try {
     const response = await getBranchOr(formData);
+
     optiontableOrNumber.options = optiontableOrNumber.optionClone =
       response.data;
 
@@ -331,18 +338,34 @@ const handleBrCodeOnChange = async () => {
 };
 const handleOrChange = async () => {
   isLoading.value = true;
+
   const last = rows.value[rows.value.length - 2];
 
   const formData = {
-    ...newRow,
-    seq_no: last.seq_no + 1,
+    ornumber: newDataRow.ornumber,
+    br_code: newDataRow.brcode,
+    otherCode: reconcData.br_code,
+    seq_no: 1, //last.seq_no + 1,
     month: reconcData.month,
     year: reconcData.year,
   };
+
   try {
     const response = await extractOrNumber(formData);
-    rows.value.pop();
-    rows.value.push(response.data);
+
+    newDataRow.ordate = response.ordate;
+    newDataRow.ornumber = response.ornumber;
+    newDataRow.brcode = response.brcode;
+    newDataRow.orsource = response.orsource;
+    newDataRow.tax_month = response.tax_month;
+    newDataRow.registered_name = response.registered_name;
+    newDataRow.gross_sales = response.gross_sales;
+    newDataRow.exempt_sales = response.exempt_sales;
+    newDataRow.zero_rated_sales = response.zero_rated_sales;
+    newDataRow.taxable_sales = response.taxable_sales;
+    newDataRow.outputamt = response.outputamt;
+    newDataRow.gtaxablesales = response.gtaxablesales;
+
     isLoading.value = false;
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -368,25 +391,24 @@ const removeRow = (brcode: string, ornumber: string) => {
           ? { ...item, isDeleted: 1 }
           : item
       );
-      rowsClone.value = rowsClone.value.map((item) =>
+      CloneData.value = CloneData.value.map((item) =>
         item.ornumber == ornumber && item.orsource == brcode
           ? { ...item, isDeleted: 1 }
           : item
       );
       rows.value = rows.value.filter((ordata) => Number(ordata.isDeleted) == 0);
-      console.log(rowsClone.value);
     })
     .onCancel(() => {
       console.log('cancelled');
     });
 };
-const handleRemoveCell = () => {
-  // rows.value.sort((a, b) => a.No - b.No); for pagination when implemented
-  rows.value.pop();
-  showremove.value = false;
-  showaddcell.value = true;
-  disb.value = false;
-};
+// const handleRemoveCell = () => {
+//   // rows.value.sort((a, b) => a.No - b.No); for pagination when implemented
+//   rows.value.pop();
+//   showremove.value = false;
+//   showaddcell.value = true;
+//   disb.value = false;
+// };
 const printList = async () => {
   try {
     const response = await printReconList(reconcData);
@@ -415,9 +437,27 @@ const printList = async () => {
 const pagesNumber = computed(() => {
   return Math.ceil(rows.value.length / pagination.value.rowsPerPage);
 });
+
+const saveNewEntry = async () => {
+  confirmAction('addEntry');
+};
+
+const modalDialogProps = reactive({
+  title: 'Add New Reconciliation Entry',
+  show: false,
+  model: newDataRow,
+  key: '',
+  action: saveNewEntry, // Specify the type explicitly
+  optionNewBranch: optiontableBranch,
+  optionOrNumber: optiontableOrNumber,
+
+  functionBrchange: handleBrCodeOnChange,
+  functionOrChange: handleOrChange,
+});
 </script>
 <template>
   <PageWrapper>
+    <AddingNewReconciliation :dialog="modalDialogProps" />
     <PageTitle />
     <CardContainer>
       <div class="row">
@@ -495,7 +535,7 @@ const pagesNumber = computed(() => {
     <CardContainer>
       <q-table
         :rows="rows"
-        :filter="filter"
+        filter
         flat
         bordered
         dense
@@ -514,7 +554,7 @@ const pagesNumber = computed(() => {
               color="green"
               @click="addRow"
             />
-            <q-btn
+            <!-- <q-btn
               push
               v-if="showremove"
               class="q-mx-md q-my-md"
@@ -522,7 +562,7 @@ const pagesNumber = computed(() => {
               icon="remove"
               color="red"
               @click="handleRemoveCell"
-            />
+            /> -->
             <q-btn
               :disable="disb"
               push
@@ -546,7 +586,7 @@ const pagesNumber = computed(() => {
               push
               class="q-mx-md q-my-md"
               label="Post"
-              icon="print"
+              icon="post_add"
               color="positive"
               @click="confirmAction('posting')"
             />
@@ -608,7 +648,7 @@ const pagesNumber = computed(() => {
             </template>
           </q-input>
         </template>
-        <template v-slot:body-cell-orsource="props">
+        <!-- <template v-slot:body-cell-orsource="props">
           <q-td>
             <SelectFilter
               v-if="props.row.isNew"
@@ -642,7 +682,7 @@ const pagesNumber = computed(() => {
             />
             <span v-else>{{ props.row.ornumber }}</span>
           </q-td>
-        </template>
+        </template> -->
         <template v-slot:body-cell-gross_sales="props">
           <q-td>
             <q-input
