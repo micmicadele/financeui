@@ -62,10 +62,7 @@ onMounted(async () => {
   // rows.value = sampleData;
 });
 const getData = async () => {
-  const response = await authStore.getBranchAccess(
-    currentUser.user.EmpId,
-    company
-  );
+  const response = await authStore.getBranchesForCompany(company);
 
   optionBranch.options =
     optionBranch.optionClone =
@@ -331,7 +328,22 @@ const printList = async () => {
                 :disable="pagination.page >= pagesNumber"
                 @click="pagination.page = pagesNumber"
               />
-            </div> </template
+            </div>
+          </template>
+          <template v-slot:top>
+            <q-space />
+            <q-input
+              outlined
+              dense
+              class="q-mr-sm"
+              debounce="300"
+              v-model="filter"
+              placeholder="Search"
+            >
+              <template v-slot:append>
+                <q-icon name="search" />
+              </template>
+            </q-input> </template
         ></q-table>
       </CardContainer>
     </PageContainer>
