@@ -221,6 +221,8 @@ const view = async () => {
 
     rows.value = response.data.tableData;
     CloneData.value = response.data.clone;
+
+    console.log(response.data.tableData);
     success(response?.data.message);
     isLoading.value = false;
   } catch (error: any) {
@@ -391,6 +393,7 @@ const removeRow = (brcode: string, ornumber: string) => {
           ? { ...item, isDeleted: 1 }
           : item
       );
+
       CloneData.value = CloneData.value.map((item) =>
         item.ornumber == ornumber && item.orsource == brcode
           ? { ...item, isDeleted: 1 }
@@ -535,7 +538,7 @@ const modalDialogProps = reactive({
     <CardContainer>
       <q-table
         :rows="rows"
-        filter
+        :filter="filter"
         flat
         bordered
         dense
@@ -554,15 +557,6 @@ const modalDialogProps = reactive({
               color="green"
               @click="addRow"
             />
-            <!-- <q-btn
-              push
-              v-if="showremove"
-              class="q-mx-md q-my-md"
-              label="Remove Cell"
-              icon="remove"
-              color="red"
-              @click="handleRemoveCell"
-            /> -->
             <q-btn
               :disable="disb"
               push
@@ -648,41 +642,6 @@ const modalDialogProps = reactive({
             </template>
           </q-input>
         </template>
-        <!-- <template v-slot:body-cell-orsource="props">
-          <q-td>
-            <SelectFilter
-              v-if="props.row.isNew"
-              dense
-              design=""
-              :optionProps="optiontableBranch"
-              v-model="newRow.br_Code"
-              :single="true"
-              style="width: 150px"
-              :mapping="false"
-              borderless
-              :action="handleBrCodeOnChange"
-              :showicon="false"
-            />
-            <span v-else>{{ props.row.orsource }}</span>
-          </q-td>
-        </template>
-        <template v-slot:body-cell-ornumber="props">
-          <q-td>
-            <SelectFilter
-              v-if="props.row.isNew"
-              dense
-              :optionProps="optiontableOrNumber"
-              design=""
-              v-model="newRow.OrNumber"
-              :loading="optionLoading"
-              style="width: 150px"
-              :action="handleOrChange"
-              borderless
-              :showicon="false"
-            />
-            <span v-else>{{ props.row.ornumber }}</span>
-          </q-td>
-        </template> -->
         <template v-slot:body-cell-gross_sales="props">
           <q-td>
             <q-input
