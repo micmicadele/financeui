@@ -11,6 +11,10 @@ export interface BranchArray {
   brcode: number | string;
   brloc: string;
 }
+export interface OptionArray {
+  type: number | string;
+  val: string;
+}
 
 export interface OrNumberArray {
   ornumber: string;
