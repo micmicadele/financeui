@@ -172,6 +172,9 @@ const handleGeneratePrint = async () => {
       await printRFVSum();
       await printCRB();
     }
+    if (iapsData.rpType == 'VRB') {
+      await printVRB1();
+    }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
   }
@@ -203,6 +206,25 @@ const printCRB = async () => {
       dateTo: iapsData.dateTo,
       brcode: iapsData.brcode,
       rpType: 'CRB',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printVRB1 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'VRB1',
     };
 
     const response = await printReport(formData);
