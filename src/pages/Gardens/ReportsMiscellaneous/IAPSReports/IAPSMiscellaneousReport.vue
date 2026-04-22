@@ -151,6 +151,9 @@ const setColumns = () => {
     case 'VRB':
       iapsData.columns = vrbCols;
       break;
+    case 'JVRB':
+      iapsData.columns = vrbCols;
+      break;
   }
 };
 const handleGeneratePrint = async () => {
