@@ -5,7 +5,7 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import useIapsReportStore from 'src/stores/gardens/ReportsMiscellaneous/IAPSReports/iaps-reports';
-import { pcvCols, rrfCols, vrbCols } from './constants/iapsColumns';
+import { pcvCols, rrfCols, vrbCols, cdrCols } from './constants/iapsColumns';
 import { useNotify } from 'src/hooks/useNotify';
 import { iaps_reports } from './constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -154,6 +154,9 @@ const setColumns = () => {
     case 'JVRB':
       iapsData.columns = vrbCols;
       break;
+    case 'CRB':
+      iapsData.columns = cdrCols;
+      break;
   }
 };
 const handleGeneratePrint = async () => {
@@ -180,6 +183,11 @@ const handleGeneratePrint = async () => {
     }
     if (iapsData.rpType == 'JVRB') {
       await printJVRB1();
+    }
+    if (iapsData.rpType == 'CRB') {
+      await printCRB2();
+      await printCRB3();
+      await printCRB4();
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -250,6 +258,63 @@ const printJVRB1 = async () => {
       dateTo: iapsData.dateTo,
       brcode: iapsData.brcode,
       rpType: 'JVRB1',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printCRB2 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'CRB2',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printCRB3 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'CRB3',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printCRB4 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'CRB4',
     };
 
     const response = await printReport(formData);
