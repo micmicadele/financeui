@@ -20,7 +20,7 @@ export const iaps_reports =[
   {type:'Voucher Register Book',val:'VRB'},
   {type:'Journal Voucher Register Book',val:'JVRB'},
   {type:'Check Register Book',val:'CRB'},
-  {type:'Schedule of Check Disbursement',val:"SCB"},
+  {type:'Schedule of Check Disbursement',val:'SCD'},
   {type:'Outstanding Checks', val:'OC'},
   {type:'Cash Flow Report',val:'CFR'},
   {type:'Schedule of Advances', val:'SA'},

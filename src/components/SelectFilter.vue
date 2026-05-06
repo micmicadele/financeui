@@ -8,7 +8,10 @@ const props = defineProps({
     type: Function,
     default: null,
   },
-
+   required: {
+    type: Boolean,
+    default: true,
+  },
   design: {
     type: String,
     default: 'col-xs-12 col-md-12 q-px-sm',
@@ -53,7 +56,9 @@ const setModel = (val) => {
 </script>
 <template>
   <q-select
+  v-if="required == true"
     outlined
+
     :class="design"
     :options="options"
     :label="label"
@@ -88,4 +93,37 @@ const setModel = (val) => {
       </q-item>
     </template>
   </q-select>
+ <q-select
+ v-if="required ==false"
+    outlined
+    :class="design"
+    :options="options"
+    :label="label"
+    use-input
+    hide-selected
+    :map-options="mapping"
+    fill-input
+    input-debounce="0"
+    v-model="model[key]"
+    :option-label="optionLabel"
+    :option-value="optionValue"
+    :emit-value="single"
+    @update:model-value="action"
+    @filter="filterFn"
+    @input-value="setModel"
+
+    :loading="loading"
+    :readonly="loading"
+  >
+    <template v-slot:prepend v-if="showicon">
+      <q-icon :name="icon" />
+    </template>
+
+    <template v-slot:no-option>
+      <q-item>
+        <q-item-section class="text-grey"> No results </q-item-section>
+      </q-item>
+    </template>
+  </q-select>
+
 </template>
