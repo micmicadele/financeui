@@ -5,7 +5,7 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import useIapsReportStore from 'src/stores/gardens/ReportsMiscellaneous/IAPSReports/iaps-reports';
-import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols} from './constants/iapsColumns';
+import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols, dcrCols} from './constants/iapsColumns';
 import { useNotify } from 'src/hooks/useNotify';
 import { iaps_reports } from './constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -165,6 +165,9 @@ const setColumns = () => {
       break;
     case 'SA':
       iapsData.columns = SACols;
+      break;
+      case 'DCR':
+      iapsData.columns = dcrCols;
       break;
   }
 };
@@ -582,7 +585,7 @@ onMounted(async () => {
           </q-td>
         </template>
         <template
-          v-if="iapsData.rpType == 'PCV'"
+          v-if="iapsData.rpType == 'PCV' || iapsData.rpType == 'DCR'"
           v-slot:body-cell-AcctCode="props"
         >
           <q-td :props="props">
@@ -590,7 +593,7 @@ onMounted(async () => {
           </q-td>
         </template>
         <template
-          v-if="iapsData.rpType == 'PCV'"
+          v-if="iapsData.rpType == 'PCV' || iapsData.rpType == 'DCR'"
           v-slot:body-cell-cDebit="props"
         >
           <q-td :props="props">
@@ -598,7 +601,7 @@ onMounted(async () => {
           </q-td>
         </template>
         <template
-          v-if="iapsData.rpType == 'PCV'"
+          v-if="iapsData.rpType == 'PCV' || iapsData.rpType == 'DCR'"
           v-slot:body-cell-cCredit="props"
         >
           <q-td :props="props">
