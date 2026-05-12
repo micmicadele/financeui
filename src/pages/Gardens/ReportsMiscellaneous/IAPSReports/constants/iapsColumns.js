@@ -469,3 +469,42 @@ export const dcrCols = [
     sortable: true,
   },
 ];
+
+export const jvmCols = [
+  {
+    name: 'JvDate',
+    required: true,
+    label: 'JV Date',
+    align: 'left',
+    field: 'JvDate',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'JvNum',
+    required: true,
+    label: 'JV Number',
+    align: 'left',
+    field: 'JvNum',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Particulars',
+    required: true,
+    label: 'Particulars',
+    align: 'left',
+    field: 'Particulars',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'BookDate',
+    required: true,
+    label: 'BookDate',
+    align: 'left',
+    field: 'BookDate',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];

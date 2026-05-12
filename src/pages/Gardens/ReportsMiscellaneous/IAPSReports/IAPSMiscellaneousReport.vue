@@ -5,7 +5,7 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import useIapsReportStore from 'src/stores/gardens/ReportsMiscellaneous/IAPSReports/iaps-reports';
-import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols, dcrCols} from './constants/iapsColumns';
+import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols, dcrCols ,jvmCols} from './constants/iapsColumns';
 import { useNotify } from 'src/hooks/useNotify';
 import { iaps_reports } from './constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -168,6 +168,9 @@ const setColumns = () => {
       break;
       case 'DCR':
       iapsData.columns = dcrCols;
+      break;
+       case 'JVM':
+      iapsData.columns = jvmCols;
       break;
   }
 };
