@@ -2,7 +2,7 @@
 import PageWrapper from 'src/components/PageWrapper.vue';
 import PageTitle from 'src/components/PageTitle.vue';
 import { useQuasar, SessionStorage } from 'quasar';
-import { onMounted, ref, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import routes from 'src/router/routes';
 import {
   columns,
@@ -14,30 +14,89 @@ import EmployeeSelector from 'src/components/Selector/EmployeeSelector.vue';
 import LoadingComponent from 'src/components/LoadingComponent.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 
-const menu_access = ref<Array<{ menu_code: string; menu_title: string }>>([]);
-const br_access = ref<Array<{ branch_code: string; branch_location: string }>>(
-  []
-);
-const selected_menu = ref<Array<{ menu_code: string; menu_title: string }>>([]);
-const selected_br = ref<
-  Array<{ branch_code: string; branch_location: string }>
->([]);
+interface BranchAccessRow {
+  branch_code: string;
+  branch_location: string;
+}
+
+interface UserAccessRow {
+  code: string;
+}
+
+interface MenuAccessRoute {
+  meta: {
+    NavCode?: string | null;
+    MenuCreatorTitle?: string | null;
+    parentMenu?: string | null;
+    groupName?: string | null;
+    icon?: string | null;
+    menu_creator_show?: boolean | null;
+  };
+}
+
+interface MenuAccessRow {
+  row_key: string;
+  menu_code: string;
+  menu_title: string;
+  parent_menu: string;
+  group_name: string;
+  icon: string;
+  row_level: 0 | 1 | 2;
+  is_selectable: boolean;
+  show_icon: boolean;
+}
+
+interface MenuAccessParentGroup {
+  parentKey: string;
+  parentMenu: string;
+  children: MenuAccessRow[];
+}
+
+interface MenuAccessGroup {
+  groupKey: string;
+  groupName: string;
+  icon: string;
+  parents: MenuAccessParentGroup[];
+}
+
+const MENU_PROGRAM = 'finance';
+
+const menu_access = ref<MenuAccessRow[]>([]);
+const br_access = ref<BranchAccessRow[]>([]);
+const selected_menu = ref<MenuAccessRow[]>([]);
+const selected_br = ref<BranchAccessRow[]>([]);
+
 const $q = useQuasar();
 const authStore = useAuthStore();
-const isSubmitting = ref(false);
+const pendingRequests = ref(0);
 const tab = ref('Menu');
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const company = SessionStorage.getItem('company');
+const companySelected =
+  (SessionStorage.getItem('company') as string | null) ?? '';
 
 const userStore = {
-  role: company,
+  role: companySelected,
 };
 
-const menus = ref<any>();
+const menus = ref<MenuAccessRoute[]>([]);
+const isSubmitting = computed(() => pendingRequests.value > 0);
+const selectableMenuRows = computed(() =>
+  menu_access.value.filter((row) => row.is_selectable)
+);
+const allMenuRowsSelected = computed(
+  () =>
+    selectableMenuRows.value.length > 0 &&
+    selected_menu.value.length === selectableMenuRows.value.length
+);
+const menuSelectionIndeterminate = computed(
+  () => selected_menu.value.length > 0 && !allMenuRowsSelected.value
+);
 
 const initialValue: MenuCreatorVal = {
   codes: '',
   Employee: '',
+  company: companySelected,
+  program: MENU_PROGRAM,
   branches: [],
   user_access: 0,
   modified_by: currentUser.user.EmpId,
@@ -45,104 +104,291 @@ const initialValue: MenuCreatorVal = {
 
 const data = reactive<MenuCreatorVal>(initialValue);
 
-const getDetails = async () => {
-  isSubmitting.value = true;
-  const response = await authStore.getBranchesForCompany(company);
+const withLoading = async <T>(action: () => Promise<T>) => {
+  pendingRequests.value += 1;
 
-  br_access.value = response;
-  isSubmitting.value = false;
+  try {
+    return await action();
+  } finally {
+    pendingRequests.value -= 1;
+  }
+};
+
+const notify = (type: 'negative' | 'positive', message: string) => {
+  $q.notify({
+    type,
+    message,
+  });
+};
+
+const getDetails = async () => {
+  br_access.value = await withLoading(() =>
+    authStore.getBranchesForCompany(companySelected)
+  );
+};
+
+const hasSelectedEmployee = () =>
+  data.Employee !== undefined && data.Employee !== null && data.Employee !== '';
+
+const isSelectableMenuRow = (row: MenuAccessRow) => row.is_selectable;
+
+const setSelectedMenus = (rows: MenuAccessRow[]) => {
+  selected_menu.value = rows.filter(isSelectableMenuRow);
+};
+
+const isMenuRowSelected = (row: MenuAccessRow) =>
+  selected_menu.value.some(
+    (selectedRow) => selectedRow.row_key === row.row_key
+  );
+
+const toggleMenuRowSelection = (
+  row: MenuAccessRow,
+  isSelected: boolean | null
+) => {
+  if (!isSelectableMenuRow(row)) {
+    return;
+  }
+
+  if (isSelected) {
+    selected_menu.value = [...selected_menu.value, row].filter(
+      (selectedRow, index, rows) =>
+        rows.findIndex((item) => item.row_key === selectedRow.row_key) === index
+    );
+    return;
+  }
+
+  selected_menu.value = selected_menu.value.filter(
+    (selectedRow) => selectedRow.row_key !== row.row_key
+  );
+};
+
+const toggleAllMenuSelection = (isSelected: boolean) => {
+  setSelectedMenus(isSelected ? selectableMenuRows.value : []);
+};
+
+const deriveSharedSegments = (codes: string[]) => {
+  const splitCodes = codes.map((code) => code.split('-').filter(Boolean));
+  const firstCode = splitCodes[0];
+
+  if (!firstCode) {
+    return [];
+  }
+
+  const sharedSegments: string[] = [];
+
+  for (let index = 0; index < firstCode.length; index += 1) {
+    const currentSegment = firstCode[index];
+    const hasSharedSegment = splitCodes.every(
+      (parts) => parts[index] === currentSegment
+    );
+
+    if (!hasSharedSegment) {
+      break;
+    }
+
+    sharedSegments.push(currentSegment);
+  }
+
+  return sharedSegments;
+};
+
+const deriveGroupCode = (codes: string[]) =>
+  deriveSharedSegments(codes)[0] ?? '';
+
+const deriveParentCode = (codes: string[]) => {
+  const splitCodes = codes.map((code) => code.split('-').filter(Boolean));
+  const sharedSegments = deriveSharedSegments(codes);
+
+  if (splitCodes.length === 1) {
+    return splitCodes[0]?.slice(0, -1).join('-') ?? '';
+  }
+
+  return sharedSegments.join('-');
+};
+
+const shouldShowGroupRow = (group: MenuAccessGroup) =>
+  group.parents.length > 1 || group.groupName !== group.parents[0]?.parentMenu;
+
+const shouldShowParentRow = (parent: MenuAccessParentGroup) =>
+  parent.children.length > 1 ||
+  parent.parentMenu !== parent.children[0]?.menu_title;
+
+const buildMenuAccessRows = (availableMenus: MenuAccessRoute[]) => {
+  const groupedMenus = new Map<string, MenuAccessGroup>();
+
+  availableMenus.forEach((item) => {
+    const menuCode = item.meta.NavCode?.trim();
+    const menuTitle = item.meta.MenuCreatorTitle?.trim();
+
+    if (!menuCode || !menuTitle) {
+      return;
+    }
+
+    const parentMenu = item.meta.parentMenu?.trim() || menuTitle;
+    const groupName = item.meta.groupName?.trim() || parentMenu;
+    const icon = item.meta.icon?.trim() || 'menu';
+    const groupKey = groupName;
+    const parentKey = `${groupName}::${parentMenu}`;
+
+    if (!groupedMenus.has(groupKey)) {
+      groupedMenus.set(groupKey, {
+        groupKey,
+        groupName,
+        icon,
+        parents: [],
+      });
+    }
+
+    const group = groupedMenus.get(groupKey);
+
+    if (!group) {
+      return;
+    }
+
+    let parentGroup = group.parents.find(
+      (parent) => parent.parentKey === parentKey
+    );
+
+    if (!parentGroup) {
+      parentGroup = {
+        parentKey,
+        parentMenu,
+        children: [],
+      };
+      group.parents.push(parentGroup);
+    }
+
+    parentGroup.children.push({
+      row_key: `child-${menuCode}`,
+      menu_code: menuCode,
+      menu_title: menuTitle,
+      parent_menu: parentMenu,
+      group_name: groupName,
+      icon,
+      row_level: 2,
+      is_selectable: true,
+      show_icon: false,
+    });
+  });
+
+  return Array.from(groupedMenus.values()).flatMap((group) => {
+    const groupRows: MenuAccessRow[] = [];
+    const descendantCodes = group.parents.flatMap((parent) =>
+      parent.children.map((childRow) => childRow.menu_code)
+    );
+    const groupCode = deriveGroupCode(descendantCodes);
+    const showGroupRow = shouldShowGroupRow(group);
+
+    if (showGroupRow) {
+      groupRows.push({
+        row_key: `group-${group.groupKey}`,
+        menu_code: groupCode,
+        menu_title: group.groupName,
+        parent_menu: '',
+        group_name: group.groupName,
+        icon: group.icon,
+        row_level: 0,
+        is_selectable: false,
+        show_icon: true,
+      });
+    }
+
+    group.parents.forEach((parent) => {
+      const showParentRow = shouldShowParentRow(parent);
+      const parentCode = deriveParentCode(
+        parent.children.map((childRow) => childRow.menu_code)
+      );
+
+      if (showParentRow) {
+        groupRows.push({
+          row_key: `parent-${parent.parentKey}`,
+          menu_code: showGroupRow && parentCode === groupCode ? '' : parentCode,
+          menu_title: parent.parentMenu,
+          parent_menu: parent.parentMenu,
+          group_name: group.groupName,
+          icon: group.icon,
+          row_level: 1,
+          is_selectable: false,
+          show_icon: !showGroupRow,
+        });
+      }
+
+      groupRows.push(...parent.children);
+    });
+
+    return groupRows;
+  });
+};
+
+const syncSelectedBranches = (userBranches: Array<{ branch_code: string }>) => {
+  const branchesByCode = new Map(
+    br_access.value.map((branch) => [branch.branch_code, branch])
+  );
+
+  selected_br.value = userBranches
+    .map((branch) => branchesByCode.get(branch.branch_code))
+    .filter((branch): branch is BranchAccessRow => Boolean(branch));
+};
+
+const syncSelectedMenus = (userMenus: UserAccessRow[]) => {
+  const menusByCode = new Map(
+    selectableMenuRows.value.map((menu) => [menu.menu_code, menu])
+  );
+
+  setSelectedMenus(
+    userMenus
+      .map((menu) => menusByCode.get(menu.code))
+      .filter((menu): menu is MenuAccessRow => Boolean(menu))
+  );
 };
 
 const saveMenu = async () => {
-  isSubmitting.value = true;
+  data.codes = selected_menu.value.map((value) => value.menu_code).join(',');
 
-  let arr = selected_menu.value.map(
-    (value: { menu_code: string }) => value.menu_code
-  );
-
-  data.codes = arr.join(',');
-
-  if (data.codes == '') {
-    $q.notify({
-      type: 'negative',
-      message: 'Please select an item.',
-    });
+  if (data.codes === '') {
+    notify('negative', 'Please select an item.');
     return;
   }
 
-  if (data.Employee == undefined && data?.Employee == null) {
-    $q.notify({
-      type: 'negative',
-      message: 'Please select an employee.',
-    });
+  if (!hasSelectedEmployee()) {
+    notify('negative', 'Please select an employee.');
     return;
   }
 
-  data.branches = selected_br.value.map(
-    (value: { branch_code: string }) => value.branch_code
-  );
-  console.log(data.branches);
+  data.branches = selected_br.value.map((value) => value.branch_code);
+
   try {
-    const response = await authStore.saveMenu(data);
+    const response = await withLoading(() => authStore.saveMenu(data));
+    notify('positive', `${response.data.message}`);
+  } catch (error: unknown) {
+    const message =
+      typeof error === 'object' &&
+      error !== null &&
+      'response' in error &&
+      typeof error.response === 'object' &&
+      error.response !== null &&
+      'data' in error.response &&
+      typeof error.response.data === 'object' &&
+      error.response.data !== null &&
+      'message' in error.response.data
+        ? String(error.response.data.message)
+        : 'Unable to save menu access.';
 
-    $q.notify({
-      type: 'positive',
-      message: `${response.data.message}`,
-    });
-  } catch (error: any) {
-    $q.notify({
-      type: 'negative',
-      message: `${error.response.data.message}`,
-    });
+    notify('negative', message);
   }
-
-  isSubmitting.value = false;
 };
 
 const getUAC = async (empid: string | number | undefined | null) => {
-  return await authStore.getUAC(empid);
+  return await authStore.getUAC(empid, {
+    program: data.program,
+    company: data.company,
+  });
 };
 
-watch(
-  () => data.Employee,
-  async (newVal, oldVal) => {
-    if (newVal !== undefined && newVal !== '') {
-      isSubmitting.value = true;
-      selected_menu.value = [];
-      const arr = await getUAC(newVal);
-      const branch = await authStore.getBranchAccess(newVal, company);
+const populateMenus = async () => {
+  const role = userStore.role as string;
 
-      branch.forEach((existing: { branch_code: string }) => {
-        const matchingItem = br_access.value.find(
-          (all: { branch_code: string; branch_location: string }) =>
-            all.branch_code == existing.branch_code
-        ) as { branch_code: string; branch_location: string } | undefined;
-
-        if (matchingItem) {
-          selected_br.value.push(matchingItem);
-        }
-      });
-
-      arr.forEach((existing: { code: string }) => {
-        const matchingItem = menu_access.value.find(
-          (all: { menu_code: string; menu_title: string }) =>
-            all.menu_code == existing.code
-        ) as { menu_code: string; menu_title: string } | undefined;
-
-        if (matchingItem) {
-          selected_menu.value.push(matchingItem);
-        }
-      });
-      isSubmitting.value = false;
-    }
-  }
-);
-
-const populateMenus = () => {
-  isSubmitting.value = true;
-  const role = userStore?.role as string;
-
-  let targetMenu = routes.filter(
+  const targetMenu = routes.filter(
     (route) =>
       typeof route.meta?.role === 'string' &&
       (route.meta?.role.indexOf(role) > -1 || route.meta?.role === 'all')
@@ -150,32 +396,45 @@ const populateMenus = () => {
 
   menus.value = targetMenu
     .filter((item) => item.children !== undefined)
-    .flatMap((item) => item.children);
+    .flatMap((item) => item.children) as MenuAccessRoute[];
 
   const filteredMenus = menus.value.filter(
-    (item: {
-      meta: { NavCode: string | null; menu_creator_show: boolean | null };
-    }) =>
+    (item) =>
       item.meta.NavCode !== undefined &&
       item.meta.NavCode !== null &&
-      item.meta.menu_creator_show == true
+      item.meta.menu_creator_show === true
   );
 
-  menu_access.value = filteredMenus.map(
-    (
-      item: {
-        meta: { MenuCreatorTitle: string | null; NavCode: string | null };
-      },
-      index: number
-    ) => ({
-      no: index + 1,
-      menu_title: item.meta.MenuCreatorTitle,
-      menu_code: item.meta.NavCode,
-    })
-  );
-
-  isSubmitting.value = false;
+  menu_access.value = buildMenuAccessRows(filteredMenus);
 };
+
+const loadEmployeeAccess = async (
+  empid: string | number | undefined | null
+) => {
+  selected_menu.value = [];
+  selected_br.value = [];
+
+  if (!empid) {
+    return;
+  }
+
+  const [menusForUser, branchesForUser] = await withLoading(() =>
+    Promise.all([
+      getUAC(empid),
+      authStore.getBranchAccess(empid, companySelected),
+    ])
+  );
+
+  syncSelectedMenus(menusForUser);
+  syncSelectedBranches(branchesForUser);
+};
+
+watch(
+  () => data.Employee,
+  async (newVal) => {
+    await loadEmployeeAccess(newVal);
+  }
+);
 
 onMounted(async () => {
   await populateMenus();
@@ -230,14 +489,75 @@ onMounted(async () => {
       :dense="$q.screen.lt.md"
       :rows="menu_access"
       selection="multiple"
-      v-model:selected="selected_menu"
+      :selected="selected_menu"
+      @update:selected="setSelectedMenus"
       :columns="columns"
-      row-key="menu_code"
+      row-key="row_key"
       :loading="isSubmitting"
       :hide-pagination="true"
       :rows-per-page-options="[0]"
       no-data-label="No Items Available."
+      class="menu-access-table"
     >
+      <template #header-selection>
+        <q-checkbox
+          color="positive"
+          checked-icon="task_alt"
+          unchecked-icon="check_box_outline_blank"
+          indeterminate-icon="indeterminate_check_box"
+          :model-value="allMenuRowsSelected"
+          :indeterminate="menuSelectionIndeterminate"
+          @update:model-value="toggleAllMenuSelection"
+        />
+      </template>
+
+      <template #body="props">
+        <q-tr :props="props">
+          <q-td auto-width class="menu-access-table__selection-cell">
+            <q-checkbox
+              v-if="isSelectableMenuRow(props.row)"
+              :model-value="isMenuRowSelected(props.row)"
+              color="positive"
+              checked-icon="task_alt"
+              unchecked-icon="check_box_outline_blank"
+              @update:model-value="toggleMenuRowSelection(props.row, $event)"
+            />
+          </q-td>
+
+          <q-td key="menu_title" :props="props">
+            <div class="menu-title-cell">
+              <span
+                :class="[
+                  'menu-title-cell__indent',
+                  `menu-title-cell__indent--level-${props.row.row_level}`,
+                ]"
+              />
+              <q-icon
+                v-if="props.row.show_icon"
+                :name="props.row.icon"
+                size="22px"
+                class="menu-title-cell__leading"
+              />
+              <span
+                v-else
+                class="menu-title-cell__leading menu-title-cell__leading--spacer"
+              />
+              <span :class="props.row.row_level < 2 ? 'text-weight-bold' : ''">
+                {{ props.row.menu_title }}
+              </span>
+            </div>
+          </q-td>
+
+          <q-td
+            key="menu_code"
+            :props="props"
+            class="text-right"
+            :class="props.row.row_level < 2 ? 'text-weight-bold' : ''"
+          >
+            {{ props.row.menu_code }}
+          </q-td>
+        </q-tr>
+      </template>
     </q-table>
     <!-- Branch -->
     <q-table
@@ -257,3 +577,51 @@ onMounted(async () => {
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>
+
+<style scoped>
+.menu-access-table :deep(.q-table th:last-child),
+.menu-access-table :deep(.q-table td:last-child) {
+  text-align: right;
+}
+
+.menu-access-table :deep(.q-table th:first-child),
+.menu-access-table :deep(.q-table td:first-child) {
+  width: 72px;
+}
+
+.menu-access-table__selection-cell {
+  width: 72px;
+}
+
+.menu-title-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.menu-title-cell__indent {
+  flex: 0 0 auto;
+}
+
+.menu-title-cell__indent--level-0 {
+  width: 0;
+}
+
+.menu-title-cell__indent--level-1 {
+  width: 18px;
+}
+
+.menu-title-cell__indent--level-2 {
+  width: 36px;
+}
+
+.menu-title-cell__leading {
+  flex: 0 0 24px;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.menu-title-cell__leading--spacer {
+  visibility: hidden;
+}
+</style>

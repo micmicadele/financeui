@@ -2,7 +2,7 @@
   "name": "finance-ui",
   "version": "0.0.1",
   "description": "UI For Finance of Eternal Gardens Memorial Park Corp",
-  "productName": "Finance",
+  "productName": "FinSight",
   "author": "DenmarkLouie <locknloadeddenmark@gmail.com>",
   "private": true,
   "scripts": {

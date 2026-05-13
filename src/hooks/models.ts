@@ -96,6 +96,8 @@ export interface Menu {
 export interface MenuCreatorVal {
   codes: string | null | undefined;
   Employee: string | null | number;
+  program: string | null | undefined;
+  company: any;
   branches: Array<any> | null | undefined;
   user_access: number | null | undefined;
   modified_by: string | null | number;

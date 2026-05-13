@@ -34,7 +34,7 @@ onMounted(async () => {
       <q-toolbar>
         <q-btn flat round dense icon="menu" @click="() => (drawer = !drawer)">
         </q-btn>
-        <q-toolbar-title>Central Finance</q-toolbar-title>
+        <q-toolbar-title>Finsight</q-toolbar-title>
         <q-space />
         <SelectRoute v-bind:class="'mobile-hide'" /> <q-space />
         <q-space />

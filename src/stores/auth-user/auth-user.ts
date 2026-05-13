@@ -58,11 +58,20 @@ const useAuthStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getUAC = async (empid: string | number | any) => {
+  const getUAC = async (
+    empid: string | number | null | undefined,
+    options: {
+      program?: string | null | undefined;
+      company?: string | null | undefined;
+    } = {}
+  ) => {
+    const program = options.program ?? 'finance';
+    const company = options.company ?? SessionStorage.getItem('company') ?? 'EGMPC';
+
     const response = await api.post('/menu/user', {
       empid: empid,
-      program: 'finance',
-      company: 'EGMPC',
+      program,
+      company,
     });
     const { data } = response;
 
@@ -82,8 +91,8 @@ const useAuthStore = defineStore(storeName, () => {
   };
 
   const getBranchAccess = async (
-    empid: string | number | any,
-    company: string | any
+    empid: string | number | null | undefined,
+    company: string | null | undefined
   ) => {
     const response = await api.get(`/menu/branch-access/${empid}/${company}`);
     const { data } = response;
@@ -96,7 +105,9 @@ const useAuthStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getBranchesForCompany = async (company: string | any) => {
+  const getBranchesForCompany = async (
+    company: string | null | undefined
+  ) => {
     const response = await api.get(`/utilities/libraries/branches/${company}`);
     const { data } = response;
     if (data.length > 0) {
