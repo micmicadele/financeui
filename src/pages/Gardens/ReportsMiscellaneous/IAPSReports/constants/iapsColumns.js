@@ -508,3 +508,51 @@ export const jvmCols = [
     sortable: true,
   },
 ];
+
+export const dvmCols = [
+  {
+    name: 'DvDate',
+    required: true,
+    label: 'DV Date',
+    align: 'left',
+    field: 'DvDate',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'DvNum',
+    required: true,
+    label: 'DV Number',
+    align: 'left',
+    field: 'DvNum',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Particulars',
+    required: true,
+    label: 'Particulars',
+    align: 'left',
+    field: 'Particulars',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Encoded',
+    required: true,
+    label: 'Encoded By',
+    align: 'left',
+    field: 'Encoded',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+   {
+    name: 'Edited',
+    required: true,
+    label: 'Edited By',
+    align: 'left',
+    field: 'Edited',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];
