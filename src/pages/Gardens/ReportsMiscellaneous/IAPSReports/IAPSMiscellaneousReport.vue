@@ -5,7 +5,7 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import useIapsReportStore from 'src/stores/gardens/ReportsMiscellaneous/IAPSReports/iaps-reports';
-import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols, dcrCols ,jvmCols, dvmCols, drsimCols} from './constants/iapsColumns';
+import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols, dcrCols ,jvmCols, dvmCols, drsimCols,cfrCols} from './constants/iapsColumns';
 import { useNotify } from 'src/hooks/useNotify';
 import { iaps_reports } from './constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -177,6 +177,9 @@ const setColumns = () => {
       break;
       case 'DRSI':
       iapsData.columns = drsimCols;
+      break;
+      case 'CFR':
+      iapsData.columns = cfrCols;
       break;
 
   }
@@ -432,21 +435,8 @@ onMounted(async () => {
             map-options
             lazy-rules
           /> -->
-
-          <div class="col-xs-12 col-md-2 q-px-sm q-pb-md">
-            <q-input
-              outlined
-              v-model="iapsData.brcode"
-              label="Branch Code"
-              readonly
-            >
-              <template v-slot:prepend>
-                <q-icon name="pin" class="cursor-pointer"> </q-icon>
-              </template>
-            </q-input>
-          </div>
           <q-input
-            class="col-xs-12 col-md-2 q-px-sm"
+            class="col-xs-12 col-md-3 q-px-sm"
             outlined
             readonly
             use-input
@@ -471,7 +461,7 @@ onMounted(async () => {
             </template>
           </q-input>
           <q-input
-            class="col-xs-12 col-md-2 q-px-sm"
+            class="col-xs-12 col-md-3 q-px-sm"
             outlined
             readonly
             use-input
