@@ -22,7 +22,7 @@ export const columns: Column[] = [
     name: 'menu_code',
     required: true,
     label: 'Code',
-    align: 'left',
+    align: 'right',
     field: 'menu_code',
     format: (val) => `${val}`,
     sortable: true,
