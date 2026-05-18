@@ -29,3 +29,11 @@ export const iaps_reports =[
   {type:'Disbursement Voucher Monitoring',val:'DVM'},
   {type:'DR / SI Monitoring',val:'DRSI'}
 ]
+
+export const iaps_misc =[
+  {type:'Debit/Credit Memo', val:'DMCM'},
+  {type:'Input Tax Prooflist', val:'ITP'},
+  {type:'W/Tax Prooflist',val:'WTP'},
+
+]
+
