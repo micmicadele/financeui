@@ -5,7 +5,7 @@ import CardContainer from 'src/components/CardContainer.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
 import useIapsMiscStore from 'src/stores/gardens/ReportsMiscellaneous/IAPSMisc/iaps-miscs';
-import { dmcmCols} from '../constants/iapsColumns';
+import { dmcmCols,miscCols} from '../constants/iapsColumns';
 import { BranchArray, OptionArray } from 'src/hooks/models';
 import { iaps_misc } from '../constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -146,6 +146,9 @@ const setColumns = () => {
     case 'DMCM':
       iapsData.columns = dmcmCols;
       break;
+    case 'ITP':
+      iapsData.columns = miscCols;
+      break;
   }
 };
 const handleGeneratePrint = async () => {
@@ -161,7 +164,7 @@ const handleGeneratePrint = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, iapsData.rpType, 'width=1250,height=500,top=100,left=150');
     }
 
 
@@ -169,6 +172,17 @@ const handleGeneratePrint = async () => {
     danger(`${error.response.data.message}`);
   }
   isLoading.value = false;
+};
+const recomputeRow= (
+  label: string,
+  brC: string,
+  ornum: string,
+  newAmount: number)
+  =>{
+
+  }
+const removeRow = async (seq:string,dv:string) => {
+console.log('s');
 };
 </script>
 <template>
@@ -293,7 +307,166 @@ const handleGeneratePrint = async () => {
               <q-icon name="search" />
             </template>
           </q-input>
-        </template></q-table>
+        </template>
+
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-brcode="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 65px"
+              v-model.number="props.row.brcode"
+              input-class="text-left"
+              step="any"
+              @blur="
+                recomputeRow(
+                  'brcode',
+                  props.row.brcode,
+                  props.row.seq,
+                  props.row.dvdisp,
+                )
+              "
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-tin="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 150px"
+              v-model.number="props.row.tin"
+              input-class="text-left"
+              step="any"
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-registered_name="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 300px"
+              v-model.number="props.row.registered_name"
+              input-class="text-left"
+              step="any"
+
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-address1="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 300px"
+              v-model.number="props.row.address1"
+              input-class="text-left"
+              step="any"
+
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-address2="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 300px"
+              v-model.number="props.row.address2"
+              input-class="text-left"
+              step="any"
+
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-services="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model.number="props.row.services"
+              input-class="text-right"
+              step="any"
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-capitalgoods="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model.number="props.row.capitalgoods"
+              input-class="text-right"
+              step="any"
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-othergoods="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model.number="props.row.othergoods"
+              input-class="text-right"
+              step="any"
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-intTax="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model.number="props.row.intTax"
+              input-class="text-right"
+              step="any"
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-intTaxDv="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model.number="props.row.intTaxDv"
+              input-class="text-right"
+              step="any"
+              type="number"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+           <template v-if="iapsData.rpType == 'ITP'"  v-slot:body-cell-action="props" >
+          <q-btn
+            round
+            flat
+            color="red-6"
+            icon="delete"
+            @click="removeRow(props.row.seq, props.row.dvdisp)"
+          />
+        </template>
+      </q-table>
 
     </PageContainer>
     </PageWrapper>
