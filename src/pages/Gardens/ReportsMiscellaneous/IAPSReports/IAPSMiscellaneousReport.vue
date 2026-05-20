@@ -197,7 +197,7 @@ const handleGeneratePrint = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, iapsData.rpType, 'width=1250,height=500,top=100,left=150');
     }
     if (iapsData.rpType == 'RFRB') {
       await printRFVSum();
@@ -237,7 +237,7 @@ const printRFVSum = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'RFVSum', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -256,7 +256,7 @@ const printCRB = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'CRB', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -275,7 +275,7 @@ const printVRB1 = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'VRB1', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -294,7 +294,7 @@ const printJVRB1 = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'JVRB1', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -313,7 +313,7 @@ const printCRB2 = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'CRB2', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -332,7 +332,7 @@ const printCRB3 = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'CRB3', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -351,7 +351,7 @@ const printCRB4 = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'CRB4', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -370,7 +370,7 @@ const printAdvances1 = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'advance1', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -389,7 +389,7 @@ const printAdvances2 = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+      window.open(url, 'advance2', 'width=1250,height=500,top=100,left=150');
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
