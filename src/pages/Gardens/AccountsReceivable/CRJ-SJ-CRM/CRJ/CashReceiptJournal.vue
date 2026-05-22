@@ -12,12 +12,16 @@ import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
 import PrintoutStatus from 'src/components/Dialogs/PrintoutStatus.vue';
 
+// ── Setup ──────────────────────────────────────────────────────────────────
+
 const crjStore = useCRJStore();
 const { warning, danger, pageLoading, success } = useNotify();
 const authStore = useAuthStore();
 const $q = useQuasar();
-const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const company = SessionStorage.getItem('company');
+const currentUser = authStore.getSessionStorage() as ICurrentUser;
+const company = SessionStorage.getItem('company') as string | null;
+
+// ── State ──────────────────────────────────────────────────────────────────
 
 const crjData = reactive({
   branch_code: '',
@@ -26,30 +30,7 @@ const crjData = reactive({
   contract_no: '',
 });
 
-const loading = ref<boolean>(true);
-
-const getData = async () => {
-  const response = await authStore.getBranchAccess(
-    currentUser.user.EmpId,
-    company
-  );
-
-  optionBranch.options = optionBranch.optionClone = response;
-
-  loading.value = false;
-  return;
-};
-
-onMounted(async () => {
-  await getData();
-});
-
-watch(
-  () => loading.value,
-  (newValue) => {
-    pageLoading(newValue);
-  }
-);
+const loading = ref(true);
 
 const optionBranch = reactive({
   label: 'Branch',
@@ -68,197 +49,147 @@ const printStatusDialog = reactive({
   data: [] as { printout: string; status: number }[],
 });
 
-const extractCRJ = async () => {
-  const formData = {
-    brcode: crjData.branch_code.trim(),
-    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
-    dateTo: crjData.dateTo.replace(/\//g, '-'),
-  };
+// ── Lifecycle ──────────────────────────────────────────────────────────────
 
-  try {
-    await crjStore.extractCRJ(formData);
-    success('Extract Successful');
-  } catch (error: any) {
-    danger(`${error.response.data.message}`);
-  }
-
+onMounted(async () => {
+  const branches = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
+  );
+  optionBranch.options = optionBranch.optionClone = branches;
   loading.value = false;
+});
 
-  return;
-};
+watch(loading, (isLoading) => {
+  pageLoading(isLoading);
+});
 
-const postCRJ = async () => {
-  const dateFrom = new Date(crjData.dateFrom);
-  const month = String(dateFrom.getMonth() + 1).padStart(2, '0');
-  const year = dateFrom.getFullYear();
+// ── Helpers ────────────────────────────────────────────────────────────────
 
-  const formData = {
-    EmpId: currentUser.user.EmpId,
-    brcode: crjData.branch_code.trim(),
-    month: month,
-    year: year,
-  };
+function isFormValid(): boolean {
+  const { branch_code, dateFrom, dateTo } = crjData;
 
-  try {
-    await crjStore.postCRJ(formData);
-    success('Post Successful');
-  } catch (error: any) {
-    danger(`${error.response.data.message}`);
-  }
-
-  loading.value = false;
-
-  return;
-};
-
-const unpostCRJ = async () => {
-  const dateFrom = new Date(crjData.dateFrom);
-  const month = String(dateFrom.getMonth() + 1).padStart(2, '0');
-  const year = dateFrom.getFullYear();
-
-  const formData = {
-    EmpId: currentUser.user.EmpId,
-    brcode: crjData.branch_code.trim(),
-    month: month,
-    year: year,
-  };
-
-  try {
-    await crjStore.unpostCRJ(formData);
-    success('Unpost Successful');
-  } catch (error: any) {
-    danger(`${error.response.data.message}`);
-  }
-
-  loading.value = false;
-
-  return;
-};
-
-const printCRJ = async () => {
-  const formData = {
-    company: company,
-    brcode: crjData.branch_code.trim(),
-    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
-    dateTo: crjData.dateTo.replace(/\//g, '-'),
-  };
-
-  try {
-    const response = await crjStore.printCRJ(formData);
-
-    response.forEach((element) => {
-      let statusOfPrint = 1;
-      printStatusDialog.data = [];
-
-      try {
-        const win = printPopUp('', element.path);
-
-        if (win) {
-          win.focus();
-        } else {
-          statusOfPrint = 2;
-          warning(
-            'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-          );
-        }
-      } catch {
-        statusOfPrint = 0;
-      }
-      //
-      printStatusDialog.data.push({
-        printout: element?.name,
-        status: statusOfPrint,
-      });
-    });
-
-    printStatusDialog.show = true;
-  } catch (error: any) {
-    danger(`${error.response.data.message}`);
-  }
-
-  loading.value = false;
-
-  return;
-};
-
-const validateForm = () => {
-  let status = false;
-
-  if (
-    crjData.branch_code == '' ||
-    crjData.dateFrom == '' ||
-    crjData.dateTo == ''
-  ) {
-    status = true;
+  if (!branch_code || !dateFrom || !dateTo) {
     warning('Please complete all fields.');
+    return false;
   }
 
-  if (crjData.dateFrom > crjData.dateTo) {
-    status = true;
+  if (dateFrom > dateTo) {
     warning('Please input proper date');
+    return false;
   }
 
-  return status;
+  return true;
+}
+
+function buildDateRangeParams() {
+  return {
+    brcode: crjData.branch_code.trim(),
+    dateFrom: crjData.dateFrom.replace(/\//g, '-'),
+    dateTo: crjData.dateTo.replace(/\//g, '-'),
+  };
+}
+
+function buildPostParams() {
+  const date = new Date(crjData.dateFrom);
+  return {
+    EmpId: currentUser.user.EmpId,
+    brcode: crjData.branch_code.trim(),
+    month: String(date.getMonth() + 1).padStart(2, '0'),
+    year: date.getFullYear(),
+  };
+}
+
+function openPrintWindow(target: { name: string; path: string }): number {
+  try {
+    const win = printPopUp('', target.path);
+    if (win) {
+      win.focus();
+      return 1;
+    }
+    warning(
+      'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+    );
+    return 2;
+  } catch {
+    return 0;
+  }
+}
+
+// ── Actions ────────────────────────────────────────────────────────────────
+
+async function extractCRJ() {
+  const result = await crjStore.extractCrj(buildDateRangeParams());
+  result.ok ? success('Extract Successful') : danger(result.error);
+  loading.value = false;
+}
+
+async function postCRJ() {
+  const result = await crjStore.postCrj(buildPostParams());
+  result.ok ? success('Post Successful') : danger(result.error);
+  loading.value = false;
+}
+
+async function unpostCRJ() {
+  const result = await crjStore.unpostCrj(buildPostParams());
+  result.ok ? success('Unpost Successful') : danger(result.error);
+  loading.value = false;
+}
+
+async function printCRJ() {
+  const targets = crjStore.buildPrintTargets(buildDateRangeParams());
+  printStatusDialog.data = targets.map((target) => ({
+    printout: target.name,
+    status: openPrintWindow(target),
+  }));
+  printStatusDialog.show = true;
+  loading.value = false;
+}
+
+// ── Action dispatch ────────────────────────────────────────────────────────
+
+type ActionType = 'EXTRACT' | 'PRINT' | 'POST' | 'UNPOST';
+
+const ACTION_CONFIG: Record<
+  ActionType,
+  { title: string; message: string; action: () => Promise<void> }
+> = {
+  EXTRACT: {
+    title: 'Extract Confirmation',
+    message: 'Are you sure you want to extract?',
+    action: extractCRJ,
+  },
+  PRINT: {
+    title: 'Print Confirmation',
+    message: 'Are you sure you want to print?',
+    action: printCRJ,
+  },
+  POST: {
+    title: 'Post Confirmation',
+    message: 'Are you sure you want to post?',
+    action: postCRJ,
+  },
+  UNPOST: {
+    title: 'Unpost Confirmation',
+    message: 'Are you sure you want to unpost?',
+    action: unpostCRJ,
+  },
 };
 
-const confirmAction = (action_type: string) => {
-  let title = '';
-  let message = '';
-  let action: () => Promise<void>;
-
-  switch (action_type) {
-    case 'EXTRACT':
-      title = 'Extract Confirmation';
-      message = 'Are you sure you want to extract?';
-      action = extractCRJ;
-      break;
-    case 'PRINT':
-      title = 'Print Confirmation';
-      message = 'Are you sure you want to print?';
-      action = printCRJ;
-      break;
-    case 'POST':
-      title = 'Post Confirmation';
-      message = 'Are you sure you want to post?';
-      action = postCRJ;
-      break;
-    case 'UNPOST':
-      title = 'Unpost Confirmation';
-      message = 'Are you sure you want to unpost?';
-      action = unpostCRJ;
-      break;
-    default:
-      danger('Unknown action type');
-      return;
-  }
-
+function confirmAction(actionType: ActionType) {
+  const config = ACTION_CONFIG[actionType];
   $q.dialog({
-    title: title || 'Confirm',
-    message: message || 'Would you like to proceed?',
+    title: config.title,
+    message: config.message,
     persistent: true,
-    ok: {
-      label: 'Yes',
-      color: 'primary',
-    },
-    cancel: {
-      label: 'No',
-      color: 'negative',
-    },
-  })
-    .onOk(() => {
-      let is_not_valid = validateForm();
-
-      if (is_not_valid) {
-        return;
-      }
-
-      loading.value = true;
-      action();
-    })
-    .onCancel(() => {
-      console.log('cancelled');
-    });
-};
+    ok: { label: 'Yes', color: 'primary' },
+    cancel: { label: 'No', color: 'negative' },
+  }).onOk(() => {
+    if (!isFormValid()) return;
+    loading.value = true;
+    config.action();
+  });
+}
 </script>
 
 <template>
