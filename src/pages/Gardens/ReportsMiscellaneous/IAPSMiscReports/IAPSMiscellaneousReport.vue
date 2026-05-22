@@ -11,13 +11,13 @@ import { iaps_misc } from '../constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-const { danger, success } = useNotify();
+const { danger, success, warning} = useNotify();
 const $q = useQuasar();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
 const isLoading = ref(false);
 const filter = ref('');
-const { getReport, printReport } = useIapsMiscStore();
+const { getReport, printReport,saveIntTax } = useIapsMiscStore();
 const iapsData = reactive({
   branch_code: '',
   dateFrom: '',
@@ -25,7 +25,12 @@ const iapsData = reactive({
   brcode: '',
   rpType: '',
   columns: [],
-  row_datas: [],
+  row_datas: ref<Array<object>>([]),
+  CloneData:ref<Array<object>>([]),
+    totalServices:0,
+    totalCapital:0,
+    totalOtherCap:0,
+    totalInput:0,
 });
 const optionBranch = reactive({
   label: 'Branch',
@@ -85,6 +90,9 @@ const confirmAction = (action: string) => {
     case 'print':
       msg = 'print ' + iapsData.rpType.type + ' ? ';
       break;
+    case 'save':
+      msg = 'save ' + iapsData.rpType.type + ' ? ';
+      break;
   }
   $q.dialog({
     title: 'Confirm',
@@ -113,6 +121,9 @@ const confirmAction = (action: string) => {
         case 'print':
           handleGeneratePrint();
           break;
+        case 'save':
+          saveTable();
+          break;
       }
     })
     .onCancel(() => {
@@ -131,7 +142,15 @@ const view = async () => {
     iapsData.columns = [];
     const response = await getReport(formData);
 
+    if (iapsData.rpType == 'ITP') {
+      iapsData.CloneData = response.Rows;
+      iapsData.totalServices = response.Services;
+      iapsData.totalCapital = response.Capital;
+      iapsData.totalOtherCap = response.OtherCap;
+      iapsData.totalInput = response.InputTax;
+    }
     iapsData.row_datas = response.Rows;
+
     setColumns();
     success(response?.message);
     isLoading.value = false;
@@ -173,14 +192,84 @@ const handleGeneratePrint = async () => {
   }
   isLoading.value = false;
 };
-const recomputeRow= (
-  label: string,
-  brC: string,
-  ornum: string,
-  newAmount: number)
-  =>{
+const recomputeRow = (label: string,seq:string,dvnum:string,newAmount:number) => {
+switch (label) {
+  case 'services':
+      iapsData.row_datas = iapsData.row_datas.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, services: newAmount }
+          : item
+      );
+      iapsData.CloneData = iapsData.CloneData.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, services: newAmount }
+          : item
+      );
+    break;
+    case 'capitalgoods':
+      iapsData.row_datas = iapsData.row_datas.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, capitalgoods: newAmount }
+          : item
+      );
+      iapsData.CloneData = iapsData.CloneData.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, capitalgoods: newAmount }
+          : item
+      );
+    break;
+    case 'othergoods':
+      iapsData.row_datas = iapsData.row_datas.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, othergoods: newAmount }
+          : item
+      );
+      iapsData.CloneData = iapsData.CloneData.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, othergoods: newAmount }
+          : item
+      );
+    break;
+    case 'intTax':
+      iapsData.row_datas = iapsData.row_datas.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, intTax: newAmount }
+          : item
+      );
+      iapsData.CloneData = iapsData.CloneData.map((item) =>
+        item.dvdisp == dvnum && item.seq == seq
+          ? { ...item, intTax: newAmount }
+          : item
+      );
+    break;
+}
+}
+const saveTable = async () => {
+  isLoading.value = true;
+  // console.log(rows.value);
+  const formData = {
+    data: {...iapsData.CloneData},
+    brcode:iapsData.brcode,
+    dateFrom: iapsData.dateFrom,
+    dateTo: iapsData.dateTo,
+  };
 
+  try {
+    const response = await saveIntTax(formData);
+    if(response.data.Posted == 1)
+      {
+      isLoading.value = false;
+     warning(response?.data.message);
+    }
+    if (response.data.Posted == 0) {
+      isLoading.value = false;
+    success(response?.data.message);
+    }
+
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
   }
+};
 const removeRow = async (seq:string,dv:string) => {
 console.log('s');
 };
@@ -308,38 +397,14 @@ console.log('s');
             </template>
           </q-input>
         </template>
-
-        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-brcode="props">
-        <q-td>
-            <q-input
-              outlined
-              style="width: 65px"
-              v-model.number="props.row.brcode"
-              input-class="text-left"
-              step="any"
-              @blur="
-                recomputeRow(
-                  'brcode',
-                  props.row.brcode,
-                  props.row.seq,
-                  props.row.dvdisp,
-                )
-              "
-              type="number"
-              dense
-              borderless
-            />
-          </q-td>
-        </template>
         <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-tin="props">
         <q-td>
             <q-input
               outlined
               style="width: 150px"
-              v-model.number="props.row.tin"
+              v-model="props.row.tin"
               input-class="text-left"
               step="any"
-              type="number"
               dense
               borderless
             />
@@ -350,10 +415,9 @@ console.log('s');
             <q-input
               outlined
               style="width: 300px"
-              v-model.number="props.row.registered_name"
+              v-model="props.row.registered_name"
               input-class="text-left"
               step="any"
-
               dense
               borderless
             />
@@ -364,10 +428,9 @@ console.log('s');
             <q-input
               outlined
               style="width: 300px"
-              v-model.number="props.row.address1"
+              v-model="props.row.address1"
               input-class="text-left"
               step="any"
-
               dense
               borderless
             />
@@ -378,85 +441,99 @@ console.log('s');
             <q-input
               outlined
               style="width: 300px"
-              v-model.number="props.row.address2"
+              v-model="props.row.address2"
               input-class="text-left"
               step="any"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-gtservpurchase="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model="props.row.gtservpurchase"
+              input-class="text-right"
+               @blur="
+                recomputeRow(
+                'services',
+                props.row.seq_no,
+                  props.row.dvnumber,
+                  props.row.gtservpurchase
+                )
+              "
+              step="any"
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-gtcappurchase="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model="props.row.gtcappurchase"
+              input-class="text-right"
+              step="any"
+               @blur="
+                recomputeRow(
+                'capitalgoods',
+                props.row.seq_no,
+                  props.row.dvnumber,
+                  props.row.gtcappurchase
+                )
+              "
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-gtothpurchase="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model="props.row.gtothpurchase"
+              input-class="text-right"
+              step="any"
+               @blur="
+                recomputeRow(
+                'othergoods',
+                props.row.seq_no,
+                  props.row.dvnumber,
+                  props.row.gtothpurchase
+                )
+              "
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
+        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-inputamt="props">
+        <q-td>
+            <q-input
+              outlined
+              style="width: 100px"
+              v-model="props.row.inputamt"
+              input-class="text-right"
+              step="any"
+               @blur="
+                recomputeRow(
+                'intTax',
+                props.row.seq_no,
+                  props.row.dvnumber,
+                  props.row.inputamt
+                )
+              "
+              dense
+              borderless
+            />
+          </q-td>
+        </template>
 
-              dense
-              borderless
-            />
-          </q-td>
-        </template>
-        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-services="props">
-        <q-td>
-            <q-input
-              outlined
-              style="width: 100px"
-              v-model.number="props.row.services"
-              input-class="text-right"
-              step="any"
-              type="number"
-              dense
-              borderless
-            />
-          </q-td>
-        </template>
-        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-capitalgoods="props">
-        <q-td>
-            <q-input
-              outlined
-              style="width: 100px"
-              v-model.number="props.row.capitalgoods"
-              input-class="text-right"
-              step="any"
-              type="number"
-              dense
-              borderless
-            />
-          </q-td>
-        </template>
-        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-othergoods="props">
-        <q-td>
-            <q-input
-              outlined
-              style="width: 100px"
-              v-model.number="props.row.othergoods"
-              input-class="text-right"
-              step="any"
-              type="number"
-              dense
-              borderless
-            />
-          </q-td>
-        </template>
-        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-intTax="props">
-        <q-td>
-            <q-input
-              outlined
-              style="width: 100px"
-              v-model.number="props.row.intTax"
-              input-class="text-right"
-              step="any"
-              type="number"
-              dense
-              borderless
-            />
-          </q-td>
-        </template>
-        <template v-if="iapsData.rpType == 'ITP'"   v-slot:body-cell-intTaxDv="props">
-        <q-td>
-            <q-input
-              outlined
-              style="width: 100px"
-              v-model.number="props.row.intTaxDv"
-              input-class="text-right"
-              step="any"
-              type="number"
-              dense
-              borderless
-            />
-          </q-td>
-        </template>
            <template v-if="iapsData.rpType == 'ITP'"  v-slot:body-cell-action="props" >
           <q-btn
             round
@@ -466,6 +543,71 @@ console.log('s');
             @click="removeRow(props.row.seq, props.row.dvdisp)"
           />
         </template>
+         <template v-if="iapsData.rpType == 'ITP'" v-slot:bottom >
+            <div class="row">
+            <q-input
+            outlined
+            dense
+            readonly
+            class="q-mx-md q-my-md"
+            label="Total Services"
+            style="width: 200px"
+            input-class="text-right"
+            v-model="iapsData.totalServices"
+            />
+            <q-input
+            outlined
+            dense
+            readonly
+            class="q-mx-md q-my-md"
+            label="Total Capital"
+            input-class="text-right"
+            style="width: 200px"
+
+            v-model="iapsData.totalCapital"
+            />
+             <q-input
+            outlined
+            dense
+            readonly
+            class="q-mx-md q-my-md"
+            label="Total Other Goods"
+            style="width: 200px"
+            input-class="text-right"
+            v-model="iapsData.totalOtherCap"
+            />
+            <q-input
+            outlined
+            dense
+            readonly
+            class="q-mx-md q-my-md"
+            label="Total Input Tax"
+            style="width: 200px"
+            input-class="text-right"
+            v-model="iapsData.totalInput"
+            />
+            </div>
+            <div class="row">
+               <q-btn
+              push
+
+              class="q-mx-md q-my-md"
+              label="Add"
+              icon="add"
+              color="green"
+
+            />
+              <q-btn
+
+              push
+              class="q-mx-md q-my-md"
+              label="Save"
+              icon="save"
+              color="positive"
+              @click="confirmAction('save')"
+            />
+            </div>
+         </template>
       </q-table>
 
     </PageContainer>

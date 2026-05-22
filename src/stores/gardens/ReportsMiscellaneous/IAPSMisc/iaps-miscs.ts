@@ -27,8 +27,18 @@ const useIapsMiscStore = defineStore(storeName, () => {
     return response;
   };
 
+  const saveIntTax = async (formData: object) => {
+    const response = await api.post(
+      'reports-miscellaneous/iaps-reports/save/ITP',
+      formData
+    );
+    return response;
+  };
+
+
   return {
     getReport,
+    saveIntTax,
     printReport,
   };
 });
