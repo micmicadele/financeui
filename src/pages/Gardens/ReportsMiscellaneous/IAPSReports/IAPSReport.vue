@@ -9,13 +9,13 @@ import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols, dcrCols ,jvm
 import { useNotify } from 'src/hooks/useNotify';
 import { iaps_reports } from '../constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import { BranchArray, OptionArray } from 'src/hooks/models';
 const { danger, success } = useNotify();
 const company = SessionStorage.getItem('company');
 const authStore = useAuthStore();
 const isLoading = ref(false);
-
+const form = ref('extract');
 const filter = ref('');
 const iapsData = reactive({
   branch_code: '',
@@ -79,10 +79,10 @@ const confirmAction = (action: string) => {
 
   switch (action) {
     case 'extraction':
-      msg = 'extract ' + iapsData.rpType.type + ' ? ';
+      msg = 'extract ' + iapsData.rpType + ' ? ';
       break;
     case 'print':
-      msg = 'print ' + iapsData.rpType.type + ' ? ';
+      msg = 'print ' + iapsData.rpType + ' ? ';
       break;
   }
   $q.dialog({
@@ -399,6 +399,27 @@ onMounted(async () => {
   await getData();
   // rows.value = sampleData;
 });
+
+watch(
+  () => iapsData.dateFrom,
+  (newDate) => {
+    if (!newDate) return;
+
+    const selectedDate = new Date(newDate);
+    const lastDay = new Date(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth() + 1,
+      0
+    );
+
+    const yyyy = lastDay.getFullYear();
+    const mm = String(lastDay.getMonth() + 1).padStart(2, '0');
+    const dd = String(lastDay.getDate()).padStart(2, '0');
+
+    iapsData.dateTo = `${yyyy}-${mm}-${dd}`;
+  }
+);
+
 </script>
 
 <template>
@@ -491,10 +512,10 @@ onMounted(async () => {
             <q-btn-group push>
               <q-btn
                 push
-                label="Extract"
+                label="Print"
                 color="green"
-                icon="keyboard_return"
-                @click="confirmAction('extraction')"
+                icon="print"
+                @click="confirmAction('print')"
               >
               </q-btn>
             </q-btn-group>
@@ -502,14 +523,17 @@ onMounted(async () => {
         </div>
       </CardContainer>
 
-      <q-table
+      <!-- <q-table
         :rows="iapsData.row_datas"
         :columns="iapsData.columns"
         binary-state-sort
+        class="my-sticky-virtscroll-table"
+        style="height: 600px"
+        virtual-scroll
         no-data-label=" - "
         :filter="filter"
         :loading="isLoading"
-        :rows-per-page-options="[10, 20]"
+        :rows-per-page-options="[0]"
       >
         <template v-slot:top>
           <q-btn
@@ -608,7 +632,33 @@ onMounted(async () => {
             <div v-html="props.row.cCredit"></div>
           </q-td>
         </template>
-      </q-table>
+      </q-table> -->
     </PageContainer>
   </PageWrapper>
 </template>
+
+<style lang="sass">
+.my-sticky-virtscroll-table
+  /* height or max-height is important */
+  height: 410px
+
+  .q-table__top,
+  .q-table__bottom,
+  thead tr:first-child th /* bg color is important for th; just specify one */
+    background-color:#cecece
+
+  thead tr th
+    position: sticky
+    z-index: 1
+  /* this will be the loading indicator */
+  thead tr:last-child th
+    /* height of all previous header rows */
+    top: 48px
+  thead tr:first-child th
+    top: 0
+
+  /* prevent scrolling behind sticky top row on focus */
+  tbody
+    /* height of all previous header rows */
+    scroll-margin-top: 48px
+</style>
