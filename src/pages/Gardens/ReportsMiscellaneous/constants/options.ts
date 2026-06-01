@@ -20,7 +20,7 @@ export const iaps_reports =[
   {type:'Voucher Register Book',val:'VRB'},
   {type:'Journal Voucher Register Book',val:'JVRB'},
   {type:'Check Register Book',val:'CRB'},
-  {type:'Schedule of Check Disbursement',val:"SCB"},
+  {type:'Schedule of Check Disbursement',val:'SCD'},
   {type:'Outstanding Checks', val:'OC'},
   {type:'Cash Flow Report',val:'CFR'},
   {type:'Schedule of Advances', val:'SA'},
@@ -29,3 +29,11 @@ export const iaps_reports =[
   {type:'Disbursement Voucher Monitoring',val:'DVM'},
   {type:'DR / SI Monitoring',val:'DRSI'}
 ]
+
+export const iaps_misc =[
+  {type:'Debit/Credit Memo', val:'DMCM'},
+  {type:'Input Tax Prooflist', val:'ITP'},
+  {type:'W/Tax Prooflist',val:'WTP'},
+
+]
+

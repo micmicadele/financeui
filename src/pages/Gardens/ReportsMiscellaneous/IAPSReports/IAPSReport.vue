@@ -5,9 +5,9 @@ import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import useIapsReportStore from 'src/stores/gardens/ReportsMiscellaneous/IAPSReports/iaps-reports';
-import { pcvCols, rrfCols, vrbCols } from './constants/iapsColumns';
+import { pcvCols, rrfCols, vrbCols, cdrCols,scdCols,OCCols ,SACols, dcrCols ,jvmCols, dvmCols, drsimCols,cfrCols} from '../constants/iapsColumns';
 import { useNotify } from 'src/hooks/useNotify';
-import { iaps_reports } from './constants/options';
+import { iaps_reports } from '../constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
 import { onMounted, reactive, ref } from 'vue';
 import { BranchArray, OptionArray } from 'src/hooks/models';
@@ -154,6 +154,34 @@ const setColumns = () => {
     case 'JVRB':
       iapsData.columns = vrbCols;
       break;
+    case 'CRB':
+      iapsData.columns = cdrCols;
+      break;
+       case 'SCD':
+      iapsData.columns = scdCols;
+      break;
+    case 'OC':
+      iapsData.columns = OCCols;
+      break;
+    case 'SA':
+      iapsData.columns = SACols;
+      break;
+      case 'DCR':
+      iapsData.columns = dcrCols;
+      break;
+       case 'JVM':
+      iapsData.columns = jvmCols;
+      break;
+       case 'DVM':
+      iapsData.columns = dvmCols;
+      break;
+      case 'DRSI':
+      iapsData.columns = drsimCols;
+      break;
+      case 'CFR':
+      iapsData.columns = cfrCols;
+      break;
+
   }
 };
 const handleGeneratePrint = async () => {
@@ -180,6 +208,16 @@ const handleGeneratePrint = async () => {
     }
     if (iapsData.rpType == 'JVRB') {
       await printJVRB1();
+    }
+    if (iapsData.rpType == 'CRB') {
+      await printCRB2();
+      await printCRB3();
+      await printCRB4();
+    }
+    if (iapsData.rpType == 'SA') {
+      await printAdvances1();
+      await printAdvances2();
+
     }
   } catch (error: any) {
     danger(`${error.response.data.message}`);
@@ -262,6 +300,101 @@ const printJVRB1 = async () => {
     danger(`${error.response.data.message}`);
   }
 };
+const printCRB2 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'CRB2',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printCRB3 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'CRB3',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printCRB4 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'CRB4',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printAdvances1 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'advance1',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
+const printAdvances2 = async () => {
+  try {
+    const formData = {
+      dateFrom: iapsData.dateFrom,
+      dateTo: iapsData.dateTo,
+      brcode: iapsData.brcode,
+      rpType: 'advance2',
+    };
+
+    const response = await printReport(formData);
+    if (response.status === 200) {
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank', 'width=1250,height=500,top=100,left=150');
+    }
+  } catch (error: any) {
+    danger(`${error.response.data.message}`);
+  }
+};
 onMounted(async () => {
   await getData();
   // rows.value = sampleData;
@@ -279,6 +412,7 @@ onMounted(async () => {
             icon="location_on"
             :action="handleBranchOnChange"
             :single="false"
+            :required="false"
             :loading="isLoading"
           />
           <SelectFilter
@@ -301,21 +435,8 @@ onMounted(async () => {
             map-options
             lazy-rules
           /> -->
-
-          <div class="col-xs-12 col-md-2 q-px-sm q-pb-md">
-            <q-input
-              outlined
-              v-model="iapsData.brcode"
-              label="Branch Code"
-              readonly
-            >
-              <template v-slot:prepend>
-                <q-icon name="pin" class="cursor-pointer"> </q-icon>
-              </template>
-            </q-input>
-          </div>
           <q-input
-            class="col-xs-12 col-md-2 q-px-sm"
+            class="col-xs-12 col-md-3 q-px-sm"
             outlined
             readonly
             use-input
@@ -340,7 +461,7 @@ onMounted(async () => {
             </template>
           </q-input>
           <q-input
-            class="col-xs-12 col-md-2 q-px-sm"
+            class="col-xs-12 col-md-3 q-px-sm"
             outlined
             readonly
             use-input
@@ -464,7 +585,7 @@ onMounted(async () => {
           </q-td>
         </template>
         <template
-          v-if="iapsData.rpType == 'PCV'"
+          v-if="iapsData.rpType == 'PCV' || iapsData.rpType == 'DCR'"
           v-slot:body-cell-AcctCode="props"
         >
           <q-td :props="props">
@@ -472,7 +593,7 @@ onMounted(async () => {
           </q-td>
         </template>
         <template
-          v-if="iapsData.rpType == 'PCV'"
+          v-if="iapsData.rpType == 'PCV' || iapsData.rpType == 'DCR'"
           v-slot:body-cell-cDebit="props"
         >
           <q-td :props="props">
@@ -480,7 +601,7 @@ onMounted(async () => {
           </q-td>
         </template>
         <template
-          v-if="iapsData.rpType == 'PCV'"
+          v-if="iapsData.rpType == 'PCV' || iapsData.rpType == 'DCR'"
           v-slot:body-cell-cCredit="props"
         >
           <q-td :props="props">
