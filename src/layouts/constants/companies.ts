@@ -26,7 +26,7 @@ export const companies = [
     logo: ECCIcon,
     value: 'CREMATORY',
     color: '#21ba45',
-    disabled: true,
+    disabled: false,
   },
   {
     name: 'Eternal Paw',
