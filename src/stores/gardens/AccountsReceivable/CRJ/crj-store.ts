@@ -1,14 +1,9 @@
 import { defineStore } from 'pinia';
-import { api, APIUrl } from 'src/boot/axios';
+import { api } from 'src/boot/axios';
 import { ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 
-// ── Result type ────────────────────────────────────────────────────────────
-
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
-
-// ── Domain types ───────────────────────────────────────────────────────────
-
 export interface PrintTarget {
   name: string;
   path: string;
@@ -18,6 +13,7 @@ export interface CrjDateRangeParams {
   brcode: string;
   dateFrom: string;
   dateTo: string;
+  company_code?: string;
 }
 
 export interface CrjPostParams {
@@ -36,10 +32,12 @@ export interface CrjRow extends Record<string, unknown> {
 const CRYPT_BRANCHES = new Set(['002', '004', '011']);
 
 function withSequenceNumbers(rows: Record<string, unknown>[]): CrjRow[] {
-  return rows.map((row, i) => ({ no: i + 1, ...row } as CrjRow));
+  const arr = Array.isArray(rows) ? rows : [];
+  return arr.map((row, i) => ({ no: i + 1, ...row } as CrjRow));
 }
 
 function extractErrorMessage(err: unknown): string {
+  console.error('API Error:', err);
   const message =
     err !== null && typeof err === 'object' && 'response' in err
       ? (err as { response?: { data?: { message?: unknown } } }).response?.data
@@ -59,32 +57,94 @@ const useCRJStore = defineStore(storeName, () => {
   const currentUser = authStore.getSessionStorage() as ICurrentUser;
   const { EmpId: userId, brcode: userBrcode } = currentUser.user;
 
-  function buildPrintTargets(params: CrjDateRangeParams): PrintTarget[] {
-    const base = `${APIUrl}/accounts-receivable/crj/print`;
-    const range = `${userBrcode}/${params.brcode}/${params.dateFrom}/${params.dateTo}`;
-
-    if (CRYPT_BRANCHES.has(params.brcode)) {
+  function getPrintEndpointDefs(
+    brcode: string
+  ): { name: string; endpoint: string; includeUserId: boolean }[] {
+    const base = 'accounts-receivable/crj/print';
+    if (CRYPT_BRANCHES.has(brcode)) {
       return [
-        { name: 'CRJ', path: `${base}/crjprint11/${range}/${userId}` },
-        { name: 'CRJ - Expansion', path: `${base}/crjprint1_expand/${range}` },
+        { name: 'CRJ', endpoint: `${base}/crjprint11`, includeUserId: true },
+        {
+          name: 'CRJ - Expansion',
+          endpoint: `${base}/crjprint1_expand`,
+          includeUserId: false,
+        },
       ];
     }
-
     return [
-      { name: 'CRJ - Expansion', path: `${base}/crjprint1/${range}` },
-      { name: 'CRJ - Lots', path: `${base}/crjprint2/${range}` },
-      { name: 'CRJ', path: `${base}/crjprint11_09182018/${range}/${userId}` },
+      {
+        name: 'CRJ - Expansion',
+        endpoint: `${base}/crjprint1`,
+        includeUserId: false,
+      },
+      {
+        name: 'CRJ - Lots',
+        endpoint: `${base}/crjprint2`,
+        includeUserId: false,
+      },
+      {
+        name: 'CRJ',
+        endpoint: `${base}/crjprint11_09182018`,
+        includeUserId: true,
+      },
     ];
+  }
+
+  async function fetchPrintUrls(
+    params: CrjDateRangeParams
+  ): Promise<Result<PrintTarget[]>> {
+    const defs = getPrintEndpointDefs(params.brcode);
+    const baseBody = {
+      company_code: userBrcode ?? 'xxx',
+      brcode: params.brcode,
+      start_period: params.dateFrom,
+      end_period: params.dateTo,
+    };
+
+    const settled = await Promise.allSettled(
+      defs.map(async (def) => {
+        const body = def.includeUserId
+          ? { ...baseBody, user_id: userId }
+          : baseBody;
+        console.log('params', body);
+        const { data } = await api.post(def.endpoint, body, {
+          responseType: 'blob',
+        });
+        return {
+          name: def.name,
+          path: URL.createObjectURL(data as Blob),
+        } as PrintTarget;
+      })
+    );
+
+    const targets: PrintTarget[] = [];
+    const errors: string[] = [];
+
+    for (const result of settled) {
+      if (result.status === 'fulfilled') {
+        targets.push(result.value);
+      } else {
+        errors.push(extractErrorMessage(result.reason));
+      }
+    }
+
+    if (targets.length === 0) {
+      return { ok: false, error: errors.join('; ') };
+    }
+
+    return { ok: true, data: targets };
   }
 
   async function extractCrj(
     params: CrjDateRangeParams
   ): Promise<Result<CrjRow[]>> {
     try {
-      const { data } = await api.get(
-        `accounts-receivable/crj/extract/${params.brcode}/${params.dateFrom}/${params.dateTo}`
-      );
-      return { ok: true, data: withSequenceNumbers(data) };
+      const { data } = await api.post('accounts-receivable/crj/extract', {
+        brcode: params.brcode,
+        start_period: params.dateFrom,
+        end_period: params.dateTo,
+      });
+      return { ok: true, data: withSequenceNumbers(data?.new_contracts) };
     } catch (err) {
       return { ok: false, error: extractErrorMessage(err) };
     }
@@ -119,26 +179,12 @@ const useCRJStore = defineStore(storeName, () => {
     }
   }
 
-  async function checkData(
-    params: CrjDateRangeParams
-  ): Promise<Result<unknown>> {
-    try {
-      const { data } = await api.get(
-        `crj/check-datas/${userBrcode}/${params.brcode}/${params.dateFrom}/${params.dateTo}`
-      );
-      return { ok: true, data };
-    } catch (err) {
-      return { ok: false, error: extractErrorMessage(err) };
-    }
-  }
-
   return {
-    buildPrintTargets,
+    fetchPrintUrls,
     extractCrj,
     postCrj,
     unpostCrj,
     fetchPostedOrDetails,
-    checkData,
   };
 });
 

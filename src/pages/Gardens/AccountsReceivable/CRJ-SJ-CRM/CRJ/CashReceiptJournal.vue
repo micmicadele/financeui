@@ -12,16 +12,13 @@ import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
 import PrintoutStatus from 'src/components/Dialogs/PrintoutStatus.vue';
 
-// ── Setup ──────────────────────────────────────────────────────────────────
-
-const crjStore = useCRJStore();
 const { warning, danger, pageLoading, success } = useNotify();
-const authStore = useAuthStore();
+const crjStore = useCRJStore();
 const $q = useQuasar();
+const authStore = useAuthStore();
 const currentUser = authStore.getSessionStorage() as ICurrentUser;
 const company = SessionStorage.getItem('company') as string | null;
-
-// ── State ──────────────────────────────────────────────────────────────────
+const loading = ref(true);
 
 const crjData = reactive({
   branch_code: '',
@@ -29,8 +26,6 @@ const crjData = reactive({
   dateTo: '',
   contract_no: '',
 });
-
-const loading = ref(true);
 
 const optionBranch = reactive({
   label: 'Branch',
@@ -48,8 +43,6 @@ const printStatusDialog = reactive({
   icon: 'print',
   data: [] as { printout: string; status: number }[],
 });
-
-// ── Lifecycle ──────────────────────────────────────────────────────────────
 
 onMounted(async () => {
   const branches = await authStore.getBranchAccess(
@@ -116,8 +109,6 @@ function openPrintWindow(target: { name: string; path: string }): number {
   }
 }
 
-// ── Actions ────────────────────────────────────────────────────────────────
-
 async function extractCRJ() {
   const result = await crjStore.extractCrj(buildDateRangeParams());
   result.ok ? success('Extract Successful') : danger(result.error);
@@ -137,16 +128,28 @@ async function unpostCRJ() {
 }
 
 async function printCRJ() {
-  const targets = crjStore.buildPrintTargets(buildDateRangeParams());
-  printStatusDialog.data = targets.map((target) => ({
+  const result = await crjStore.fetchPrintUrls(buildDateRangeParams());
+
+  if (!result.ok) {
+    danger(result.error);
+    loading.value = false;
+    return;
+  }
+
+  printStatusDialog.data = result.data.map((target) => ({
     printout: target.name,
     status: openPrintWindow(target),
   }));
+
+  // Revoke blob URLs after the browser has had time to load them
+  setTimeout(
+    () => result.data.forEach((t) => URL.revokeObjectURL(t.path)),
+    60_000
+  );
+
   printStatusDialog.show = true;
   loading.value = false;
 }
-
-// ── Action dispatch ────────────────────────────────────────────────────────
 
 type ActionType = 'EXTRACT' | 'PRINT' | 'POST' | 'UNPOST';
 
