@@ -150,10 +150,10 @@ const useCRJStore = defineStore(storeName, () => {
     }
   }
 
-  async function postCrj(params: CrjPostParams): Promise<Result<CrjRow[]>> {
+  async function postCrj(params: CrjPostParams): Promise<Result<string>> {
     try {
-      const { data } = await api.post('crj/post', params);
-      return { ok: true, data: withSequenceNumbers(data) };
+      const { data } = await api.post('accounts-receivable/crj/post', params);
+      return { ok: true, data: data?.message ?? '' };
     } catch (err) {
       return { ok: false, error: extractErrorMessage(err) };
     }
@@ -161,7 +161,7 @@ const useCRJStore = defineStore(storeName, () => {
 
   async function unpostCrj(params: CrjPostParams): Promise<Result<void>> {
     try {
-      await api.post('crj/unpost', params);
+      await api.post('accounts-receivable/crj/unpost', params);
       return { ok: true, data: undefined };
     } catch (err) {
       return { ok: false, error: extractErrorMessage(err) };
@@ -172,7 +172,7 @@ const useCRJStore = defineStore(storeName, () => {
     params: CrjPostParams
   ): Promise<Result<CrjRow[]>> {
     try {
-      const { data } = await api.post('crj/posted', params);
+      const { data } = await api.post('accounts-receivable/crj/posted', params);
       return { ok: true, data: withSequenceNumbers(data) };
     } catch (err) {
       return { ok: false, error: extractErrorMessage(err) };
