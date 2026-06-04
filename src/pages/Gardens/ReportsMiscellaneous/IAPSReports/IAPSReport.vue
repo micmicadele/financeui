@@ -197,7 +197,7 @@ const handleGeneratePrint = async () => {
     if (response.status === 200) {
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
-      // window.open(url, iapsData.rpType, 'width=1250,height=500,top=100,left=150');
+      window.open(url, iapsData.rpType, 'width=1250,height=500,top=100,left=150');
     }
     if (iapsData.rpType == 'RFRB') {
       await printRFVSum();
@@ -210,9 +210,9 @@ const handleGeneratePrint = async () => {
       await printJVRB1();
     }
     if (iapsData.rpType == 'CRB') {
-      await printCRB2();
-      await printCRB3();
-      await printCRB4();
+      // await printCRB2();
+      // await printCRB3();
+      // await printCRB4();
     }
     if (iapsData.rpType == 'SA') {
       await printAdvances1();
