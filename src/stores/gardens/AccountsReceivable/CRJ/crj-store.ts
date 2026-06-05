@@ -65,7 +65,7 @@ const useCRJStore = defineStore(storeName, () => {
       return [
         { name: 'CRJ', endpoint: `${base}/crjprint11`, includeUserId: true },
         {
-          name: 'CRJ - Expansion',
+          name: 'CRJ — Expansion',
           endpoint: `${base}/crjprint1_expand`,
           includeUserId: false,
         },
@@ -73,12 +73,12 @@ const useCRJStore = defineStore(storeName, () => {
     }
     return [
       {
-        name: 'CRJ - Expansion',
+        name: 'CRJ — Expansion',
         endpoint: `${base}/crjprint1`,
         includeUserId: false,
       },
       {
-        name: 'CRJ - Lots',
+        name: 'CRJ — Lots',
         endpoint: `${base}/crjprint2`,
         includeUserId: false,
       },
