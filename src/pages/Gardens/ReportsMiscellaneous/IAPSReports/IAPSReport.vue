@@ -210,9 +210,9 @@ const handleGeneratePrint = async () => {
       await printJVRB1();
     }
     if (iapsData.rpType == 'CRB') {
-      // await printCRB2();
-      // await printCRB3();
-      // await printCRB4();
+      await printCRB2();
+      await printCRB3();
+      await printCRB4();
     }
     if (iapsData.rpType == 'SA') {
       await printAdvances1();
