@@ -290,7 +290,7 @@ export const OCCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'Bank',
     required: true,
     label: 'Bank',
@@ -347,7 +347,7 @@ export const SACols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'acctname',
     required: true,
     label: 'Acct Name',
@@ -401,7 +401,6 @@ export const SACols = [
     format: (val) => new Intl.NumberFormat().format(val),
     sortable: true,
   },
-
 ];
 
 export const dcrCols = [
@@ -546,7 +545,7 @@ export const dvmCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'Edited',
     required: true,
     label: 'Edited By',
@@ -593,7 +592,7 @@ export const drsimCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'particulars',
     required: true,
     label: 'Particulars',
@@ -602,7 +601,7 @@ export const drsimCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'jvnumber',
     required: true,
     label: 'JV Number',
@@ -611,7 +610,7 @@ export const drsimCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-    {
+  {
     name: 'dvnumber',
     required: true,
     label: 'DV Number',
@@ -658,7 +657,7 @@ export const cfrCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'Debit',
     required: true,
     label: 'Debit',
@@ -667,7 +666,7 @@ export const cfrCols = [
     format: (val) => new Intl.NumberFormat().format(val),
     sortable: true,
   },
-   {
+  {
     name: 'Credit',
     required: true,
     label: 'Credit',
@@ -714,7 +713,7 @@ export const dmcmCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'reference',
     required: true,
     label: 'Reference',
@@ -723,7 +722,7 @@ export const dmcmCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'amt',
     required: true,
     label: 'Amount',
@@ -779,7 +778,7 @@ export const miscCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'brcode',
     required: true,
     label: 'BR',
@@ -788,7 +787,7 @@ export const miscCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'tin',
     required: true,
     label: 'TIN',
@@ -806,7 +805,7 @@ export const miscCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'address1',
     required: true,
     label: 'Address1',
@@ -860,7 +859,7 @@ export const miscCols = [
     format: (val) => `${val}`,
     sortable: true,
   },
-   {
+  {
     name: 'intTaxDv',
     required: true,
     label: 'Input Tax [from DV]',
@@ -874,7 +873,130 @@ export const miscCols = [
     required: true,
     label: 'Actions',
     field: 'action',
-
   },
-
+];
+export const wTaxCols = [
+  {
+    name: 'Seq',
+    required: true,
+    label: '#',
+    align: 'left',
+    field: 'Seq',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'ContNo',
+    required: true,
+    label: 'Cont No.',
+    align: 'left',
+    field: 'ContNo',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'DvNo',
+    required: true,
+    label: 'Dv No.',
+    align: 'left',
+    field: 'DvNo',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'RefDoc',
+    required: true,
+    label: 'Ref. Doc.',
+    align: 'left',
+    field: 'RefDoc',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Br',
+    required: true,
+    label: 'BR',
+    align: 'left',
+    field: 'Br',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Tin',
+    required: true,
+    label: 'T.I.N',
+    align: 'left',
+    field: 'Tin',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'RegName',
+    required: true,
+    label: 'Registered Name',
+    align: 'left',
+    field: 'RegName',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Add1',
+    required: true,
+    label: 'Address 1',
+    align: 'left',
+    field: 'Add1',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Add2',
+    required: true,
+    label: 'Address 2',
+    align: 'left',
+    field: 'Add2',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'Gross',
+    required: true,
+    label: 'Gross Amount',
+    align: 'left',
+    field: 'Gross',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'TaxCode',
+    required: true,
+    label: 'Tax Code',
+    align: 'left',
+    field: 'TaxCode',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'TaxRate',
+    required: true,
+    label: 'Tax Rate',
+    align: 'left',
+    field: 'TaxRate',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'TaxAmount',
+    required: true,
+    label: 'Tax Amount',
+    align: 'left',
+    field: 'TaxAmount',
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: 'action',
+    required: true,
+    label: 'Actions',
+    field: 'action',
+  },
 ];
