@@ -988,7 +988,7 @@ export const wTaxCols = [
     name: 'TaxAmount',
     required: true,
     label: 'Tax Amount',
-    align: 'left',
+    align: 'right',
     field: 'TaxAmount',
     format: (val) => `${val}`,
     sortable: true,
