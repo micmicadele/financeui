@@ -35,8 +35,16 @@ const useIapsMiscStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getTinInfo = async (formData: object) => {
+    const response = await api.post(
+      'reports-miscellaneous/iaps-reports/getinfo/WTP',
+      formData
+    );
+    return response.data;
+  };
 
   return {
+    getTinInfo,
     getReport,
     saveIntTax,
     printReport,

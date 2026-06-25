@@ -11,29 +11,31 @@ import { iaps_misc } from '../constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import AddingNewRow from '../components/AddingNewRow.vue';
 const { danger, success, warning } = useNotify();
 const $q = useQuasar();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
 const isLoading = ref(false);
 const filter = ref('');
-const { getReport, printReport, saveIntTax } = useIapsMiscStore();
+const { getReport, printReport, saveIntTax, getTinInfo } = useIapsMiscStore();
 const pagination = ref({
   rowsPerPage: 0,
 });
 const newDataRow = reactive({
-  contNo: '',
-  dvNo: '',
-  refdoc: '',
-  br: '',
-  tin: '',
-  regName: '',
-  add1: '',
-  add2: '',
-  gross: 0,
-  tcode: '',
-  trate: '',
-  tamount: '',
+  Seq: '',
+  ContNo: '',
+  DvNo: '',
+  RefDoc: '',
+  Br: '',
+  Tin: '',
+  RegName: '',
+  Add1: '',
+  Add2: '',
+  Gross: 0,
+  TaxCode: '',
+  TaxRate: '',
+  TaxAmount: 0,
 });
 const iapsData = reactive({
   branch_code: '',
@@ -114,6 +116,10 @@ const confirmAction = (action: string) => {
     case 'save':
       msg = 'save ' + iapsData.rpType.type + ' ? ';
       break;
+    case 'addEntry':
+      msg = 'add new W/Tax Entry?';
+
+      break;
   }
   $q.dialog({
     title: 'Confirm',
@@ -144,6 +150,12 @@ const confirmAction = (action: string) => {
           break;
         case 'save':
           saveTable();
+          break;
+        case 'addEntry':
+          iapsData.row_datas.push(newDataRow);
+          // iapsData.CloneData.push(newDataRow);
+
+          isLoading.value = false;
           break;
       }
     })
@@ -400,9 +412,6 @@ const saveTable = async () => {
     danger(`${error.response.data.message}`);
   }
 };
-const removeRow = async (seq: string, dv: string) => {
-  console.log('s');
-};
 
 watch(
   () => iapsData.dateFrom,
@@ -424,36 +433,128 @@ watch(
   }
 );
 const saveNewEntry = async () => {
-  const existingInTable = rows.value.filter((row) =>
-    newDataRow.tin.includes(row.tin)
-  ); //Check if the contracnumbet is already in the table
+  // const existingInTable = iapsData.row_datas.filter((row) =>
+  //   newDataRow.tin.includes(row.Tin)
+  // ); //Check if the contracnumbet is already in the table
 
-  if (existingInTable.length > 0) {
-    $q.notify({
-      type: 'warning',
-      message: 'This OR Number with brcode is already in the Table',
-    });
-    return;
-  }
+  // if (existingInTable.length > 0) {
+  //   $q.notify({
+  //     type: 'warning',
+  //     message: 'This OR Number with brcode is already in the Table',
+  //   });
+  //   return;
+  // }
 
   confirmAction('addEntry');
+};
+const addRow = () => {
+  newDataRow.Seq = parseInt(iapsData.row_datas.length) + 1;
+  newDataRow.ContNo = '';
+  newDataRow.DvNo = 'Q-' + (parseInt(iapsData.row_datas.length) + 1);
+  newDataRow.RefDoc = 'Q-' + (parseInt(iapsData.row_datas.length) + 1);
+  newDataRow.Br = iapsData.brcode;
+  newDataRow.Tin = '';
+  newDataRow.RegName = '';
+  newDataRow.Add1 = '';
+  newDataRow.Add2 = '';
+  newDataRow.Gross = 0;
+  newDataRow.TaxCode = '';
+  newDataRow.TaxRate = '';
+  newDataRow.TaxAmount = 0;
+  modalDialogProps.title = 'Add New Reconciliation Entry';
+  modalDialogProps.show = true;
+};
+const getInfo = async () => {
+  const formData = {
+    tin: newDataRow.Tin,
+  };
+
+  const response = await getTinInfo(formData);
+  if (response.success == true) {
+    newDataRow.RegName = response.Info.RegName;
+    newDataRow.Add1 = response.Info.Address1;
+    newDataRow.Add2 = response.Info.Address2;
+    success(response.message);
+  } else {
+    danger(response.message);
+  }
+};
+const removeRow = (seq: string, uid: string) => {
+  $q.dialog({
+    title: 'Confirm',
+    message: 'Would you like to remove this WTax?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      iapsData.row_datas = iapsData.row_datas.map((item) =>
+        item.Seq == seq && item.uid == uid ? { ...item, isDeleted: 1 } : item
+      );
+
+      iapsData.CloneData = iapsData.CloneData.map((item) =>
+        item.Seq == seq && item.uid == uid ? { ...item, isDeleted: 1 } : item
+      );
+      iapsData.row_datas = iapsData.row_datas.filter(
+        (ordata) => Number(ordata.isDeleted) == 0
+      );
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
+};
+const computeGrTx = async () => {
+  let trate = 0;
+  const gros = parseFloat(String(newDataRow.Gross || 0).replace(/,/g, ''));
+  switch (newDataRow.TaxCode) {
+    case 'WC100':
+      trate = 5;
+      break;
+    case 'WI120':
+      trate = 2;
+      break;
+    case 'WC120':
+      trate = 2;
+      break;
+    case 'WI140':
+      trate = 10;
+      break;
+    case 'WC158':
+      trate = 1;
+      break;
+    case 'WI158':
+      trate = 1;
+      break;
+    case 'WC160':
+      trate = 2;
+      break;
+    default:
+      trate = 5;
+      break;
+  }
+  newDataRow.Gross = Intl.NumberFormat().format(gros);
+  newDataRow.TaxRate = trate;
+  newDataRow.TaxAmount = Intl.NumberFormat().format(gros * (trate / 100));
 };
 const modalDialogProps = reactive({
   title: 'Add New Reconciliation Entry',
   show: false,
   model: newDataRow,
+  blurTin: getInfo,
+  computeFunction: computeGrTx,
   key: '',
   action: saveNewEntry, // Specify the type explicitly
-  optionNewBranch: optiontableBranch,
-  optionOrNumber: optiontableOrNumber,
-
-  functionBrchange: handleBrCodeOnChange,
-  functionOrChange: handleOrChange,
 });
 </script>
 <template>
   <PageWrapper>
-    <AddingNewReconciliation :dialog="modalDialogProps" />
+    <AddingNewRow :dialog="modalDialogProps" />
 
     <PageContainer>
       <CardContainer>
@@ -790,15 +891,24 @@ const modalDialogProps = reactive({
         </template>
 
         <template
-          v-if="iapsData.rpType == 'ITP'"
+          v-if="iapsData.rpType == 'ITP' || iapsData.rpType == 'WTP'"
           v-slot:body-cell-action="props"
         >
           <q-btn
+            v-if="iapsData.rpType == 'ITP'"
             round
             flat
             color="red-6"
             icon="delete"
             @click="removeRow(props.row.seq, props.row.dvdisp)"
+          />
+          <q-btn
+            v-if="iapsData.rpType == 'WTP'"
+            round
+            flat
+            color="red-6"
+            icon="delete"
+            @click="removeRow(props.row.Seq, props.row.uid)"
           />
         </template>
         <template
@@ -880,6 +990,7 @@ const modalDialogProps = reactive({
               label="Add"
               icon="add"
               color="green"
+              @click="addRow"
             />
             <q-btn
               push
