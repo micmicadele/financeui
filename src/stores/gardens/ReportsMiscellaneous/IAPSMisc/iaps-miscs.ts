@@ -27,17 +27,17 @@ const useIapsMiscStore = defineStore(storeName, () => {
     return response;
   };
 
-  const saveIntTax = async (formData: object) => {
+  const saveIntTax = async (formData: { [key: string]: any }) => {
     const response = await api.post(
-      'reports-miscellaneous/iaps-reports/save/ITP',
+      `reports-miscellaneous/iaps-reports/save/${formData.type}`,
       formData
     );
     return response;
   };
 
-  const getTinInfo = async (formData: object) => {
+  const getTinInfo = async (formData: { [key: string]: any }) => {
     const response = await api.post(
-      'reports-miscellaneous/iaps-reports/getinfo/WTP',
+      'reports-miscellaneous/iaps-reports/getinfo/prooflist',
       formData
     );
     return response.data;
