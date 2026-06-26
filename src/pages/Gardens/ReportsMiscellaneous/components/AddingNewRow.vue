@@ -27,6 +27,22 @@ const { dialog } = toRefs(props);
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Dv Date"
+            v-model="dialog.model.DvDate"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Dv No."
+            v-model="dialog.model.DvNo"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
             flat
             outlined
             label="Registered Name"

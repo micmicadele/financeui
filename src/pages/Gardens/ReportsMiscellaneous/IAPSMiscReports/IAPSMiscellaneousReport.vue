@@ -29,6 +29,12 @@ const newDataRow = reactive({
   RefDoc: '',
   Br: '',
   Tin: '',
+  DvDate: '',
+  Services: 0,
+  Capital: 0,
+  OtherCapital: 0,
+  IntTax: 0,
+  IntTaxDv: 0,
   RegName: '',
   Add1: '',
   Add2: '',
@@ -36,6 +42,7 @@ const newDataRow = reactive({
   TaxCode: '',
   TaxRate: '',
   TaxAmount: 0,
+  isDeleted: 0,
 });
 const iapsData = reactive({
   branch_code: '',
@@ -396,6 +403,7 @@ const saveTable = async () => {
     brcode: iapsData.brcode,
     dateFrom: iapsData.dateFrom,
     dateTo: iapsData.dateTo,
+    type: iapsData.rpType,
   };
 
   try {
@@ -546,6 +554,7 @@ const modalDialogProps = reactive({
   title: 'Add New Reconciliation Entry',
   show: false,
   model: newDataRow,
+  type: iapsData.rpType,
   blurTin: getInfo,
   computeFunction: computeGrTx,
   key: '',
@@ -632,6 +641,14 @@ const modalDialogProps = reactive({
             <q-btn-group push>
               <q-btn
                 push
+                label="Print"
+                color="secondary"
+                icon="print"
+                @click="confirmAction('extraction')"
+              >
+              </q-btn>
+              <q-btn
+                push
                 label="Extract"
                 color="green"
                 icon="keyboard_return"
@@ -646,11 +663,9 @@ const modalDialogProps = reactive({
         v-if="iapsData.row_datas.length > 0"
         :rows="iapsData.row_datas"
         :columns="iapsData.columns"
-        style="height: 600px"
         binary-state-sort
         no-data-label="No Data Available"
         :filter="filter"
-        virtual-scroll
         v-model:pagination="pagination"
         :loading="isLoading"
         :rows-per-page-options="[0]"
@@ -916,6 +931,25 @@ const modalDialogProps = reactive({
           v-slot:bottom
         >
           <div class="row">
+            <q-btn
+              push
+              class="q-mx-md q-my-md"
+              label="Add"
+              icon="add"
+              color="green"
+              @click="addRow"
+            />
+            <q-btn
+              push
+              class="q-mx-md q-my-md"
+              label="Save"
+              icon="save"
+              color="positive"
+              @click="confirmAction('save')"
+            />
+          </div>
+          <q-space />
+          <div class="row">
             <q-input
               v-if="iapsData.rpType == 'ITP'"
               outlined
@@ -981,24 +1015,6 @@ const modalDialogProps = reactive({
               style="width: 200px"
               input-class="text-right"
               v-model="iapsData.totalTaxAmount"
-            />
-          </div>
-          <div class="row">
-            <q-btn
-              push
-              class="q-mx-md q-my-md"
-              label="Add"
-              icon="add"
-              color="green"
-              @click="addRow"
-            />
-            <q-btn
-              push
-              class="q-mx-md q-my-md"
-              label="Save"
-              icon="save"
-              color="positive"
-              @click="confirmAction('save')"
             />
           </div>
         </template>
