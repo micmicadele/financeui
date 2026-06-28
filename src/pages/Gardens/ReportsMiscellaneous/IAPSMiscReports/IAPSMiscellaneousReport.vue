@@ -9,6 +9,7 @@ import { dmcmCols, miscCols, wTaxCols } from '../constants/iapsColumns';
 import { BranchArray, OptionArray } from 'src/hooks/models';
 import { iaps_misc } from '../constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
+import * as XLSX from 'xlsx';
 import { useNotify } from 'src/hooks/useNotify';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import AddingNewRow from '../components/AddingNewRow.vue';
@@ -18,7 +19,8 @@ const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
 const isLoading = ref(false);
 const filter = ref('');
-const { getReport, printReport, saveIntTax, getTinInfo } = useIapsMiscStore();
+const { getReport, printReport, saveIntTax, getTinInfo, getReportDataCsv } =
+  useIapsMiscStore();
 const pagination = ref({
   rowsPerPage: 0,
 });
@@ -29,6 +31,7 @@ const newDataRow = reactive({
   RefDoc: '',
   Br: '',
   Tin: '',
+  uid: '',
   DvDate: '',
   Services: 0,
   Capital: 0,
@@ -115,17 +118,20 @@ const confirmAction = (action: string) => {
 
   switch (action) {
     case 'extraction':
-      msg = 'extract ' + iapsData.rpType.type + ' ? ';
+      msg = 'extract ' + iapsData.rpType + ' ? ';
       break;
     case 'print':
-      msg = 'print ' + iapsData.rpType.type + ' ? ';
+      msg = 'print ' + iapsData.rpType + ' ? ';
       break;
     case 'save':
-      msg = 'save ' + iapsData.rpType.type + ' ? ';
+      msg = 'save ' + iapsData.rpType + ' ? ';
       break;
     case 'addEntry':
       msg = 'add new W/Tax Entry?';
 
+      break;
+    case 'csv':
+      msg = 'download csv file of ' + iapsData.rpType + '? ';
       break;
   }
   $q.dialog({
@@ -163,6 +169,9 @@ const confirmAction = (action: string) => {
           // iapsData.CloneData.push(newDataRow);
 
           isLoading.value = false;
+          break;
+        case 'csv':
+          handleExcelDownload();
           break;
       }
     })
@@ -421,6 +430,45 @@ const saveTable = async () => {
   }
 };
 
+function rowsFromColumns(columns, rows) {
+  return rows.map((row) => {
+    const obj = {};
+
+    columns.forEach((col) => {
+      obj[col.label] =
+        typeof col.field === 'function' ? col.field(row) : row[col.field];
+    });
+
+    return obj;
+  });
+}
+const handleExcelDownload = async () => {
+  const formData = {
+    dateFrom: iapsData.dateFrom,
+    dateTo: iapsData.dateTo,
+    brcode: iapsData.brcode,
+    rpType: iapsData.rpType,
+  };
+  iapsData.columns = [];
+  const response = await getReportDataCsv(formData);
+  const wb = XLSX.utils.book_new();
+  if (response.success == true) {
+    setColumns();
+    // Sheet 1
+    const sheet1Data = rowsFromColumns(iapsData.columns, response.Rows);
+    const ws1 = XLSX.utils.json_to_sheet(sheet1Data);
+    XLSX.utils.book_append_sheet(wb, ws1, iapsData.rpType);
+  } else {
+    danger(`${response.message}`);
+    isLoading.value = false;
+    return;
+  }
+
+  // Export
+  XLSX.writeFile(wb, iapsData.rpType + '.xlsx');
+
+  isLoading.value = false;
+};
 watch(
   () => iapsData.dateFrom,
   (newDate) => {
@@ -456,10 +504,13 @@ const saveNewEntry = async () => {
   confirmAction('addEntry');
 };
 const addRow = () => {
-  newDataRow.Seq = parseInt(iapsData.row_datas.length) + 1;
+  const last = iapsData.row_datas[iapsData.row_datas.length - 1];
+  console.log(last.Seq);
+  newDataRow.uid = parseInt(last.uid) + 1;
+  newDataRow.Seq = parseInt(last.Seq) + 1;
   newDataRow.ContNo = '';
-  newDataRow.DvNo = 'Q-' + (parseInt(iapsData.row_datas.length) + 1);
-  newDataRow.RefDoc = 'Q-' + (parseInt(iapsData.row_datas.length) + 1);
+  newDataRow.DvNo = 'Q-' + (parseInt(last.Seq) + 1);
+  newDataRow.RefDoc = 'Q-' + (parseInt(last.Seq) + 1);
   newDataRow.Br = iapsData.brcode;
   newDataRow.Tin = '';
   newDataRow.RegName = '';
@@ -469,6 +520,7 @@ const addRow = () => {
   newDataRow.TaxCode = '';
   newDataRow.TaxRate = '';
   newDataRow.TaxAmount = 0;
+
   modalDialogProps.title = 'Add New Reconciliation Entry';
   modalDialogProps.show = true;
 };
@@ -644,7 +696,15 @@ const modalDialogProps = reactive({
                 label="Print"
                 color="secondary"
                 icon="print"
-                @click="confirmAction('extraction')"
+                @click="confirmAction('print')"
+              >
+              </q-btn>
+              <q-btn
+                push
+                label="CSV"
+                color="primary"
+                icon="article"
+                @click="confirmAction('csv')"
               >
               </q-btn>
               <q-btn

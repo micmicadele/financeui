@@ -12,6 +12,15 @@ const useIapsMiscStore = defineStore(storeName, () => {
     return response.data;
   };
 
+  const getReportDataCsv = async (formData: { [key: string]: any }) => {
+    const response = await api.post(
+      `reports-miscellaneous/iaps-reports/csv/${formData.rpType}`,
+      formData
+    );
+
+    return response.data;
+  };
+
   const printReport = async (formData: { [key: string]: any }) => {
     const response = await api.post(
       `reports-miscellaneous/iaps-reports/print/${formData.rpType}`,
@@ -46,6 +55,7 @@ const useIapsMiscStore = defineStore(storeName, () => {
   return {
     getTinInfo,
     getReport,
+    getReportDataCsv,
     saveIntTax,
     printReport,
   };
