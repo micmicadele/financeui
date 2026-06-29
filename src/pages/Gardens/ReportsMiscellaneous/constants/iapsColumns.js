@@ -30,9 +30,9 @@ export const pcvCols = [
     name: 'VP',
     required: true,
     label: 'Amount',
-    align: 'left',
+    align: 'right',
     field: 'VP',
-    format: (val) => `${val}`,
+    format: (val) =>  new Intl.NumberFormat().format(val),
     sortable: true,
   },
   {
