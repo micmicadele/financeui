@@ -512,7 +512,7 @@ const addRow = () => {
   newDataRow.DvNo = 'Q-' + (parseInt(last.Seq) + 1);
   newDataRow.RefDoc = 'Q-' + (parseInt(last.Seq) + 1);
   newDataRow.Br = iapsData.brcode;
-  newDataRow.Tin = '';
+  newDataRow.DvDate = newDataRow.Tin = '';
   newDataRow.RegName = '';
   newDataRow.Add1 = '';
   newDataRow.Add2 = '';
@@ -520,8 +520,8 @@ const addRow = () => {
   newDataRow.TaxCode = '';
   newDataRow.TaxRate = '';
   newDataRow.TaxAmount = 0;
-
-  modalDialogProps.title = 'Add New Reconciliation Entry';
+  modalDialogProps.type = iapsData.rpType;
+  modalDialogProps.title = 'Add New Tax Entry';
   modalDialogProps.show = true;
 };
 const getInfo = async () => {
@@ -807,12 +807,12 @@ const modalDialogProps = reactive({
             />
           </q-td>
         </template>
-        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-tin="props">
+        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-Tin="props">
           <q-td>
             <q-input
               outlined
               style="width: 150px"
-              v-model="props.row.tin"
+              v-model="props.row.Tin"
               input-class="text-left"
               step="any"
               dense
@@ -822,13 +822,13 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-registered_name="props"
+          v-slot:body-cell-RegName="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 300px"
-              v-model="props.row.registered_name"
+              v-model="props.row.RegName"
               input-class="text-left"
               step="any"
               dense
@@ -836,15 +836,12 @@ const modalDialogProps = reactive({
             />
           </q-td>
         </template>
-        <template
-          v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-address1="props"
-        >
+        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-Add1="props">
           <q-td>
             <q-input
               outlined
               style="width: 300px"
-              v-model="props.row.address1"
+              v-model="props.row.Add1"
               input-class="text-left"
               step="any"
               dense
@@ -852,15 +849,12 @@ const modalDialogProps = reactive({
             />
           </q-td>
         </template>
-        <template
-          v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-address2="props"
-        >
+        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-Add2="props">
           <q-td>
             <q-input
               outlined
               style="width: 300px"
-              v-model="props.row.address2"
+              v-model="props.row.Add2"
               input-class="text-left"
               step="any"
               dense
@@ -870,20 +864,20 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-gtservpurchase="props"
+          v-slot:body-cell-Services="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.gtservpurchase"
+              v-model="props.row.Services"
               input-class="text-right"
               @blur="
                 recomputeRow(
                   'services',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.gtservpurchase
+                  props.row.Seq,
+                  props.row.DvNo,
+                  props.row.Services
                 )
               "
               step="any"
@@ -894,21 +888,21 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-gtcappurchase="props"
+          v-slot:body-cell-Capital="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.gtcappurchase"
+              v-model="props.row.Capital"
               input-class="text-right"
               step="any"
               @blur="
                 recomputeRow(
                   'capitalgoods',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.gtcappurchase
+                  props.row.Seq,
+                  props.row.DvNo,
+                  props.row.Capital
                 )
               "
               dense
@@ -918,21 +912,21 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-gtothpurchase="props"
+          v-slot:body-cell-OtherCapital="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.gtothpurchase"
+              v-model="props.row.OtherCapital"
               input-class="text-right"
               step="any"
               @blur="
                 recomputeRow(
                   'othergoods',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.gtothpurchase
+                  props.row.Seq,
+                  props.row.DvNo,
+                  props.row.OtherCapital
                 )
               "
               dense
@@ -942,21 +936,21 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-inputamt="props"
+          v-slot:body-cell-IntTax="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.inputamt"
+              v-model="props.row.IntTax"
               input-class="text-right"
               step="any"
               @blur="
                 recomputeRow(
                   'intTax',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.inputamt
+                  props.row.Seq,
+                  props.row.DvNo,
+                  props.row.IntTax
                 )
               "
               dense
@@ -975,7 +969,7 @@ const modalDialogProps = reactive({
             flat
             color="red-6"
             icon="delete"
-            @click="removeRow(props.row.seq, props.row.dvdisp)"
+            @click="removeRow(props.row.Seq, props.row.uid)"
           />
           <q-btn
             v-if="iapsData.rpType == 'WTP'"
