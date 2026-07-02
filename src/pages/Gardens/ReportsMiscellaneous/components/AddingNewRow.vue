@@ -34,12 +34,21 @@ const { dialog } = toRefs(props);
             v-model="dialog.model.DvDate"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
+
           <q-input
             v-if="dialog.type == 'ITP'"
             flat
             outlined
             label="Dv No."
             v-model="dialog.model.DvNo"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Ref Doc"
+            v-model="dialog.model.RefDoc"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
@@ -64,6 +73,7 @@ const { dialog } = toRefs(props);
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'WTP'"
             flat
             outlined
             label="Gross"
@@ -72,6 +82,47 @@ const { dialog } = toRefs(props);
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Services"
+            v-model="dialog.model.Services"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Capital Goods"
+            v-model="dialog.model.Capital"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Other Capital Goods"
+            v-model="dialog.model.OtherCapital"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Input Tax"
+            v-model="dialog.model.IntTax"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Input Tax [from DV]"
+            v-model="dialog.model.IntTaxDv"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'WTP'"
             flat
             outlined
             label="Tax Code"
@@ -80,6 +131,7 @@ const { dialog } = toRefs(props);
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'WTP'"
             flat
             outlined
             label="Tax Rate"
@@ -87,6 +139,7 @@ const { dialog } = toRefs(props);
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'WTP'"
             flat
             outlined
             label="Tax Amount"
