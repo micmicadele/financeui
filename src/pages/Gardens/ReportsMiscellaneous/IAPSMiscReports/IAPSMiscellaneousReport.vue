@@ -63,6 +63,7 @@ const iapsData = reactive({
   totalCapital: 0,
   totalOtherCap: 0,
   totalInput: 0,
+  totalInputDv: 0,
 });
 const optionBranch = reactive({
   label: 'Branch',
@@ -127,8 +128,11 @@ const confirmAction = (action: string) => {
       msg = 'save ' + iapsData.rpType + ' ? ';
       break;
     case 'addEntry':
-      msg = 'add new W/Tax Entry?';
-
+      if (iapsData.rpType == 'ITP') {
+        msg = 'add new Input Tax Entry?';
+      } else {
+        msg = 'add new W/Tax Entry?';
+      }
       break;
     case 'csv':
       msg = 'download csv file of ' + iapsData.rpType + '? ';
@@ -165,9 +169,11 @@ const confirmAction = (action: string) => {
           saveTable();
           break;
         case 'addEntry':
-          iapsData.row_datas.push(newDataRow);
-          // iapsData.CloneData.push(newDataRow);
-
+          iapsData.CloneData.push(newDataRow);
+          iapsData.row_datas = iapsData.CloneData.filter(
+            (ordata) => Number(ordata.isDeleted) == 0
+          );
+          computeForTotals();
           isLoading.value = false;
           break;
         case 'csv':
@@ -192,25 +198,29 @@ const view = async () => {
     const response = await getReport(formData);
 
     if (iapsData.rpType == 'ITP') {
-      if (response.Posted == 1) {
-        danger(`${response.data.message}`);
+      if (response.Posted == 1 && response.success == false) {
+        danger(`${response.message}`);
+        isLoading.value = false;
         return;
       }
-      iapsData.CloneData = response.Rows;
+
       iapsData.totalServices = response.Services;
       iapsData.totalCapital = response.Capital;
       iapsData.totalOtherCap = response.OtherCap;
       iapsData.totalInput = response.InputTax;
     }
     if (iapsData.rpType == 'WTP') {
-      if (response.Posted == 1) {
-        danger(`${response.data.message}`);
+      if (response.Posted == 1 && response.success == false) {
+        danger(`${response.message}`);
+        isLoading.value = false;
+
         return;
       }
-      iapsData.CloneData = response.Rows;
+
       iapsData.totalGross = response.TotalGross;
       iapsData.totalTaxAmount = response.TotalWtax;
     }
+    iapsData.CloneData = response.Rows;
     iapsData.row_datas = response.Rows;
 
     setColumns();
@@ -262,58 +272,116 @@ const handleGeneratePrint = async () => {
 const recomputeRow = (
   label: string,
   seq: string,
-  dvnum: string,
+  uid: string,
   newAmount: number
 ) => {
   switch (label) {
     case 'services':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, services: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Services: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, services: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Services: newAmount }
           : item
       );
       break;
     case 'capitalgoods':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, capitalgoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Capital: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, capitalgoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Capital: newAmount }
           : item
       );
       break;
     case 'othergoods':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, othergoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, OtherCapital: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, othergoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, OtherCapital: newAmount }
           : item
       );
       break;
     case 'intTax':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, intTax: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, IntTax: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, intTax: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, IntTax: newAmount }
           : item
       );
       break;
+  }
+  computeForTotals();
+};
+
+const computeForTotals = () => {
+  if (iapsData.rpType == 'WTP') {
+    const computeGross = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.Gross || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeTaxAmount = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.TaxAmount || 0).replace(/,/g, ''));
+      }, 0);
+    });
+
+    iapsData.totalGross = Intl.NumberFormat().format(computeGross.value);
+    iapsData.totalTaxAmount = Intl.NumberFormat().format(
+      computeTaxAmount.value
+    );
+  }
+  if (iapsData.rpType == 'ITP') {
+    const computeServices = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.Services || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeCapital = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.Capital || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeOtherCapital = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return (
+          sum + parseFloat(String(row.OtherCapital || 0).replace(/,/g, ''))
+        );
+      }, 0);
+    });
+    const computeInputTax = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.IntTax || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeInputTaxDv = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.IntTaxDv || 0).replace(/,/g, ''));
+      }, 0);
+    });
+
+    iapsData.totalServices = Intl.NumberFormat().format(computeServices.value);
+    iapsData.totalCapital = Intl.NumberFormat().format(computeCapital.value);
+    iapsData.totalOtherCap = Intl.NumberFormat().format(
+      computeOtherCapital.value
+    );
+    iapsData.totalInput = Intl.NumberFormat().format(computeInputTax.value);
+    iapsData.totalInputDv = Intl.NumberFormat().format(computeInputTaxDv.value);
   }
 };
 const recompWtax = (
@@ -323,7 +391,7 @@ const recompWtax = (
   uid: string,
   newAmount: number
 ) => {
-  const newrate = 0;
+  let newrate = 0;
   if (label == 'gross') {
     let computeVal = parseFloat(newAmount.replace(/,/g, '')) * (trate / 100);
     computeVal = Intl.NumberFormat().format(
@@ -343,21 +411,7 @@ const recompWtax = (
         ? { ...item, Gross: newAmount, TaxAmount: computeVal }
         : item
     );
-    const computeGross = computed(() => {
-      return iapsData.row_datas.reduce((sum, row) => {
-        return sum + parseFloat(String(row.Gross || 0).replace(/,/g, ''));
-      }, 0);
-    });
-    const computeTaxAmount = computed(() => {
-      return iapsData.row_datas.reduce((sum, row) => {
-        return sum + parseFloat(String(row.TaxAmount || 0).replace(/,/g, ''));
-      }, 0);
-    });
-
-    iapsData.totalGross = Intl.NumberFormat().format(computeGross.value);
-    iapsData.totalTaxAmount = Intl.NumberFormat().format(
-      computeTaxAmount.value
-    );
+    computeForTotals();
   }
   if (label == 'tcode') {
     switch (newAmount) {
@@ -392,18 +446,31 @@ const recompWtax = (
         newrate = 2;
         break;
     }
-    const computeVal = newAmount * (newrate / 100);
+    const dataTax = iapsData.row_datas.filter((taxData) => taxData.uid == uid);
+    const computeVal =
+      parseFloat(dataTax[0].Gross.replace(/,/g, '')) * (newrate / 100);
     iapsData.row_datas = iapsData.row_datas.map((item) =>
       item.uid == uid && item.Seq == seq
-        ? { ...item, TaxAmount: computeVal }
+        ? {
+            ...item,
+            TaxAmount: computeVal,
+            TaxRate: newrate,
+            TaxCode: newAmount,
+          }
         : item
     );
     iapsData.CloneData = iapsData.CloneData.map((item) =>
       item.uid == uid && item.Seq == seq
-        ? { ...item, TaxAmount: computeVal }
+        ? {
+            ...item,
+            TaxAmount: computeVal,
+            TaxRate: newrate,
+            TaxCode: newAmount,
+          }
         : item
     );
   }
+  computeForTotals();
 };
 const saveTable = async () => {
   isLoading.value = true;
@@ -489,18 +556,6 @@ watch(
   }
 );
 const saveNewEntry = async () => {
-  // const existingInTable = iapsData.row_datas.filter((row) =>
-  //   newDataRow.tin.includes(row.Tin)
-  // ); //Check if the contracnumbet is already in the table
-
-  // if (existingInTable.length > 0) {
-  //   $q.notify({
-  //     type: 'warning',
-  //     message: 'This OR Number with brcode is already in the Table',
-  //   });
-  //   return;
-  // }
-
   confirmAction('addEntry');
 };
 const addRow = () => {
@@ -512,7 +567,8 @@ const addRow = () => {
   newDataRow.DvNo = 'Q-' + (parseInt(last.Seq) + 1);
   newDataRow.RefDoc = 'Q-' + (parseInt(last.Seq) + 1);
   newDataRow.Br = iapsData.brcode;
-  newDataRow.DvDate = newDataRow.Tin = '';
+  newDataRow.DvDate = '';
+  newDataRow.Tin = '';
   newDataRow.RegName = '';
   newDataRow.Add1 = '';
   newDataRow.Add2 = '';
@@ -564,6 +620,7 @@ const removeRow = (seq: string, uid: string) => {
       iapsData.row_datas = iapsData.row_datas.filter(
         (ordata) => Number(ordata.isDeleted) == 0
       );
+      computeForTotals();
     })
     .onCancel(() => {
       console.log('cancelled');
@@ -641,6 +698,7 @@ const modalDialogProps = reactive({
             class="col-xs-12 col-md-3 q-px-sm"
             outlined
             readonly
+            :loading="isLoading"
             use-input
             fill-input
             v-model="iapsData.dateFrom"
@@ -668,6 +726,7 @@ const modalDialogProps = reactive({
             readonly
             use-input
             fill-input
+            :loading="isLoading"
             v-model="iapsData.dateTo"
             label="Date To"
           >
@@ -694,6 +753,7 @@ const modalDialogProps = reactive({
               <q-btn
                 push
                 label="Print"
+                :loading="isLoading"
                 color="secondary"
                 icon="print"
                 @click="confirmAction('print')"
@@ -702,6 +762,7 @@ const modalDialogProps = reactive({
               <q-btn
                 push
                 label="CSV"
+                :loading="isLoading"
                 color="primary"
                 icon="article"
                 @click="confirmAction('csv')"
@@ -710,6 +771,7 @@ const modalDialogProps = reactive({
               <q-btn
                 push
                 label="Extract"
+                :loading="isLoading"
                 color="green"
                 icon="keyboard_return"
                 @click="confirmAction('extraction')"
@@ -876,7 +938,7 @@ const modalDialogProps = reactive({
                 recomputeRow(
                   'services',
                   props.row.Seq,
-                  props.row.DvNo,
+                  props.row.uid,
                   props.row.Services
                 )
               "
@@ -901,7 +963,7 @@ const modalDialogProps = reactive({
                 recomputeRow(
                   'capitalgoods',
                   props.row.Seq,
-                  props.row.DvNo,
+                  props.row.uid,
                   props.row.Capital
                 )
               "
@@ -925,7 +987,7 @@ const modalDialogProps = reactive({
                 recomputeRow(
                   'othergoods',
                   props.row.Seq,
-                  props.row.DvNo,
+                  props.row.uid,
                   props.row.OtherCapital
                 )
               "
@@ -949,7 +1011,7 @@ const modalDialogProps = reactive({
                 recomputeRow(
                   'intTax',
                   props.row.Seq,
-                  props.row.DvNo,
+                  props.row.uid,
                   props.row.IntTax
                 )
               "
@@ -990,6 +1052,7 @@ const modalDialogProps = reactive({
               class="q-mx-md q-my-md"
               label="Add"
               icon="add"
+              :loading="isLoading"
               color="green"
               @click="addRow"
             />
@@ -997,6 +1060,7 @@ const modalDialogProps = reactive({
               push
               class="q-mx-md q-my-md"
               label="Save"
+              :loading="isLoading"
               icon="save"
               color="positive"
               @click="confirmAction('save')"
