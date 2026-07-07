@@ -11,7 +11,7 @@ import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import ModalDialog from 'src/components/ModalDialog.vue';
 import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
-import { printPopUp } from 'src/hooks/usePopUp';
+import ResponseModal from 'src/components/Dialogs/ResponseModal.vue';
 import PrintoutStatus from 'src/components/Dialogs/PrintoutStatus.vue';
 import DateRangeAndBranch from 'src/components/AccountsReceivable/DateRangeAndBranch.vue';
 
@@ -56,7 +56,7 @@ const modalDialogProps = reactive({
 const getData = async () => {
   const response = await authStore.getBranchAccess(
     currentUser.user.EmpId,
-    company
+    'ALL'
   );
 
   optionBranch.options = optionBranch.optionClone = response;
@@ -155,105 +155,62 @@ const printStatusDialog = reactive({
 
 const handlePrint = async () => {
   if (!validations()) return;
+  isPrinting.value = true;
+  disableButton.value = true;
 
-  try {
-    // isPrinting.value = true;
-    // disableButton.value = true;
+  const formdata = {
+    brcode: crmData.branch_code,
+    date_from: crmData.dateFrom.replace(/\//g, '-'),
+    date_to: crmData.dateTo.replace(/\//g, '-'),
+    empid: currentUser.user.EmpId,
+    type: '',
+  };
 
-    const formdata = {
-      brcode: crmData.branch_code,
-      date_from: crmData.dateFrom.replace(/\//g, '-'),
-      date_to: crmData.dateTo.replace(/\//g, '-'),
-      empid: currentUser.user.EmpId,
-      type: '',
-    };
+  const printRequests = [
+    {
+      name: 'CRM Lot',
+      request: () => printFunction(formdata, 'crm-print-1'),
+    },
+    {
+      name: 'CRM Summary',
+      request: () => printFunction(formdata, 'crm-print-3'),
+    },
+    {
+      name: 'EPI Report',
+      request: () => printFunction(formdata, 'crm-epi'),
+    },
+    {
+      name: 'CRM Expansion',
+      request: () => printFunction(formdata, 'crm-expn'),
+    },
+    {
+      name: 'CRM Plan',
+      request: () => printFunction(formdata, 'crm-print-2'),
+    },
+    {
+      name: 'CRM Checker',
+      request: () => printFunction(formdata, 'crm-print-4'),
+    },
+  ];
 
-    const printRequests = [
-      {
-        name: 'CRM Lot',
-        request: printFunction(formdata, 'crm-print-1'),
-      },
-      {
-        name: 'CRM Summary',
-        request: printFunction(formdata, 'crm-print-3'),
-      },
-      {
-        name: 'EPI Report',
-        request: printFunction(formdata, 'crm-epi'),
-      },
-      {
-        name: 'CRM Expansion',
-        request: printFunction(formdata, 'crm-expn'),
-      },
-      {
-        name: 'CRM Checker',
-        request: printFunction(formdata, 'crm-print-4'),
-      },
-      {
-        name: 'CRM Plan',
-        request: printFunction(formdata, 'crm-print-2'),
-      },
-    ];
+  const response = [];
 
-    const responses = await Promise.allSettled(
-      printRequests.map((p) => p.request)
+  pageLoading(true);
+  for (const p of printRequests) {
+    response.push(
+      await Promise.resolve(p.request())
+        .then((v) => ({ status: 1, printout: p.name }))
+        .catch((r) => ({ status: 0, printout: p.name }))
     );
-
-    responses.forEach((response, i) => {
-      if (response.status == 'fulfilled') console.log(`Print ${i} success.`);
-      else console.log(`Print ${response.reason} success.`);
-    });
-
-    // responses.forEach((result, index) => {
-    //   let statusOfPrint = 1;
-    //   const { name } = printRequests[index]; // Get the corresponding print type name
-
-    //   if (result.status === 'fulfilled') {
-    //     const url = result.value.request.responseURL;
-
-    //     if (url) {
-    //       const win = printPopUp(`${name}`, url);
-    //       if (win) {
-    //         win.focus();
-    //       } else {
-    //         statusOfPrint = 2;
-    //         warning(
-    //           'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-    //         );
-    //       }
-    //     } else {
-    //       statusOfPrint = 0;
-    //     }
-    //   } else {
-    //     statusOfPrint = 0;
-    //     // Get the error message from the API response
-    //     const errorMessage =
-    //       result.reason?.response?.data?.message || 'Unknown error occurred';
-    //     console.error(`Print request for ${name} failed:`, result.reason);
-    //     danger(`Failed to fetch ${name}: ${errorMessage}`);
-    //   }
-    //   //
-    //   printStatusDialog.data.push({
-    //     printout: name,
-    //     status: statusOfPrint,
-    //   });
-
-    //   printStatusDialog.show = true;
-    // });
-  } catch (error: any) {
-    // Capture any global errors, including network issues
-    console.error('Error during printing:', error);
-    danger(
-      `An error occurred while fetching print data: ${
-        error.message || 'Unknown error'
-      }`
-    );
-  } finally {
-    disableButton.value = false;
   }
+  pageLoading(false);
 
+  printStatusDialog.data = response;
+  printStatusDialog.show = true;
+  isPrinting.value = false;
+
+  disableButton.value = false;
   loading.value = false;
-  return;
 };
 
 const print = async () => {
@@ -275,8 +232,6 @@ const print = async () => {
       if (!is_valid) {
         return;
       }
-
-      // loading.value = true;
       handlePrint();
     })
     .onCancel(() => {
