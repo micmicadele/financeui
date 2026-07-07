@@ -18,127 +18,132 @@ const { dialog } = toRefs(props);
       </q-card-section>
       <q-card-section class="row items-center">
         <div class="row">
-          <q-select
-            outlined
-            class="col-xs-12 col-md-6 q-px-sm q-pb-md"
-            :options="months"
-            label="Month"
-            v-model="dialog.model.month"
-            option-label="month"
-            option-value="date"
-            emit-value
-            map-options
-            lazy-rules
-            :rules="[(val) => (val && val.length > 0) || `Month is Required`]"
-          />
-
-          <q-select
-            outlined
-            class="col-xs-12 col-md-6 q-px-sm q-pb-m"
-            :options="[
-              { label: +dialog.model.year - 2, value: +dialog.model.year - 2 },
-              { label: +dialog.model.year - 1, value: +dialog.model.year - 1 },
-              { label: +dialog.model.year, value: +dialog.model.year },
-              { label: +dialog.model.year + 1, value: +dialog.model.year + 1 },
-            ]"
-            label="Year"
-            v-model="dialog.model.year"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-          />
-
-          <SelectFilter
-            design="col-xs-12 col-md-6 q-pa-sm"
-            :optionProps="dialog.optionNewBranch"
-            icon="location_on"
-            emit-value
-            map-options
-            :action="dialog.functionBrchange"
-            :single="false"
-            :required="false"
-            :rules="[]"
-          />
-          <SelectFilter
-            design="col-xs-12 col-md-6 q-pa-sm"
-            :optionProps="dialog.optionOrNumber"
-            emit-value
-            map-options
-            :action="dialog.functionOrChange"
-            :single="false"
-            :required="false"
-            :rules="[]"
-            :showicon="false"
-          />
-          <q-input
-            flat
-            outlined
-            label="Tax Month"
-            v-model="dialog.model.tax_month"
-            class="col-xs-12 col-md-6 q-pa-sm"
-          />
           <q-input
             flat
             outlined
             label="TIN"
-            v-model="dialog.model.tin"
+            @blur="dialog.blurTin"
+            v-model="dialog.model.Tin"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Dv Date"
+            v-model="dialog.model.DvDate"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Dv No."
+            v-model="dialog.model.DvNo"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Ref Doc"
+            v-model="dialog.model.RefDoc"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
             flat
             outlined
             label="Registered Name"
-            v-model="dialog.model.registered_name"
+            v-model="dialog.model.RegName"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
             flat
             outlined
-            label="Customer Address"
-            v-model="dialog.model.address1"
+            label="Customer Address 1"
+            v-model="dialog.model.Add1"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
             flat
             outlined
-            label="Gross Sales"
-            v-model="dialog.model.gross_sales"
+            label="Customer Address 2"
+            v-model="dialog.model.Add2"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'WTP'"
             flat
             outlined
-            label="Exempt Sales"
-            v-model="dialog.model.exempt_sales"
+            label="Gross"
+            v-model="dialog.model.Gross"
+            @blur="dialog.computeFunction"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'ITP'"
             flat
             outlined
-            label="Zero Rated Sales"
-            v-model="dialog.model.zero_rated_sales"
+            label="Services"
+            v-model="dialog.model.Services"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'ITP'"
             flat
             outlined
-            label="Tax Sales"
-            v-model="dialog.model.taxable_sales"
+            label="Capital Goods"
+            v-model="dialog.model.Capital"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'ITP'"
             flat
             outlined
-            label="Output Tax"
-            v-model="dialog.model.outputamt"
+            label="Other Capital Goods"
+            v-model="dialog.model.OtherCapital"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
           <q-input
+            v-if="dialog.type == 'ITP'"
             flat
             outlined
-            v-model="dialog.model.gtaxablesales"
-            label="Gross Tax Sales"
+            label="Input Tax"
+            v-model="dialog.model.IntTax"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'ITP'"
+            flat
+            outlined
+            label="Input Tax [from DV]"
+            v-model="dialog.model.IntTaxDv"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'WTP'"
+            flat
+            outlined
+            label="Tax Code"
+            v-model="dialog.model.TaxCode"
+            @blur="dialog.computeFunction"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'WTP'"
+            flat
+            outlined
+            label="Tax Rate"
+            v-model="dialog.model.TaxRate"
+            class="col-xs-12 col-md-6 q-pa-sm"
+          />
+          <q-input
+            v-if="dialog.type == 'WTP'"
+            flat
+            outlined
+            label="Tax Amount"
+            v-model="dialog.model.TaxAmount"
             class="col-xs-12 col-md-6 q-pa-sm"
           />
         </div>

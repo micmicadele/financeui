@@ -9,31 +9,43 @@ import { dmcmCols, miscCols, wTaxCols } from '../constants/iapsColumns';
 import { BranchArray, OptionArray } from 'src/hooks/models';
 import { iaps_misc } from '../constants/options';
 import { useQuasar, SessionStorage } from 'quasar';
+import * as XLSX from 'xlsx';
 import { useNotify } from 'src/hooks/useNotify';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import AddingNewRow from '../components/AddingNewRow.vue';
 const { danger, success, warning } = useNotify();
 const $q = useQuasar();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
 const isLoading = ref(false);
 const filter = ref('');
-const { getReport, printReport, saveIntTax } = useIapsMiscStore();
+const { getReport, printReport, saveIntTax, getTinInfo, getReportDataCsv } =
+  useIapsMiscStore();
 const pagination = ref({
   rowsPerPage: 0,
 });
 const newDataRow = reactive({
-  contNo: '',
-  dvNo: '',
-  refdoc: '',
-  br: '',
-  tin: '',
-  regName: '',
-  add1: '',
-  add2: '',
-  gross: 0,
-  tcode: '',
-  trate: '',
-  tamount: '',
+  Seq: '',
+  ContNo: '',
+  DvNo: '',
+  RefDoc: '',
+  Br: '',
+  Tin: '',
+  uid: '',
+  DvDate: '',
+  Services: 0,
+  Capital: 0,
+  OtherCapital: 0,
+  IntTax: 0,
+  IntTaxDv: 0,
+  RegName: '',
+  Add1: '',
+  Add2: '',
+  Gross: 0,
+  TaxCode: '',
+  TaxRate: '',
+  TaxAmount: 0,
+  isDeleted: 0,
 });
 const iapsData = reactive({
   branch_code: '',
@@ -51,6 +63,7 @@ const iapsData = reactive({
   totalCapital: 0,
   totalOtherCap: 0,
   totalInput: 0,
+  totalInputDv: 0,
 });
 const optionBranch = reactive({
   label: 'Branch',
@@ -106,13 +119,23 @@ const confirmAction = (action: string) => {
 
   switch (action) {
     case 'extraction':
-      msg = 'extract ' + iapsData.rpType.type + ' ? ';
+      msg = 'extract ' + iapsData.rpType + ' ? ';
       break;
     case 'print':
-      msg = 'print ' + iapsData.rpType.type + ' ? ';
+      msg = 'print ' + iapsData.rpType + ' ? ';
       break;
     case 'save':
-      msg = 'save ' + iapsData.rpType.type + ' ? ';
+      msg = 'save ' + iapsData.rpType + ' ? ';
+      break;
+    case 'addEntry':
+      if (iapsData.rpType == 'ITP') {
+        msg = 'add new Input Tax Entry?';
+      } else {
+        msg = 'add new W/Tax Entry?';
+      }
+      break;
+    case 'csv':
+      msg = 'download csv file of ' + iapsData.rpType + '? ';
       break;
   }
   $q.dialog({
@@ -145,6 +168,17 @@ const confirmAction = (action: string) => {
         case 'save':
           saveTable();
           break;
+        case 'addEntry':
+          iapsData.CloneData.push(newDataRow);
+          iapsData.row_datas = iapsData.CloneData.filter(
+            (ordata) => Number(ordata.isDeleted) == 0
+          );
+          computeForTotals();
+          isLoading.value = false;
+          break;
+        case 'csv':
+          handleExcelDownload();
+          break;
       }
     })
     .onCancel(() => {
@@ -164,25 +198,29 @@ const view = async () => {
     const response = await getReport(formData);
 
     if (iapsData.rpType == 'ITP') {
-      if (response.Posted == 1) {
-        danger(`${response.data.message}`);
+      if (response.Posted == 1 && response.success == false) {
+        danger(`${response.message}`);
+        isLoading.value = false;
         return;
       }
-      iapsData.CloneData = response.Rows;
+
       iapsData.totalServices = response.Services;
       iapsData.totalCapital = response.Capital;
       iapsData.totalOtherCap = response.OtherCap;
       iapsData.totalInput = response.InputTax;
     }
     if (iapsData.rpType == 'WTP') {
-      if (response.Posted == 1) {
-        danger(`${response.data.message}`);
+      if (response.Posted == 1 && response.success == false) {
+        danger(`${response.message}`);
+        isLoading.value = false;
+
         return;
       }
-      iapsData.CloneData = response.Rows;
+
       iapsData.totalGross = response.TotalGross;
       iapsData.totalTaxAmount = response.TotalWtax;
     }
+    iapsData.CloneData = response.Rows;
     iapsData.row_datas = response.Rows;
 
     setColumns();
@@ -234,58 +272,116 @@ const handleGeneratePrint = async () => {
 const recomputeRow = (
   label: string,
   seq: string,
-  dvnum: string,
+  uid: string,
   newAmount: number
 ) => {
   switch (label) {
     case 'services':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, services: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Services: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, services: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Services: newAmount }
           : item
       );
       break;
     case 'capitalgoods':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, capitalgoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Capital: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, capitalgoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, Capital: newAmount }
           : item
       );
       break;
     case 'othergoods':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, othergoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, OtherCapital: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, othergoods: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, OtherCapital: newAmount }
           : item
       );
       break;
     case 'intTax':
       iapsData.row_datas = iapsData.row_datas.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, intTax: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, IntTax: newAmount }
           : item
       );
       iapsData.CloneData = iapsData.CloneData.map((item) =>
-        item.dvdisp == dvnum && item.seq == seq
-          ? { ...item, intTax: newAmount }
+        item.uid == uid && item.Seq == seq
+          ? { ...item, IntTax: newAmount }
           : item
       );
       break;
+  }
+  computeForTotals();
+};
+
+const computeForTotals = () => {
+  if (iapsData.rpType == 'WTP') {
+    const computeGross = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.Gross || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeTaxAmount = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.TaxAmount || 0).replace(/,/g, ''));
+      }, 0);
+    });
+
+    iapsData.totalGross = Intl.NumberFormat().format(computeGross.value);
+    iapsData.totalTaxAmount = Intl.NumberFormat().format(
+      computeTaxAmount.value
+    );
+  }
+  if (iapsData.rpType == 'ITP') {
+    const computeServices = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.Services || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeCapital = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.Capital || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeOtherCapital = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return (
+          sum + parseFloat(String(row.OtherCapital || 0).replace(/,/g, ''))
+        );
+      }, 0);
+    });
+    const computeInputTax = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.IntTax || 0).replace(/,/g, ''));
+      }, 0);
+    });
+    const computeInputTaxDv = computed(() => {
+      return iapsData.row_datas.reduce((sum, row) => {
+        return sum + parseFloat(String(row.IntTaxDv || 0).replace(/,/g, ''));
+      }, 0);
+    });
+
+    iapsData.totalServices = Intl.NumberFormat().format(computeServices.value);
+    iapsData.totalCapital = Intl.NumberFormat().format(computeCapital.value);
+    iapsData.totalOtherCap = Intl.NumberFormat().format(
+      computeOtherCapital.value
+    );
+    iapsData.totalInput = Intl.NumberFormat().format(computeInputTax.value);
+    iapsData.totalInputDv = Intl.NumberFormat().format(computeInputTaxDv.value);
   }
 };
 const recompWtax = (
@@ -295,7 +391,7 @@ const recompWtax = (
   uid: string,
   newAmount: number
 ) => {
-  const newrate = 0;
+  let newrate = 0;
   if (label == 'gross') {
     let computeVal = parseFloat(newAmount.replace(/,/g, '')) * (trate / 100);
     computeVal = Intl.NumberFormat().format(
@@ -315,21 +411,7 @@ const recompWtax = (
         ? { ...item, Gross: newAmount, TaxAmount: computeVal }
         : item
     );
-    const computeGross = computed(() => {
-      return iapsData.row_datas.reduce((sum, row) => {
-        return sum + parseFloat(String(row.Gross || 0).replace(/,/g, ''));
-      }, 0);
-    });
-    const computeTaxAmount = computed(() => {
-      return iapsData.row_datas.reduce((sum, row) => {
-        return sum + parseFloat(String(row.TaxAmount || 0).replace(/,/g, ''));
-      }, 0);
-    });
-
-    iapsData.totalGross = Intl.NumberFormat().format(computeGross.value);
-    iapsData.totalTaxAmount = Intl.NumberFormat().format(
-      computeTaxAmount.value
-    );
+    computeForTotals();
   }
   if (label == 'tcode') {
     switch (newAmount) {
@@ -364,18 +446,31 @@ const recompWtax = (
         newrate = 2;
         break;
     }
-    const computeVal = newAmount * (newrate / 100);
+    const dataTax = iapsData.row_datas.filter((taxData) => taxData.uid == uid);
+    const computeVal =
+      parseFloat(dataTax[0].Gross.replace(/,/g, '')) * (newrate / 100);
     iapsData.row_datas = iapsData.row_datas.map((item) =>
       item.uid == uid && item.Seq == seq
-        ? { ...item, TaxAmount: computeVal }
+        ? {
+            ...item,
+            TaxAmount: computeVal,
+            TaxRate: newrate,
+            TaxCode: newAmount,
+          }
         : item
     );
     iapsData.CloneData = iapsData.CloneData.map((item) =>
       item.uid == uid && item.Seq == seq
-        ? { ...item, TaxAmount: computeVal }
+        ? {
+            ...item,
+            TaxAmount: computeVal,
+            TaxRate: newrate,
+            TaxCode: newAmount,
+          }
         : item
     );
   }
+  computeForTotals();
 };
 const saveTable = async () => {
   isLoading.value = true;
@@ -384,6 +479,7 @@ const saveTable = async () => {
     brcode: iapsData.brcode,
     dateFrom: iapsData.dateFrom,
     dateTo: iapsData.dateTo,
+    type: iapsData.rpType,
   };
 
   try {
@@ -400,10 +496,46 @@ const saveTable = async () => {
     danger(`${error.response.data.message}`);
   }
 };
-const removeRow = async (seq: string, dv: string) => {
-  console.log('s');
-};
 
+function rowsFromColumns(columns, rows) {
+  return rows.map((row) => {
+    const obj = {};
+
+    columns.forEach((col) => {
+      obj[col.label] =
+        typeof col.field === 'function' ? col.field(row) : row[col.field];
+    });
+
+    return obj;
+  });
+}
+const handleExcelDownload = async () => {
+  const formData = {
+    dateFrom: iapsData.dateFrom,
+    dateTo: iapsData.dateTo,
+    brcode: iapsData.brcode,
+    rpType: iapsData.rpType,
+  };
+  iapsData.columns = [];
+  const response = await getReportDataCsv(formData);
+  const wb = XLSX.utils.book_new();
+  if (response.success == true) {
+    setColumns();
+    // Sheet 1
+    const sheet1Data = rowsFromColumns(iapsData.columns, response.Rows);
+    const ws1 = XLSX.utils.json_to_sheet(sheet1Data);
+    XLSX.utils.book_append_sheet(wb, ws1, iapsData.rpType);
+  } else {
+    danger(`${response.message}`);
+    isLoading.value = false;
+    return;
+  }
+
+  // Export
+  XLSX.writeFile(wb, iapsData.rpType + '.xlsx');
+
+  isLoading.value = false;
+};
 watch(
   () => iapsData.dateFrom,
   (newDate) => {
@@ -424,36 +556,123 @@ watch(
   }
 );
 const saveNewEntry = async () => {
-  const existingInTable = rows.value.filter((row) =>
-    newDataRow.tin.includes(row.tin)
-  ); //Check if the contracnumbet is already in the table
-
-  if (existingInTable.length > 0) {
-    $q.notify({
-      type: 'warning',
-      message: 'This OR Number with brcode is already in the Table',
-    });
-    return;
-  }
-
   confirmAction('addEntry');
+};
+const addRow = () => {
+  const last = iapsData.row_datas[iapsData.row_datas.length - 1];
+  console.log(last.Seq);
+  newDataRow.uid = parseInt(last.uid) + 1;
+  newDataRow.Seq = parseInt(last.Seq) + 1;
+  newDataRow.ContNo = '';
+  newDataRow.DvNo = 'Q-' + (parseInt(last.Seq) + 1);
+  newDataRow.RefDoc = 'Q-' + (parseInt(last.Seq) + 1);
+  newDataRow.Br = iapsData.brcode;
+  newDataRow.DvDate = '';
+  newDataRow.Tin = '';
+  newDataRow.RegName = '';
+  newDataRow.Add1 = '';
+  newDataRow.Add2 = '';
+  newDataRow.Gross = 0;
+  newDataRow.TaxCode = '';
+  newDataRow.TaxRate = '';
+  newDataRow.TaxAmount = 0;
+  modalDialogProps.type = iapsData.rpType;
+  modalDialogProps.title = 'Add New Tax Entry';
+  modalDialogProps.show = true;
+};
+const getInfo = async () => {
+  const formData = {
+    tin: newDataRow.Tin,
+  };
+
+  const response = await getTinInfo(formData);
+  if (response.success == true) {
+    newDataRow.RegName = response.Info.RegName;
+    newDataRow.Add1 = response.Info.Address1;
+    newDataRow.Add2 = response.Info.Address2;
+    success(response.message);
+  } else {
+    danger(response.message);
+  }
+};
+const removeRow = (seq: string, uid: string) => {
+  $q.dialog({
+    title: 'Confirm',
+    message: 'Would you like to remove this WTax?',
+    persistent: true,
+    ok: {
+      label: 'Yes',
+      color: 'primary',
+    },
+    cancel: {
+      label: 'No',
+      color: 'negative',
+    },
+  })
+    .onOk(() => {
+      iapsData.row_datas = iapsData.row_datas.map((item) =>
+        item.Seq == seq && item.uid == uid ? { ...item, isDeleted: 1 } : item
+      );
+
+      iapsData.CloneData = iapsData.CloneData.map((item) =>
+        item.Seq == seq && item.uid == uid ? { ...item, isDeleted: 1 } : item
+      );
+      iapsData.row_datas = iapsData.row_datas.filter(
+        (ordata) => Number(ordata.isDeleted) == 0
+      );
+      computeForTotals();
+    })
+    .onCancel(() => {
+      console.log('cancelled');
+    });
+};
+const computeGrTx = async () => {
+  let trate = 0;
+  const gros = parseFloat(String(newDataRow.Gross || 0).replace(/,/g, ''));
+  switch (newDataRow.TaxCode) {
+    case 'WC100':
+      trate = 5;
+      break;
+    case 'WI120':
+      trate = 2;
+      break;
+    case 'WC120':
+      trate = 2;
+      break;
+    case 'WI140':
+      trate = 10;
+      break;
+    case 'WC158':
+      trate = 1;
+      break;
+    case 'WI158':
+      trate = 1;
+      break;
+    case 'WC160':
+      trate = 2;
+      break;
+    default:
+      trate = 5;
+      break;
+  }
+  newDataRow.Gross = Intl.NumberFormat().format(gros);
+  newDataRow.TaxRate = trate;
+  newDataRow.TaxAmount = Intl.NumberFormat().format(gros * (trate / 100));
 };
 const modalDialogProps = reactive({
   title: 'Add New Reconciliation Entry',
   show: false,
   model: newDataRow,
+  type: iapsData.rpType,
+  blurTin: getInfo,
+  computeFunction: computeGrTx,
   key: '',
   action: saveNewEntry, // Specify the type explicitly
-  optionNewBranch: optiontableBranch,
-  optionOrNumber: optiontableOrNumber,
-
-  functionBrchange: handleBrCodeOnChange,
-  functionOrChange: handleOrChange,
 });
 </script>
 <template>
   <PageWrapper>
-    <AddingNewReconciliation :dialog="modalDialogProps" />
+    <AddingNewRow :dialog="modalDialogProps" />
 
     <PageContainer>
       <CardContainer>
@@ -479,6 +698,7 @@ const modalDialogProps = reactive({
             class="col-xs-12 col-md-3 q-px-sm"
             outlined
             readonly
+            :loading="isLoading"
             use-input
             fill-input
             v-model="iapsData.dateFrom"
@@ -506,6 +726,7 @@ const modalDialogProps = reactive({
             readonly
             use-input
             fill-input
+            :loading="isLoading"
             v-model="iapsData.dateTo"
             label="Date To"
           >
@@ -531,7 +752,26 @@ const modalDialogProps = reactive({
             <q-btn-group push>
               <q-btn
                 push
+                label="Print"
+                :loading="isLoading"
+                color="secondary"
+                icon="print"
+                @click="confirmAction('print')"
+              >
+              </q-btn>
+              <q-btn
+                push
+                label="CSV"
+                :loading="isLoading"
+                color="primary"
+                icon="article"
+                @click="confirmAction('csv')"
+              >
+              </q-btn>
+              <q-btn
+                push
                 label="Extract"
+                :loading="isLoading"
                 color="green"
                 icon="keyboard_return"
                 @click="confirmAction('extraction')"
@@ -545,11 +785,9 @@ const modalDialogProps = reactive({
         v-if="iapsData.row_datas.length > 0"
         :rows="iapsData.row_datas"
         :columns="iapsData.columns"
-        style="height: 600px"
         binary-state-sort
         no-data-label="No Data Available"
         :filter="filter"
-        virtual-scroll
         v-model:pagination="pagination"
         :loading="isLoading"
         :rows-per-page-options="[0]"
@@ -631,12 +869,12 @@ const modalDialogProps = reactive({
             />
           </q-td>
         </template>
-        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-tin="props">
+        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-Tin="props">
           <q-td>
             <q-input
               outlined
               style="width: 150px"
-              v-model="props.row.tin"
+              v-model="props.row.Tin"
               input-class="text-left"
               step="any"
               dense
@@ -646,13 +884,13 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-registered_name="props"
+          v-slot:body-cell-RegName="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 300px"
-              v-model="props.row.registered_name"
+              v-model="props.row.RegName"
               input-class="text-left"
               step="any"
               dense
@@ -660,15 +898,12 @@ const modalDialogProps = reactive({
             />
           </q-td>
         </template>
-        <template
-          v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-address1="props"
-        >
+        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-Add1="props">
           <q-td>
             <q-input
               outlined
               style="width: 300px"
-              v-model="props.row.address1"
+              v-model="props.row.Add1"
               input-class="text-left"
               step="any"
               dense
@@ -676,15 +911,12 @@ const modalDialogProps = reactive({
             />
           </q-td>
         </template>
-        <template
-          v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-address2="props"
-        >
+        <template v-if="iapsData.rpType == 'ITP'" v-slot:body-cell-Add2="props">
           <q-td>
             <q-input
               outlined
               style="width: 300px"
-              v-model="props.row.address2"
+              v-model="props.row.Add2"
               input-class="text-left"
               step="any"
               dense
@@ -694,20 +926,20 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-gtservpurchase="props"
+          v-slot:body-cell-Services="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.gtservpurchase"
+              v-model="props.row.Services"
               input-class="text-right"
               @blur="
                 recomputeRow(
                   'services',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.gtservpurchase
+                  props.row.Seq,
+                  props.row.uid,
+                  props.row.Services
                 )
               "
               step="any"
@@ -718,21 +950,21 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-gtcappurchase="props"
+          v-slot:body-cell-Capital="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.gtcappurchase"
+              v-model="props.row.Capital"
               input-class="text-right"
               step="any"
               @blur="
                 recomputeRow(
                   'capitalgoods',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.gtcappurchase
+                  props.row.Seq,
+                  props.row.uid,
+                  props.row.Capital
                 )
               "
               dense
@@ -742,21 +974,21 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-gtothpurchase="props"
+          v-slot:body-cell-OtherCapital="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.gtothpurchase"
+              v-model="props.row.OtherCapital"
               input-class="text-right"
               step="any"
               @blur="
                 recomputeRow(
                   'othergoods',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.gtothpurchase
+                  props.row.Seq,
+                  props.row.uid,
+                  props.row.OtherCapital
                 )
               "
               dense
@@ -766,21 +998,21 @@ const modalDialogProps = reactive({
         </template>
         <template
           v-if="iapsData.rpType == 'ITP'"
-          v-slot:body-cell-inputamt="props"
+          v-slot:body-cell-IntTax="props"
         >
           <q-td>
             <q-input
               outlined
               style="width: 100px"
-              v-model="props.row.inputamt"
+              v-model="props.row.IntTax"
               input-class="text-right"
               step="any"
               @blur="
                 recomputeRow(
                   'intTax',
-                  props.row.seq_no,
-                  props.row.dvnumber,
-                  props.row.inputamt
+                  props.row.Seq,
+                  props.row.uid,
+                  props.row.IntTax
                 )
               "
               dense
@@ -790,21 +1022,51 @@ const modalDialogProps = reactive({
         </template>
 
         <template
-          v-if="iapsData.rpType == 'ITP'"
+          v-if="iapsData.rpType == 'ITP' || iapsData.rpType == 'WTP'"
           v-slot:body-cell-action="props"
         >
           <q-btn
+            v-if="iapsData.rpType == 'ITP'"
             round
             flat
             color="red-6"
             icon="delete"
-            @click="removeRow(props.row.seq, props.row.dvdisp)"
+            @click="removeRow(props.row.Seq, props.row.uid)"
+          />
+          <q-btn
+            v-if="iapsData.rpType == 'WTP'"
+            round
+            flat
+            color="red-6"
+            icon="delete"
+            @click="removeRow(props.row.Seq, props.row.uid)"
           />
         </template>
         <template
           v-if="iapsData.rpType == 'ITP' || iapsData.rpType == 'WTP'"
           v-slot:bottom
         >
+          <div class="row">
+            <q-btn
+              push
+              class="q-mx-md q-my-md"
+              label="Add"
+              icon="add"
+              :loading="isLoading"
+              color="green"
+              @click="addRow"
+            />
+            <q-btn
+              push
+              class="q-mx-md q-my-md"
+              label="Save"
+              :loading="isLoading"
+              icon="save"
+              color="positive"
+              @click="confirmAction('save')"
+            />
+          </div>
+          <q-space />
           <div class="row">
             <q-input
               v-if="iapsData.rpType == 'ITP'"
@@ -871,23 +1133,6 @@ const modalDialogProps = reactive({
               style="width: 200px"
               input-class="text-right"
               v-model="iapsData.totalTaxAmount"
-            />
-          </div>
-          <div class="row">
-            <q-btn
-              push
-              class="q-mx-md q-my-md"
-              label="Add"
-              icon="add"
-              color="green"
-            />
-            <q-btn
-              push
-              class="q-mx-md q-my-md"
-              label="Save"
-              icon="save"
-              color="positive"
-              @click="confirmAction('save')"
             />
           </div>
         </template>
