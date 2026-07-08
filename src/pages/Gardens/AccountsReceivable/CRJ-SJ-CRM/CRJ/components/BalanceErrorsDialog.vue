@@ -25,7 +25,7 @@ const props = defineProps({
   brcode: { type: String, required: true },
 });
 
-const { dialogRef, dialogRefProps, onDialogOK } = useDialogPluginComponent();
+const { dialogRef, onDialogHide, onDialogOK } = useDialogPluginComponent();
 const $q = useQuasar();
 const crjStore = useCRJStore();
 
@@ -125,7 +125,7 @@ const close = () => {
 </script>
 
 <template>
-  <q-dialog ref="dialogRef" v-bind="dialogRefProps" persistent>
+  <q-dialog ref="dialogRef" persistent @hide="onDialogHide">
     <q-card style="width: 900px; max-width: 95vw">
       <q-card-section>
         <div class="text-h6 text-negative">
