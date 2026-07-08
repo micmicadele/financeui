@@ -12,6 +12,15 @@ const useIapsMiscStore = defineStore(storeName, () => {
     return response.data;
   };
 
+  const getReportDataCsv = async (formData: { [key: string]: any }) => {
+    const response = await api.post(
+      `reports-miscellaneous/iaps-reports/csv/${formData.rpType}`,
+      formData
+    );
+
+    return response.data;
+  };
+
   const printReport = async (formData: { [key: string]: any }) => {
     const response = await api.post(
       `reports-miscellaneous/iaps-reports/print/${formData.rpType}`,
@@ -27,17 +36,26 @@ const useIapsMiscStore = defineStore(storeName, () => {
     return response;
   };
 
-  const saveIntTax = async (formData: object) => {
+  const saveIntTax = async (formData: { [key: string]: any }) => {
     const response = await api.post(
-      'reports-miscellaneous/iaps-reports/save/ITP',
+      `reports-miscellaneous/iaps-reports/save/${formData.type}`,
       formData
     );
     return response;
   };
 
+  const getTinInfo = async (formData: { [key: string]: any }) => {
+    const response = await api.post(
+      'reports-miscellaneous/iaps-reports/getinfo/prooflist',
+      formData
+    );
+    return response.data;
+  };
 
   return {
+    getTinInfo,
     getReport,
+    getReportDataCsv,
     saveIntTax,
     printReport,
   };

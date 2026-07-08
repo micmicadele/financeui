@@ -12,10 +12,9 @@ const { dialog } = toRefs(props);
 <template>
   <!--Confirmation Dialog-->
   <q-dialog v-model="dialog.show" fullWidth persistent>
-    <q-card>
+    <q-card style="max-width: 560px !important; min-width: 400px">
       <q-card-section align="center">
-        <q-avatar :icon="dialog.icon" color="green" text-color="white" />
-        <span class="q-ml-sm">{{ dialog.title }}</span>
+        <span class="text-h6">{{ dialog.title }}</span>
       </q-card-section>
 
       <q-card-section>
@@ -25,6 +24,8 @@ const { dialog } = toRefs(props);
           :rows="dialog.data"
           :columns="columns"
           row-key="id"
+          bordered
+          hide-bottom
           :rows-per-page-options="[0]"
           no-data-label="No Records Available."
         >
