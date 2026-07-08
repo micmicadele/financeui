@@ -39,7 +39,7 @@ export const crjsjcrm: { routes: any[] } = {
       },
       component: () =>
         import(
-          'pages/Gardens/AccountsReceivable/CRJ-SJ-CRM/CRJ/CashReceiptJournal.vue'
+          'pages/Gardens/AccountsReceivable/CRJ-SJ-CRM/CRJ/CashReceiptsJournal.vue'
         ),
     },
 
