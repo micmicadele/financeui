@@ -66,7 +66,8 @@ const useAuthStore = defineStore(storeName, () => {
     } = {}
   ) => {
     const program = options.program ?? 'finance';
-    const company = options.company ?? SessionStorage.getItem('company') ?? 'EGMPC';
+    const company =
+      options.company ?? SessionStorage.getItem('company') ?? 'EGMPC';
 
     const response = await api.post('/menu/user', {
       empid: empid,
@@ -105,9 +106,7 @@ const useAuthStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getBranchesForCompany = async (
-    company: string | null | undefined
-  ) => {
+  const getBranchesForCompany = async (company: string | null | undefined) => {
     const response = await api.get(`/utilities/libraries/branches/${company}`);
     const { data } = response;
     if (data.length > 0) {
