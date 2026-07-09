@@ -13,12 +13,11 @@ export const companies = [
     color: '#21ba45',
     disabled: false,
   },
-
   {
     name: 'Eternal Chapels',
     logo: CHAPELSIcon,
     value: 'CHAPELS',
-    color: '#21ba45',
+    color: '#157fd6',
     disabled: true,
   },
   {

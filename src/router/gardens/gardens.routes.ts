@@ -1,9 +1,9 @@
 import { advances } from './accounts-receivables/advances-to-oe/advances-to-oe.routes';
 import { crjsjcrm } from './accounts-receivables/crj-sj-crm/crj-sj-crm.routes';
 import { print_routes } from './financial-statements/print/financial-statement.routes';
-import { iaps_routes } from './reports-miscellaneous/reports-miscellaneous.routes';
 import { audit } from './central-services/audit.routes';
-import { bac_routes } from './budget-compliance/budget-compliance.routes';
+import { library_routes } from './libraries/libraries-routes.routes';
+
 export const gardens: { routes: any[] } = {
   routes: [
     {
@@ -50,15 +50,11 @@ export const gardens: { routes: any[] } = {
           ...route,
           path: `central-services${route.path}`,
         })) ?? []),
-        // budget and compliance
-        ...(bac_routes.routes?.map((route: any) => ({
+
+        //libraries
+        ...(library_routes.routes?.map((route: any) => ({
           ...route,
-          path: `budget-compliance${route.path}`,
-        })) ?? []),
-        // Reports Miscellaneous
-        ...(iaps_routes.routes?.map((route: any) => ({
-          ...route,
-          path: `financial-statements${route.path}`,
+          path: `libraries${route.path}`,
         })) ?? []),
       ],
     },
