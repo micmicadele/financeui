@@ -55,5 +55,18 @@ export const library_routes: { routes: object[] } = {
       component: () =>
         import('src/pages/Gardens/Libraries/GPRDevCost/GPRPage.vue'),
     },
+    {
+      path: '/gpr-dev-cost-add',
+      name: 'finance-route-libraries-gpr-add-page',
+      meta: {
+        requiresAuth: true,
+        show: false,
+        NavCode: '500-02',
+        menu_creator_show: false,
+        title: 'GPR | Dev Cost Entry',
+      },
+      component: () =>
+        import('src/pages/Gardens/Libraries/GPRDevCost/GPRAdd.vue'),
+    },
   ],
 };

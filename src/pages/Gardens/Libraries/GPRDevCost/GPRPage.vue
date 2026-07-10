@@ -1,121 +1,142 @@
 <script setup lang="ts">
 import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
-import CardContainer from 'src/components/CardContainer.vue';
-import ConfirmDialog from 'src/components/ConfirmDialog.vue';
-import { ref, onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { BranchArray, ICurrentUser } from 'src/hooks/models';
+import { ICurrentUser } from 'src/hooks/models';
 import { SessionStorage, useQuasar } from 'quasar';
-import BranchAdvancesTypeDate from 'src/components/Advances/BranchAdvancesTypeDate.vue';
-import useForwardedBalanceStore from 'src/stores/gardens/AccountsReceivable/ForwardedBalance/forwarded-balance';
 import { useNotify } from 'src/hooks/useNotify';
+import { useCOAStore } from 'src/stores/gardens/Libraries/coa-store';
+import { useLibraryStore } from 'src/stores/libraries/libraries-store';
+import { AxiosResponse } from 'axios';
+import { coa_columns } from './constants/columns';
+import { redirect } from './constants/route-names';
 
 const $q = useQuasar();
 const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
+const link = redirect();
+const coaStore = useCOAStore();
+const libraryStore = useLibraryStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
-type ActionsFunction = () => boolean | string | object | any | undefined;
 
-const forwardedBalance = useForwardedBalanceStore();
-const loading = ref<boolean>(true);
+interface options {
+  company: string;
+  mydb: string;
+}
 
-const confirmDialogProps = reactive({
-  title: '',
-  show: false,
-  action: null as ActionsFunction | null | any, // Specify the type explicit  ly
-  icon: '',
+const formData = reactive({
+  mydb: '',
+  UserID: currentUser?.user?.EmpId,
 });
 
-const advancesData = reactive({
-  branch_code: '',
-  type: '',
-  month: '',
-  year: new Date().getFullYear(),
+const utilities = reactive({
+  loading: false,
+  filter: '',
+  rows: [],
+  companies: {
+    main: [] as options[],
+    dump: [] as options[],
+  },
 });
 
-const getData = async () => {
-  const response = await authStore.getBranchAccess(
-    currentUser.user.EmpId,
-    company
+//
+const getUtilities = async () => {
+  const response: AxiosResponse<options[]> = await libraryStore.fetchAll(
+    'companies'
   );
 
-  optionBranch.options = optionBranch.optionClone = response;
+  const data = (response?.data ?? []) as options[];
 
-  loading.value = false;
-  return;
+  utilities.companies.main = data;
+  utilities.companies.dump = data;
 };
 
-onMounted(async () => {
-  await getData();
-});
+//get data
+const getDetails = async () => {
+  if (formData.mydb == '') {
+    return;
+  }
+
+  const response = await coaStore.extractCOAList(formData);
+
+  utilities.rows = response;
+};
 
 watch(
-  () => loading.value,
-  (newValue) => {
-    pageLoading(newValue);
+  () => formData.mydb,
+  async (newVal) => {
+    if (!newVal) return;
+    await getDetails();
   }
 );
 
-const optionBranch = reactive({
-  label: 'Branch',
-  options: [] as BranchArray[],
-  optionClone: [] as BranchArray[],
-  optionLabel: 'branch_location',
-  optionValue: 'branch_code',
-  key: 'branch_code',
-  model: advancesData,
+onMounted(async () => {
+  await getUtilities();
 });
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
-    <CardContainer>
-      <div class="row">
-        <BranchAdvancesTypeDate
-          :data="advancesData"
-          :optionBranch="optionBranch"
-          :branchLoading="loading"
-        />
-      </div>
-      <div class="q-px-sm" align="right">
-        <q-btn-group push>
-          <q-btn
-            push
-            label="EXTRACT"
-            color="green"
-            icon="system_update_alt"
-            @click="console.log('EXTRACT')"
-          />
-          <q-btn
-            push
-            label="PRINT"
-            color="cyan-7"
-            icon="print"
-            @click="console.log(advancesData)"
-          >
-          </q-btn>
 
-          <q-btn
-            push
-            label="VERIFIED"
-            color="orange-8"
-            icon="task_alt"
-            @click="console.log('VERIFIED')"
-          />
-          <q-btn
-            push
-            label="Deleted Balances"
-            color="red-6"
-            icon="restore_from_trash"
-            @click="console.log('VERIFIED')"
-          />
-        </q-btn-group>
-      </div>
-    </CardContainer>
-
-    <!--Dialogs-->
-    <ConfirmDialog :dialog="confirmDialogProps" />
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="utilities.rows"
+      :columns="coa_columns"
+      :filter="utilities.filter"
+      row-key="accountcode"
+      :rows-per-page-options="[30, 50, 100, 150, 200, utilities.rows?.length]"
+      no-data-label="No Records Available."
+    >
+      <template v-slot:top>
+        <q-btn
+          icon="add"
+          class="col-xs-12 col-md-1"
+          label="New"
+          color="green-7"
+          @click="link.new_page"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New
+          </q-tooltip>
+        </q-btn>
+        <q-space />
+        <q-select
+          use-input
+          outlined
+          dense
+          class="col-xs-12 col-md-2"
+          :options="utilities.companies.main"
+          hide-selected
+          fill-input
+          label="Company"
+          v-model="formData.mydb"
+          option-label="company"
+          option-value="mydb"
+          emit-value
+          map-options
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
+        <q-space />
+        <q-input
+          outlined
+          dense
+          class="q-mr-sm col-xs-12 col-md-2"
+          debounce="300"
+          v-model="utilities.filter"
+          placeholder="Search"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </template>
+    </q-table>
   </PageWrapper>
 </template>

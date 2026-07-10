@@ -44,7 +44,7 @@ const store = async () => {
 
       success(`${response.data.message}`);
 
-      // link.dashboard_page();
+      link.dashboard_page();
     } catch (error) {
       console.log(error);
       danger(`${error?.response.data.message}`);

@@ -92,8 +92,8 @@ onMounted(async () => {
       <template v-slot:top>
         <q-btn
           icon="add"
-          class="col-xs-12 col-md-2"
-          label="New Account"
+          class="col-xs-12 col-md-1"
+          label="New"
           color="green-7"
           @click="link.new_page"
         >
