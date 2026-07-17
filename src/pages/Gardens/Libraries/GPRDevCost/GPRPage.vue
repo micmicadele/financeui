@@ -6,36 +6,37 @@ import useAuthStore from 'src/stores/auth-user/auth-user';
 import { ICurrentUser } from 'src/hooks/models';
 import { SessionStorage, useQuasar } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
-import { useCOAStore } from 'src/stores/gardens/Libraries/coa-store';
-import { useLibraryStore } from 'src/stores/libraries/libraries-store';
+import { useGPRStore } from 'src/stores/gardens/Libraries/gpr-store';
 import { AxiosResponse } from 'axios';
-import { coa_columns } from './constants/columns';
-import { redirect } from './constants/route-names';
+import { gpr_columns } from './constants/columns';
 
 const $q = useQuasar();
 const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
-const link = redirect();
-const coaStore = useCOAStore();
-const libraryStore = useLibraryStore();
+const gprStore = useGPRStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 
 interface options {
-  company: string;
-  mydb: string;
+  branch_code: string;
+  branch_location: string;
 }
 
-const formData = reactive({
-  mydb: '',
+const params = reactive({
+  branch_code: '',
   UserID: currentUser?.user?.EmpId,
 });
+
+const statusMap: object = {
+  0: { label: 'No', color: 'red' },
+  1: { label: 'Yes', color: 'green' },
+};
 
 const utilities = reactive({
   loading: false,
   filter: '',
   rows: [],
-  companies: {
+  branches: {
     main: [] as options[],
     dump: [] as options[],
   },
@@ -43,29 +44,39 @@ const utilities = reactive({
 
 //
 const getUtilities = async () => {
-  const response: AxiosResponse<options[]> = await libraryStore.fetchAll(
-    'companies'
+  const response: AxiosResponse<options[]> = await authStore.getBranchAccess(
+    currentUser.user.EmpId,
+    company
   );
 
-  const data = (response?.data ?? []) as options[];
+  const data = (response ?? []) as options[];
+  console.log(response);
+  utilities.branches.main = data;
+  utilities.branches.dump = data;
+};
 
-  utilities.companies.main = data;
-  utilities.companies.dump = data;
+const filterFn = (val: string, update) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+    utilities.branches.main = utilities.branches.dump.filter(
+      (v) => v['branch_location'].toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
 };
 
 //get data
 const getDetails = async () => {
-  if (formData.mydb == '') {
+  if (params.branch_code == '') {
     return;
   }
 
-  const response = await coaStore.extractCOAList(formData);
+  const response = await gprStore.extractGPRDetails(params);
 
   utilities.rows = response;
 };
 
 watch(
-  () => formData.mydb,
+  () => params.branch_code,
   async (newVal) => {
     if (!newVal) return;
     await getDetails();
@@ -83,7 +94,7 @@ onMounted(async () => {
     <q-table
       :dense="$q.screen.lt.md"
       :rows="utilities.rows"
-      :columns="coa_columns"
+      :columns="gpr_columns"
       :filter="utilities.filter"
       row-key="accountcode"
       :rows-per-page-options="[30, 50, 100, 150, 200, utilities.rows?.length]"
@@ -91,29 +102,31 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
+          v-if="params.branch_code != ''"
           icon="add"
           class="col-xs-12 col-md-1"
           label="New"
           color="green-7"
-          @click="link.new_page"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New
+            Add Data
           </q-tooltip>
         </q-btn>
+
         <q-space />
         <q-select
           use-input
           outlined
           dense
           class="col-xs-12 col-md-2"
-          :options="utilities.companies.main"
+          :options="utilities.branches.main"
           hide-selected
           fill-input
-          label="Company"
-          v-model="formData.mydb"
-          option-label="company"
-          option-value="mydb"
+          label="Branch"
+          @filter="filterFn"
+          v-model="params.branch_code"
+          option-label="branch_location"
+          option-value="branch_code"
           emit-value
           map-options
         >
@@ -136,6 +149,20 @@ onMounted(async () => {
             <q-icon name="search" />
           </template>
         </q-input>
+      </template>
+
+      <template v-slot:body-cell-expansion="props">
+        <q-td>
+          <q-chip
+            size="sm"
+            rounded
+            :color="statusMap[+props.row.expansion]?.color || 'grey'"
+            :label="
+              statusMap[+props.row.expansion]?.label || +props.row.expansion
+            "
+            text-color="white"
+          />
+        </q-td>
       </template>
     </q-table>
   </PageWrapper>

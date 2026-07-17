@@ -1,1 +1,30 @@
+import { defineStore } from 'pinia';
+import { api } from 'src/boot/axios';
+import { useNotify } from 'src/hooks/useNotify';
 
+export const useGPRStore = defineStore('gpr-store', () => {
+  const { pageLoading, success, warning } = useNotify();
+
+  const extractGPRDetails = async (formData: object) => {
+    try {
+      pageLoading(true, 'Please wait, fetching data....');
+
+      const { data } = await api.post(
+        'utilities/libraries/gpr-dev-cost/all',
+        formData
+      );
+      pageLoading(false);
+      if (data?.length > 0) {
+        return data.map((gpr: object, index: number) => ({
+          no: index + 1,
+          ...gpr,
+        }));
+      }
+    } catch (e) {
+      pageLoading(false);
+    }
+
+    return [];
+  };
+  return { extractGPRDetails };
+});
