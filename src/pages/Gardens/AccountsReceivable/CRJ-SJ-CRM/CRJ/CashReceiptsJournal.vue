@@ -226,6 +226,22 @@ async function extractCRJ() {
   }
 }
 
+// RECALCULATE — force a full rebuild (re-extract tables + reset branch cache), then reopen the
+// printouts with force=true so they recompute from the fresh data instead of the print cache.
+async function recalculateCRJ() {
+  const result = await crjStore.recalculateCrj(buildDateRangeParams());
+  if (!result.ok) {
+    danger(result.error);
+    loading.value = false;
+    return;
+  }
+  success('Recalculation complete. Opening fresh reports...');
+  await printCRJ(true);
+  if (result.balanceErrors.length > 0) {
+    showBalanceErrorsDialog(result.balanceErrors);
+  }
+}
+
 async function postCRJ() {
   const result = await crjStore.postCrj(buildPostParams());
   if (result.ok) {
@@ -248,8 +264,8 @@ async function unpostCRJ() {
   loading.value = false;
 }
 
-async function printCRJ() {
-  const result = await crjStore.fetchPrintUrls(buildDateRangeParams());
+async function printCRJ(force = false) {
+  const result = await crjStore.fetchPrintUrls(buildDateRangeParams(), { force });
 
   if (!result.ok) {
     danger(result.error);
@@ -282,7 +298,7 @@ async function excelCRJ() {
   loading.value = false;
 }
 
-type ActionType = 'EXTRACT' | 'PRINT' | 'POST' | 'UNPOST' | 'EXCEL';
+type ActionType = 'EXTRACT' | 'RECALCULATE' | 'PRINT' | 'POST' | 'UNPOST' | 'EXCEL';
 
 const ACTION_CONFIG: Record<
   ActionType,
@@ -292,6 +308,12 @@ const ACTION_CONFIG: Record<
     title: 'Extract Confirmation',
     message: 'Are you sure you want to extract?',
     action: extractCRJ,
+  },
+  RECALCULATE: {
+    title: 'Recalculate Confirmation',
+    message:
+      'This re-extracts the CRJ and regenerates all reports from scratch (ignores cached data). Continue?',
+    action: recalculateCRJ,
   },
   PRINT: {
     title: 'Print Confirmation',
@@ -344,13 +366,20 @@ function confirmAction(actionType: ActionType) {
 
         <div class="col-12 q-px-sm" align="right">
           <q-btn-group push>
-            <q-btn
+            <!--<q-btn
               push
               label="EXTRACT"
               color="white-7"
               class="text-black"
               icon="eject"
               @click="confirmAction('EXTRACT')"
+            />-->
+            <q-btn
+              push
+              label="RECALCULATE"
+              color="deep-orange-7"
+              icon="calculate"
+              @click="confirmAction('RECALCULATE')"
             />
             <q-btn
               push
@@ -359,7 +388,7 @@ function confirmAction(actionType: ActionType) {
               icon="print"
               @click="confirmAction('PRINT')"
             />
-            <q-btn
+            <!--<q-btn
               push
               label="POST"
               color="green-7"
@@ -372,7 +401,7 @@ function confirmAction(actionType: ActionType) {
               color="red-7"
               icon="history"
               @click="confirmAction('UNPOST')"
-            />
+            />-->
             <q-btn
               push
               label="EXCEL"
@@ -387,7 +416,7 @@ function confirmAction(actionType: ActionType) {
     </CardContainer>
 
     <!-- Lookup OR Detail -->
-    <CardContainer class="q-mt-sm">
+    <!--<CardContainer class="q-mt-sm">
       <div class="text-subtitle2 q-pa-sm q-pb-xs">Lookup OR Detail</div>
       <div class="row q-pa-sm q-gutter-sm items-end">
         <q-input
@@ -420,7 +449,7 @@ function confirmAction(actionType: ActionType) {
       <div v-if="orDetail.error" class="q-pa-sm text-negative text-caption">
         {{ orDetail.error }}
       </div>
-    </CardContainer>
+    </CardContainer>-->
 
     <!-- Posted OR dates table -->
     <q-table

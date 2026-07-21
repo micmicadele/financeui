@@ -236,14 +236,18 @@ const useCRJStore = defineStore(storeName, () => {
   }
 
   async function fetchPrintUrls(
-    params: CrjPrintParams
+    params: CrjPrintParams,
+    options: { force?: boolean } = {}
   ): Promise<Result<PrintTarget[]>> {
     const defs = getPrintEndpointDefs(params.brcode);
+    // force=true (RECALCULATE) tells each crjprint* endpoint to bypass its cached PDF/view-data
+    // and recompute from the freshly re-extracted tables.
     const baseBody = {
       company_code: userBrcode ?? 'xxx',
       brcode: params.brcode,
       start_period: params.dateFrom,
       end_period: params.dateTo,
+      ...(options.force ? { force: true } : {}),
     };
 
     const settled = await Promise.allSettled(
@@ -279,10 +283,15 @@ const useCRJStore = defineStore(storeName, () => {
     return { ok: true, data: succeeded };
   }
 
-  async function extractCrj(params: CrjPrintParams): Promise<ExtractResult> {
+  // Shared body for /extract and /recalculate — both rebuild the fin_tbl_crj* tables for the
+  // period and return the same { new_contracts, balance_errors } payload.
+  async function runExtractRequest(
+    endpoint: string,
+    params: CrjPrintParams
+  ): Promise<ExtractResult> {
     try {
       const { month, year } = deriveMonthYear(params.dateFrom);
-      const { data } = await api.post('accounts-receivable/crj/extract', {
+      const { data } = await api.post(endpoint, {
         brcode: params.brcode,
         month,
         year,
@@ -295,6 +304,17 @@ const useCRJStore = defineStore(storeName, () => {
     } catch (err) {
       return { ok: false, error: await extractErrorMessage(err) };
     }
+  }
+
+  function extractCrj(params: CrjPrintParams): Promise<ExtractResult> {
+    return runExtractRequest('accounts-receivable/crj/extract', params);
+  }
+
+  // RECALCULATE — force a full rebuild: re-extract the tables + reset the branch cache server-side.
+  // Callers must follow up with fetchPrintUrls(params, { force: true }) so the printouts recompute
+  // from the fresh data instead of serving the per-print PDF/view-data cache.
+  function recalculateCrj(params: CrjPrintParams): Promise<ExtractResult> {
+    return runExtractRequest('accounts-receivable/crj/recalculate', params);
   }
 
   async function postCrj(params: CrjPeriodParams): Promise<Result<string>> {
@@ -419,6 +439,7 @@ const useCRJStore = defineStore(storeName, () => {
   return {
     fetchPrintUrls,
     extractCrj,
+    recalculateCrj,
     postCrj,
     unpostCrj,
     recalibrateOr,
