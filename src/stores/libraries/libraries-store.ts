@@ -23,5 +23,20 @@ export const useLibraryStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { fetchAll, findData, fetchBranchAccess };
+  const fetchAdvancesLedgerList = async () => {
+    const response = await api.get(
+      '/accounts-receivable/advances-to-oe/advances-ledger-names'
+    );
+
+    const { data } = response;
+    if (data.length > 0) {
+      const result = data.map((ee: object) => ({
+        ...ee,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  return { fetchAll, findData, fetchBranchAccess, fetchAdvancesLedgerList };
 });

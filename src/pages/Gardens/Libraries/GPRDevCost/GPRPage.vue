@@ -9,12 +9,15 @@ import { useNotify } from 'src/hooks/useNotify';
 import { useGPRStore } from 'src/stores/gardens/Libraries/gpr-store';
 import { AxiosResponse } from 'axios';
 import { gpr_columns } from './constants/columns';
+import GPRAddDialog from './components/GPRAddDialog.vue';
+import moment from 'moment';
 
 const $q = useQuasar();
 const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const gprStore = useGPRStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
+type ActionsFunction = () => boolean | string | object | any | undefined;
 const company = SessionStorage.getItem('company');
 
 interface options {
@@ -25,6 +28,25 @@ interface options {
 const params = reactive({
   branch_code: '',
   UserID: currentUser?.user?.EmpId,
+});
+
+const modalDialogProps = reactive({
+  title: 'Add new entry',
+  show: false,
+  key: '',
+  action: null as ActionsFunction | null | any, // Specify the type explicitly
+});
+
+const gprDetails = reactive({
+  brcode: params.branch_code,
+  bookcode: '',
+  expansion: 0,
+  areaid: '',
+  areaname: '',
+  gpr: '',
+  devcost: '',
+  nyear: moment().format('YYYY'),
+  uid: null,
 });
 
 const statusMap: object = {
@@ -40,6 +62,7 @@ const utilities = reactive({
     main: [] as options[],
     dump: [] as options[],
   },
+  areas: [] as any,
 });
 
 //
@@ -50,7 +73,7 @@ const getUtilities = async () => {
   );
 
   const data = (response ?? []) as options[];
-  console.log(response);
+
   utilities.branches.main = data;
   utilities.branches.dump = data;
 };
@@ -75,11 +98,20 @@ const getDetails = async () => {
   utilities.rows = response;
 };
 
+const getAreas = async () => {
+  const response: AxiosResponse<options[]> = await gprStore.extractAreaData({
+    branch_code: params.branch_code,
+  });
+
+  utilities.areas = response ?? [];
+};
+
 watch(
   () => params.branch_code,
   async (newVal) => {
     if (!newVal) return;
     await getDetails();
+    await getAreas();
   }
 );
 
@@ -107,6 +139,11 @@ onMounted(async () => {
           class="col-xs-12 col-md-1"
           label="New"
           color="green-7"
+          @click="
+            () => {
+              modalDialogProps.show = true;
+            }
+          "
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Add Data
@@ -118,7 +155,7 @@ onMounted(async () => {
           use-input
           outlined
           dense
-          class="col-xs-12 col-md-2"
+          class="col-xs-12 col-md-2 q-pa-sm"
           :options="utilities.branches.main"
           hide-selected
           fill-input
@@ -140,7 +177,7 @@ onMounted(async () => {
         <q-input
           outlined
           dense
-          class="q-mr-sm col-xs-12 col-md-2"
+          class="q-mr-sm col-xs-12 col-md-2 q-pa-sm"
           debounce="300"
           v-model="utilities.filter"
           placeholder="Search"
@@ -156,14 +193,28 @@ onMounted(async () => {
           <q-chip
             size="sm"
             rounded
-            :color="statusMap[+props.row.expansion]?.color || 'grey'"
+            :color="statusMap[+props?.row?.expansion]?.color || 'grey'"
             :label="
-              statusMap[+props.row.expansion]?.label || +props.row.expansion
+              statusMap[+props?.row?.expansion]?.label || +props?.row?.expansion
             "
             text-color="white"
           />
         </q-td>
       </template>
+
+      <template v-slot:body-cell-action>
+        <q-td>
+          <q-btn dense icon="remove" color="red" rounded />
+        </q-td>
+      </template>
     </q-table>
+
+    <!-- dialog -->
+    <GPRAddDialog
+      v-if="params.branch_code"
+      :dialog="modalDialogProps"
+      :models="gprDetails"
+      :areas="utilities.areas"
+    />
   </PageWrapper>
 </template>
