@@ -20,19 +20,15 @@ export const useSJStore = defineStore(storeName, () => {
 
     return date.format('YYYY-MM-DD');
   };
-  const printSJ = async (formData: object) => {
-    // const dateFrom = formatDate(formData.date_from);
-    // const dateTo = formatDate(formData.date_to);
-
-    const response = await api.post(
+  const printSJ = async (formData: any) => {
+    console.log(formData);
+    return await api.post(
       '/accounts-receivable/sales-journal/print',
       formData,
       {
-        responseType: 'blob',
+        responseType: formData.format === 'excel' ? 'json' : 'blob',
       }
     );
-
-    return response;
   };
 
   // const printDBC = async (formData: {
