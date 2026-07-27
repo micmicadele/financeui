@@ -20,13 +20,6 @@ const currentUser = authStore.getSessionStorage();
 const company = SessionStorage.getItem('company');
 const forwardedBalance = useForwardedBalanceStore();
 
-const confirmDialogProps = reactive({
-  title: '',
-  show: false,
-  action: null, // Specify the type explicit  ly
-  icon: '',
-});
-
 const advancesData = reactive({
   branch_code: '',
   type: '',
@@ -44,6 +37,51 @@ const getData = async () => {
 
   loading.value = false;
   return;
+};
+
+const types = {
+  extract: { message: '', action: extractFWBal },
+  print: { message: '', action: printFWBal },
+  verify: { message: '', action: verifyFWBal },
+  deleted: { message: '', action: deletedFWBal },
+};
+
+const extractFWBal = async () => {
+  console.log();
+};
+
+const printFWBal = async () => {
+  console.log();
+};
+
+const verifyFWBal = async () => {
+  console.log();
+};
+
+const deletedFWBal = async () => {
+  console.log();
+};
+
+const confirmAction = (type) => {
+  $q.dialog({
+    dark: false,
+    title: 'Confirm',
+    message: types[type].message,
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(async () => {
+      try {
+        loading.value = true;
+      } catch (error) {
+        danger(error);
+      } finally {
+        loading.value = false;
+      }
+    })
+    .onCancel(() => {
+      return;
+    });
 };
 
 const optionBranch = reactive({
@@ -93,14 +131,14 @@ watch(
             label="EXTRACT"
             color="green"
             icon="system_update_alt"
-            @click="console.log('EXTRACT')"
+            @click="confirmAction('extract')"
           />
           <q-btn
             push
             label="PRINT"
             color="cyan-7"
             icon="print"
-            @click="console.log(advancesData)"
+            @click="confirmAction('print')"
           >
           </q-btn>
 
@@ -109,20 +147,17 @@ watch(
             label="VERIFIED"
             color="orange-8"
             icon="task_alt"
-            @click="console.log('VERIFIED')"
+            @click="confirmAction('verify')"
           />
           <q-btn
             push
             label="Deleted Balances"
             color="red-6"
             icon="restore_from_trash"
-            @click="console.log('VERIFIED')"
+            @click="confirmAction('deleted')"
           />
         </q-btn-group>
       </div>
     </CardContainer>
-
-    <!--Dialogs-->
-    <ConfirmDialog :dialog="confirmDialogProps" />
   </PageWrapper>
 </template>
