@@ -21,7 +21,9 @@ const confirmAction = (
   $q.dialog({
     title: 'Confirmation',
     message: 'Are you sure?',
-    cancel: true,
+    // UI-8: this object previously had two `cancel` keys — `cancel: true`
+    // was immediately overwritten by the object literal below and never
+    // took effect. Removed the dead duplicate.
     persistent: true,
     ok: {
       label: 'Yes',
@@ -81,6 +83,15 @@ const confirmAction = (
             Print
           </q-tooltip>
         </q-btn>
+        <!--
+          UI-2 (documented, not changed): these two buttons only emit
+          `show` -> StatementFinancialPosition.vue's showModify(choice), which
+          sets formdata.choice and nothing else. No API request is sent, and
+          the parent page has no dvno input to submit anyway, so this
+          Add/Delete VP-schedule feature is currently inert. See the longer
+          note above showModify() in StatementFinancialPosition.vue for what
+          it would take to wire this up. Left as-is per product decision.
+        -->
         <template v-if="props.row.acctcode == '200 100'">
           <q-btn
             dense
