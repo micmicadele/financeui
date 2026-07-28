@@ -21,7 +21,29 @@ export const advances: { routes: any[] } = {
           'src/pages/Gardens/AccountsReceivable/ForwardedBalance/ForwardedBalance.vue'
         ),
     },
+    {
+      path: '/forwarded-balance-add',
+      name: 'finance-route-forwarded-balance-add',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: false,
+        role: 'EG',
+        title: 'Forwarded Balance (Add Balance)',
+        NavCode: '200-02-01',
+        show: false,
+        groupName: 'Accounts Receivable',
+        parentMenu: 'Advances To Officers & Employees',
+        linkLabel: 'Outstanding Balance',
+        MenuCreatorTitle: 'Outstanding Balance',
+        icon: 'account_balance',
+      },
+      component: () =>
+        import(
+          'src/pages/Gardens/AccountsReceivable/ForwardedBalance/ForwardedBalanceAdd.vue'
+        ),
+    },
 
+    // outstanding
     {
       path: '/outstanding-balance',
       name: 'finance-route-outstanding-balance-page',

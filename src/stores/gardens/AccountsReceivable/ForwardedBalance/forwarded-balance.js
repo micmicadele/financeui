@@ -12,7 +12,7 @@ const useForwardedBalanceStore = defineStore(storeName, () => {
     if (response.status === 200) {
       const { data } = response;
 
-      const result = data.map((dt: Array<object>, index: number) => ({
+      const result = data.map((dt, index) => ({
         no: index + 1,
         ...dt,
       }));
