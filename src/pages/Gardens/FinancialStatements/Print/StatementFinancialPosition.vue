@@ -5,8 +5,8 @@ import CardContainer from 'src/components/CardContainer.vue';
 import StatementFinancialPositionTable from './components/StatementFinancialPositionTable.vue';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import ChoicesDialog from './components/ChoicesDialog.vue';
-import { useQuasar, SessionStorage } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import { useQuasar, SessionStorage } from 'quasar';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { onMounted, reactive, ref, watch } from 'vue';
 import { useNotify } from 'src/hooks/useNotify';
@@ -20,7 +20,7 @@ const authStore = useAuthStore();
 const sfpStore = useSFPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const sfpTable = ref<FinancialPosition[]>([]);
-const company = SessionStorage.getItem('company');
+const company = String(SessionStorage.getItem('company')) || null;
 const loading = ref(false);
 const showTable = ref(false);
 
@@ -39,6 +39,16 @@ const formdata = reactive({
   dateFrom: '',
 });
 
+const optionBranch = reactive({
+  label: 'Branch',
+  options: [] as BranchArray[],
+  optionClone: [] as BranchArray[],
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
+  model: formdata,
+});
+
 const getBranchAccess = async () => {
   const response = await authStore.getBranchAccess(
     currentUser.user.EmpId,
@@ -46,6 +56,7 @@ const getBranchAccess = async () => {
   );
 
   optionBranch.options = optionBranch.optionClone = response;
+  console.log('optionBranch.options', optionBranch.options);
 
   loading.value = false;
   return;
@@ -62,16 +73,6 @@ watch(
   }
 );
 
-const optionBranch = reactive({
-  label: 'Branch',
-  options: [] as BranchArray[],
-  optionClone: [] as BranchArray[],
-  optionLabel: 'branch_location',
-  optionValue: 'branch_code',
-  key: 'branch_code',
-  model: formdata,
-});
-
 const handleFetching = async () => {
   const branchCode = formdata?.branch_code.trim();
   const cutoffDate = formdata?.dateFrom;
@@ -79,8 +80,6 @@ const handleFetching = async () => {
     branchCode,
     cutoffDate
   );
-  // UI-1: the store can no longer return a bare `[]` on error (see sfp-store.ts),
-  // but guard the destructure anyway in case of an unexpected response shape.
   const { message = '', list = [] } = response ?? {};
   if (list.length > 0) {
     sfpTable.value = list.map((data: FinancialPosition) => {
@@ -91,9 +90,6 @@ const handleFetching = async () => {
       };
     });
 
-    // UI-4: opening the print popup is now an explicit step here (only after
-    // a successful fetch that returned rows), instead of being a hidden side
-    // effect inside the store's fetch method.
     await sfpStore.printAssetFinancialPosition(branchCode, cutoffDate);
   } else {
     sfpTable.value = [];
@@ -107,21 +103,9 @@ const handleFetching = async () => {
 };
 
 const handleprint = async () => {
-  // UI-5 (documented, not changed): `company` below is a local variable that
-  // shadows the module-level `company` read from
-  // `SessionStorage.getItem('company')` at the top of this file. Because it's
-  // always initialized to '', the CREMATORY/MORTUARY guards right after it can
-  // never be true — they are currently dead code. To make them effective,
-  // remove this local declaration so the SessionStorage-derived `company` is
-  // used instead. Left as-is per product decision.
   let company = '';
   let chkdate = new Date(formdata?.dateFrom);
 
-  // UI-3: reset the dialog choice on every print attempt. Previously, on a
-  // non-December date the ChoicesDialog was skipped and printing() ran
-  // directly using whatever `dialog.choice` was left over from a *previous*
-  // print (e.g. a stale "2" from an earlier December "AFTER CLOSING" pick),
-  // silently selecting the wrong report/URL in printing().
   dialog.choice = '';
 
   // CHECK FIELDS IF EMPTY
@@ -214,13 +198,10 @@ const printing = async () => {
       );
     }
   } catch (e: unknown) {
-    // UI-7: `e.response.data.message` assumed an Axios HTTP error shape; a
-    // network/timeout error (no `e.response`) would throw again inside this
-    // catch block. Narrow safely and fall back to a generic message.
     const message =
       e instanceof Error && 'response' in e
-        ? (e as { response?: { data?: { message?: string } } }).response
-            ?.data?.message
+        ? (e as { response?: { data?: { message?: string } } }).response?.data
+            ?.message
         : undefined;
     $q.notify({
       message: message ?? 'Printing has failed.',
@@ -256,12 +237,6 @@ const printSched = async (acctcode: string) => {
         type: 'negative',
       });
 
-      // UI-6: previously fell through to the try/await block below with an
-      // empty `url`, firing a request to `api.get('')`. Bail out here instead.
-      // M4: choice 3 (consolidated) was never ported from legacy on the API side --
-      // see kerby_routes.php's scheduled route group, which has no route for it
-      // ("WALA AKONG LEGACY NG BALSHEET 3"). This notify+return is the correct
-      // behavior until that schedule variant is implemented.
       loading.value = false;
       return;
     default:
@@ -285,12 +260,10 @@ const printSched = async (acctcode: string) => {
       );
     }
   } catch (e: unknown) {
-    // UI-7: same narrowing as printing() above — avoid throwing again on a
-    // non-Axios-shaped error.
     const message =
       e instanceof Error && 'response' in e
-        ? (e as { response?: { data?: { message?: string } } }).response
-            ?.data?.message
+        ? (e as { response?: { data?: { message?: string } } }).response?.data
+            ?.message
         : undefined;
     $q.notify({
       message: message ?? 'Printing has failed.',
@@ -301,19 +274,6 @@ const printSched = async (acctcode: string) => {
   loading.value = false;
 };
 
-// UI-2 (documented, not changed): the "Add"/"Delete" VP-schedule buttons in
-// StatementFinancialPositionTable.vue emit `show` -> this handler, which only
-// assigns `formdata.choice`. It never calls `sfpStore.modifyRecord`, so
-// clicking either button sends no request — the feature is currently inert.
-// Additionally, this screen has no `dvno` input field, so `formdata.dvno` is
-// always '' and could not be submitted meaningfully even if the call were
-// wired up (the modify API also now requires a valid dvno/choice/brcode/
-// dateFrom per the API-7 validation added to modifyRecord()).
-// To activate this feature: capture a DV number (e.g. a prompt dialog or a
-// selected table row), then call
-// `sfpStore.modifyRecord({ brcode: formdata.branch_code, dateFrom: formdata.dateFrom, dvno, choice })`
-// and refresh the table via `handleFetching()` on success. Left as-is per
-// product decision.
 const showModify = (choice: number) => {
   formdata.choice = choice;
 };

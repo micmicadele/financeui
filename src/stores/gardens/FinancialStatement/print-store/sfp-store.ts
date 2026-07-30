@@ -7,10 +7,6 @@ import { FinancialPositionForm } from 'src/pages/Gardens/FinancialStatements/Pri
 const storeName = 'sfp-store';
 
 export const useSFPStore = defineStore(storeName, () => {
-  // UI-4: this used to also trigger printAssetFinancialPosition (opening a PDF
-  // popup) as a side effect of fetching data. Decoupled so this method only
-  // fetches — the page decides when/whether to open the popup (only after a
-  // successful fetch that actually returned rows).
   const extractStatementOfFinancialPosition = async (
     brcode: string,
     cutoffdate: string
@@ -23,10 +19,6 @@ export const useSFPStore = defineStore(storeName, () => {
       return response.data;
     } catch (e) {
       console.log(e);
-      // UI-1: previously returned `[]`, which has no `message`/`list` shape.
-      // The caller destructures `{ message, list }` from this result, so an
-      // array response left `list` as `undefined` and crashed on
-      // `list.length`. Return the same shape the API uses instead.
       return { message: 'Failed to load financial position data.', list: [] };
     }
   };

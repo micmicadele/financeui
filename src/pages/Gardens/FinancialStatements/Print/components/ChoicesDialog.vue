@@ -1,6 +1,5 @@
 <script setup>
-import CardContainer from 'src/components/CardContainer.vue';
-import { toRefs, reactive } from 'vue';
+import { toRefs } from 'vue';
 
 const props = defineProps({
   dialog: Object,
