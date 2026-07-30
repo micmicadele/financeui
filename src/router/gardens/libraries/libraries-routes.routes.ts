@@ -66,7 +66,7 @@ export const library_routes: { routes: object[] } = {
         title: 'GPR | Dev Cost Entry',
       },
       component: () =>
-        import('src/pages/Gardens/Libraries/GPRDevCost/GPRAdd.vue'),
+        import('src/pages/Gardens/Libraries/GPRDevCost/GPRPage.vue'),
     },
   ],
 };
