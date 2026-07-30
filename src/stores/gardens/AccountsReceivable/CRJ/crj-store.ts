@@ -135,12 +135,6 @@ export interface CrjPeriodParams {
   EmpId?: string | number;
 }
 
-export interface CrjRecalibrateORParams {
-  ornumber: string;
-  orsource: string;
-  brcode: string;
-}
-
 export interface OrDetailParams {
   brcode: string;
   orsource: string;
@@ -183,7 +177,6 @@ function deriveMonthYear(dateFrom: string): { month: string; year: number } {
   };
 }
 
-// ── Store ──────────────────────────────────────────────────────────────────
 export const storeName = 'crj-store';
 
 const useCRJStore = defineStore(storeName, () => {
@@ -341,37 +334,6 @@ const useCRJStore = defineStore(storeName, () => {
     }
   }
 
-  /**
-   * Recalibrate one imbalanced OR: unpost + rebuild it, verify it balances.
-   * brcode must be the branch the OR actually belongs to (the extracted/selected branch),
-   * not necessarily the caller's own session branch.
-   */
-  async function recalibrateOr(
-    or: CrjRecalibrateORParams
-  ): Promise<RecalibrateResult> {
-    try {
-      const { data } = await api.post<{
-        status?: string;
-        message?: string;
-        before?: BalanceSnapshot | null;
-        after?: BalanceSnapshot | null;
-      }>('accounts-receivable/crj/recalibrate', {
-        ornumber: or.ornumber,
-        orsource: or.orsource,
-        brcode: or.brcode,
-      });
-      return {
-        ok: true,
-        status: data?.status ?? '',
-        message: data?.message ?? '',
-        before: data?.before ?? null,
-        after: data?.after ?? null,
-      };
-    } catch (err) {
-      return { ok: false, error: await extractErrorMessage(err) };
-    }
-  }
-
   async function fetchPostedOrDetails(
     params: CrjPeriodParams
   ): Promise<Result<PostedOrRow[]>> {
@@ -442,7 +404,6 @@ const useCRJStore = defineStore(storeName, () => {
     recalculateCrj,
     postCrj,
     unpostCrj,
-    recalibrateOr,
     fetchPostedOrDetails,
     fetchOrDetail,
     downloadExcel,
