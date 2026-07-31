@@ -69,6 +69,7 @@ const confirmAction = (
     <template v-slot:body-cell-action="props">
       <q-td class="q-gutter-sm">
         <q-btn
+          v-if="props.row.sched"
           dense
           round
           flat
