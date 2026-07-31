@@ -14,9 +14,13 @@ import { TrialBalanceTable, TrialBalanceTotal } from './constants/interface';
 import TrialBalanceTableDisplay from './components/TrialBalanceTable.vue';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
+import axios from 'axios';
 
 const $q = useQuasar();
 type ActionsFunction = () => boolean | string | object | any | undefined;
+interface ErrorResponse {
+  message: string;
+}
 const { warning, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const tbStore = useTBStore();
@@ -24,7 +28,7 @@ const tableData = ref<TrialBalanceTable[]>([]);
 const tableTotals = ref<TrialBalanceTotal>();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const loading = ref(true);
-const company = SessionStorage.getItem('company');
+const company = SessionStorage.getItem('company')?.toString();
 const trialBalance = reactive({
   branch_code: '',
   dateFrom: '',
@@ -66,6 +70,9 @@ const optionBranch = reactive({
 });
 
 const extract = async () => {
+  const { status, message } = validate();
+  if (status == 1) return $q.notify({ message: message, type: 'negative' });
+
   $q.loading.show({ message: 'Fetching data...' });
 
   const formData = {
@@ -77,7 +84,6 @@ const extract = async () => {
   try {
     const response = await tbStore.extractTrialBalance(formData);
     const { list, total } = response;
-    console.log(total);
 
     if (list.length == 0) {
       danger('No data found!');
@@ -86,7 +92,6 @@ const extract = async () => {
     tableTotals.value = total;
     tableData.value = list;
   } catch (err) {
-    console.log(err);
     $q.loading.hide();
   }
   $q.loading.hide();
@@ -208,20 +213,28 @@ const post = async (isPost: number) => {
   }
 };
 
+const validate = () => {
+  if (trialBalance.branch_code == '')
+    return { status: 1, message: 'No branch is selected!' };
+  if (trialBalance.dateFrom == '' || trialBalance.dateTo == '')
+    return { status: 1, message: 'No date range is selected!' };
+  return { status: 0, message: 'Continue' };
+};
+
 const print = async () => {
-  $q.loading.show({ message: 'Please wait...' });
+  const { status, message } = validate();
+  if (status == 1) return $q.notify({ message: message, type: 'negative' });
+
   if (tableData.value.length > 0) {
-    const fromData = {
-      datefrom: trialBalance.dateFrom.trim(),
-      dateto: trialBalance.dateTo.trim(),
-      brcode: trialBalance.branch_code,
-      eoy: '',
-    };
-    const response = await tbStore.printTrialBalance(fromData);
-
-    const { status } = response;
-
-    if (status === 200) {
+    $q.loading.show({ message: 'Please wait...' });
+    try {
+      const fromData = {
+        datefrom: trialBalance.dateFrom.trim(),
+        dateto: trialBalance.dateTo.trim(),
+        brcode: trialBalance.branch_code,
+        eoy: '',
+      };
+      const response = await tbStore.printTrialBalance(fromData);
       const { responseURL: formurl } = response.request;
       if (formurl) {
         const win = printPopUp('trial_balance_print', formurl);
@@ -234,8 +247,13 @@ const print = async () => {
           );
         }
       }
-    } else {
-      console.log('error');
+
+      $q.loading.hide();
+    } catch (error) {
+      if (axios.isAxiosError<ErrorResponse>(error)) {
+        $q.notify({ message: error.response?.data.message, type: 'negative' });
+      }
+      $q.loading.hide();
     }
   } else {
     $q.notify({ message: 'No extracted data yet!', type: 'negative' });
@@ -289,12 +307,7 @@ const confirmAction = (type: string, action: ActionsFunction) => {
             label="print"
             @click="confirmAction('print', print)"
           />
-          <q-btn
-            color="primary"
-            icon="description"
-            label="csv"
-            @click="confirmAction('print', csv)"
-          />
+          <q-btn color="primary" icon="description" label="csv" @click="csv" />
           <q-btn
             color="light-green-7"
             icon="verified"
