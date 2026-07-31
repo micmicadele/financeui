@@ -135,12 +135,6 @@ export interface CrjPeriodParams {
   EmpId?: string | number;
 }
 
-export interface CrjRecalibrateORParams {
-  ornumber: string;
-  orsource: string;
-  brcode: string;
-}
-
 export interface OrDetailParams {
   brcode: string;
   orsource: string;
@@ -183,7 +177,6 @@ function deriveMonthYear(dateFrom: string): { month: string; year: number } {
   };
 }
 
-// ── Store ──────────────────────────────────────────────────────────────────
 export const storeName = 'crj-store';
 
 const useCRJStore = defineStore(storeName, () => {
@@ -236,14 +229,18 @@ const useCRJStore = defineStore(storeName, () => {
   }
 
   async function fetchPrintUrls(
-    params: CrjPrintParams
+    params: CrjPrintParams,
+    options: { force?: boolean } = {}
   ): Promise<Result<PrintTarget[]>> {
     const defs = getPrintEndpointDefs(params.brcode);
+    // force=true (RECALCULATE) tells each crjprint* endpoint to bypass its cached PDF/view-data
+    // and recompute from the freshly re-extracted tables.
     const baseBody = {
       company_code: userBrcode ?? 'xxx',
       brcode: params.brcode,
       start_period: params.dateFrom,
       end_period: params.dateTo,
+      ...(options.force ? { force: true } : {}),
     };
 
     const settled = await Promise.allSettled(
@@ -279,10 +276,15 @@ const useCRJStore = defineStore(storeName, () => {
     return { ok: true, data: succeeded };
   }
 
-  async function extractCrj(params: CrjPrintParams): Promise<ExtractResult> {
+  // Shared body for /extract and /recalculate — both rebuild the fin_tbl_crj* tables for the
+  // period and return the same { new_contracts, balance_errors } payload.
+  async function runExtractRequest(
+    endpoint: string,
+    params: CrjPrintParams
+  ): Promise<ExtractResult> {
     try {
       const { month, year } = deriveMonthYear(params.dateFrom);
-      const { data } = await api.post('accounts-receivable/crj/extract', {
+      const { data } = await api.post(endpoint, {
         brcode: params.brcode,
         month,
         year,
@@ -295,6 +297,17 @@ const useCRJStore = defineStore(storeName, () => {
     } catch (err) {
       return { ok: false, error: await extractErrorMessage(err) };
     }
+  }
+
+  function extractCrj(params: CrjPrintParams): Promise<ExtractResult> {
+    return runExtractRequest('accounts-receivable/crj/extract', params);
+  }
+
+  // RECALCULATE — force a full rebuild: re-extract the tables + reset the branch cache server-side.
+  // Callers must follow up with fetchPrintUrls(params, { force: true }) so the printouts recompute
+  // from the fresh data instead of serving the per-print PDF/view-data cache.
+  function recalculateCrj(params: CrjPrintParams): Promise<ExtractResult> {
+    return runExtractRequest('accounts-receivable/crj/recalculate', params);
   }
 
   async function postCrj(params: CrjPeriodParams): Promise<Result<string>> {
@@ -316,37 +329,6 @@ const useCRJStore = defineStore(storeName, () => {
         EmpId: params.EmpId ?? userId,
       });
       return { ok: true, data: undefined };
-    } catch (err) {
-      return { ok: false, error: await extractErrorMessage(err) };
-    }
-  }
-
-  /**
-   * Recalibrate one imbalanced OR: unpost + rebuild it, verify it balances.
-   * brcode must be the branch the OR actually belongs to (the extracted/selected branch),
-   * not necessarily the caller's own session branch.
-   */
-  async function recalibrateOr(
-    or: CrjRecalibrateORParams
-  ): Promise<RecalibrateResult> {
-    try {
-      const { data } = await api.post<{
-        status?: string;
-        message?: string;
-        before?: BalanceSnapshot | null;
-        after?: BalanceSnapshot | null;
-      }>('accounts-receivable/crj/recalibrate', {
-        ornumber: or.ornumber,
-        orsource: or.orsource,
-        brcode: or.brcode,
-      });
-      return {
-        ok: true,
-        status: data?.status ?? '',
-        message: data?.message ?? '',
-        before: data?.before ?? null,
-        after: data?.after ?? null,
-      };
     } catch (err) {
       return { ok: false, error: await extractErrorMessage(err) };
     }
@@ -419,9 +401,9 @@ const useCRJStore = defineStore(storeName, () => {
   return {
     fetchPrintUrls,
     extractCrj,
+    recalculateCrj,
     postCrj,
     unpostCrj,
-    recalibrateOr,
     fetchPostedOrDetails,
     fetchOrDetail,
     downloadExcel,

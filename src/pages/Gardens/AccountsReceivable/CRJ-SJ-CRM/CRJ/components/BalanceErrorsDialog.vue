@@ -26,8 +26,6 @@ const props = defineProps({
 });
 
 const { dialogRef, onDialogHide, onDialogOK } = useDialogPluginComponent();
-const $q = useQuasar();
-const crjStore = useCRJStore();
 
 const fmt = (n: unknown) =>
   Number(n ?? 0).toLocaleString('en', { minimumFractionDigits: 2 });
@@ -70,7 +68,6 @@ const columns: QTableColumn[] = [
     format: fmt,
   },
   { name: 'result', label: 'Result', field: 'result', align: 'left' },
-  { name: 'action', label: '', field: 'action', align: 'right' },
 ];
 
 // Local copy of the rows, each augmented with recalibrate state so the table can update
@@ -84,40 +81,6 @@ const rows = ref<BalanceRow[]>(
 );
 
 const anyFixed = ref(false);
-
-const recalibrate = async (row: BalanceRow) => {
-  row.recalibrating = true;
-  const res = await crjStore.recalibrateOr({
-    ornumber: row.ornumber,
-    orsource: row.orsource,
-    brcode: props.brcode,
-  });
-  row.recalibrating = false;
-
-  if (!res.ok) {
-    $q.notify({ type: 'negative', message: res.error });
-    return;
-  }
-
-  row.result = {
-    status: res.status,
-    message: res.message,
-    before: res.before,
-    after: res.after,
-  };
-
-  if (res.status === 'fixed') {
-    anyFixed.value = true;
-    $q.notify({
-      type: 'positive',
-      message: `OR ${row.ornumber} recalibrated.`,
-    });
-  } else if (res.status === 'still_imbalanced') {
-    $q.notify({ type: 'warning', message: res.message });
-  } else {
-    $q.notify({ type: 'negative', message: res.message });
-  }
-};
 
 const close = () => {
   onDialogOK(anyFixed.value);
@@ -186,20 +149,6 @@ const close = () => {
                   </div>
                 </div>
               </template>
-            </q-td>
-          </template>
-
-          <template v-slot:body-cell-action="scope">
-            <q-td :props="scope">
-              <q-btn
-                dense
-                flat
-                color="primary"
-                label="Recalibrate"
-                :loading="scope.row.recalibrating"
-                :disable="scope.row.result?.status === 'fixed'"
-                @click="recalibrate(scope.row)"
-              />
             </q-td>
           </template>
         </q-table>
