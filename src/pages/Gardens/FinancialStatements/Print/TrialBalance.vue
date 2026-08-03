@@ -307,7 +307,7 @@ const confirmAction = (type: string, action: ActionsFunction) => {
             label="print"
             @click="confirmAction('print', print)"
           />
-          <q-btn color="primary" icon="description" label="csv" @click="csv" />
+          <!-- <q-btn color="primary" icon="description" label="csv" @click="csv" />
           <q-btn
             color="light-green-7"
             icon="verified"
@@ -327,7 +327,7 @@ const confirmAction = (type: string, action: ActionsFunction) => {
                 console.log('post');
               })
             "
-          />
+          /> -->
         </q-btn-group>
       </div>
     </CardContainer>
