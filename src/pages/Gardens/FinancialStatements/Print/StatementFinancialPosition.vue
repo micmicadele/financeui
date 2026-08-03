@@ -5,8 +5,8 @@ import CardContainer from 'src/components/CardContainer.vue';
 import StatementFinancialPositionTable from './components/StatementFinancialPositionTable.vue';
 import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import ChoicesDialog from './components/ChoicesDialog.vue';
-import { useQuasar, SessionStorage } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
+import { useQuasar, SessionStorage } from 'quasar';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { onMounted, reactive, ref, watch } from 'vue';
 import { useNotify } from 'src/hooks/useNotify';
@@ -20,7 +20,7 @@ const authStore = useAuthStore();
 const sfpStore = useSFPStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const sfpTable = ref<FinancialPosition[]>([]);
-const company = SessionStorage.getItem('company');
+const company = String(SessionStorage.getItem('company')) || null;
 const loading = ref(false);
 const showTable = ref(false);
 
@@ -39,6 +39,16 @@ const formdata = reactive({
   dateFrom: '',
 });
 
+const optionBranch = reactive({
+  label: 'Branch',
+  options: [] as BranchArray[],
+  optionClone: [] as BranchArray[],
+  optionLabel: 'branch_location',
+  optionValue: 'branch_code',
+  key: 'branch_code',
+  model: formdata,
+});
+
 const getBranchAccess = async () => {
   const response = await authStore.getBranchAccess(
     currentUser.user.EmpId,
@@ -46,6 +56,7 @@ const getBranchAccess = async () => {
   );
 
   optionBranch.options = optionBranch.optionClone = response;
+  console.log('optionBranch.options', optionBranch.options);
 
   loading.value = false;
   return;
@@ -62,22 +73,14 @@ watch(
   }
 );
 
-const optionBranch = reactive({
-  label: 'Branch',
-  options: [] as BranchArray[],
-  optionClone: [] as BranchArray[],
-  optionLabel: 'branch_location',
-  optionValue: 'branch_code',
-  key: 'branch_code',
-  model: formdata,
-});
-
 const handleFetching = async () => {
+  const branchCode = formdata?.branch_code.trim();
+  const cutoffDate = formdata?.dateFrom;
   const response = await sfpStore.extractStatementOfFinancialPosition(
-    formdata?.branch_code.trim(),
-    formdata?.dateFrom
+    branchCode,
+    cutoffDate
   );
-  const { message, list } = response;
+  const { message = '', list = [] } = response ?? {};
   if (list.length > 0) {
     sfpTable.value = list.map((data: FinancialPosition) => {
       return {
@@ -86,6 +89,8 @@ const handleFetching = async () => {
         sched: data?.sched,
       };
     });
+
+    await sfpStore.printAssetFinancialPosition(branchCode, cutoffDate);
   } else {
     sfpTable.value = [];
     $q.notify({
@@ -100,6 +105,8 @@ const handleFetching = async () => {
 const handleprint = async () => {
   let company = '';
   let chkdate = new Date(formdata?.dateFrom);
+
+  dialog.choice = '';
 
   // CHECK FIELDS IF EMPTY
   if (!formdata.branch_code) {
@@ -190,10 +197,14 @@ const printing = async () => {
         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
       );
     }
-  } catch (e: any) {
-    console.log(e);
+  } catch (e: unknown) {
+    const message =
+      e instanceof Error && 'response' in e
+        ? (e as { response?: { data?: { message?: string } } }).response?.data
+            ?.message
+        : undefined;
     $q.notify({
-      message: `${e.response.data.message}`,
+      message: message ?? 'Printing has failed.',
       type: 'negative',
     });
   }
@@ -226,7 +237,8 @@ const printSched = async (acctcode: string) => {
         type: 'negative',
       });
 
-      break;
+      loading.value = false;
+      return;
     default:
       url = `/financial-position/scheduled/balsheet_scheduled/${formdata.branch_code.trim()}/${
         formdata.dateFrom
@@ -247,9 +259,14 @@ const printSched = async (acctcode: string) => {
         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
       );
     }
-  } catch (e: any) {
+  } catch (e: unknown) {
+    const message =
+      e instanceof Error && 'response' in e
+        ? (e as { response?: { data?: { message?: string } } }).response?.data
+            ?.message
+        : undefined;
     $q.notify({
-      message: `${e.response.data.message}`,
+      message: message ?? 'Printing has failed.',
       type: 'negative',
     });
   }
@@ -261,10 +278,7 @@ const showModify = (choice: number) => {
   formdata.choice = choice;
 };
 
-const confirmAction = (
-  type: string,
-  reference: string | number | null = null
-) => {
+const confirmAction = (type: string) => {
   $q.dialog({
     title: 'Print',
     message: 'Are you sure you want to print this?',
@@ -280,7 +294,6 @@ const confirmAction = (
   }).onOk(() => {
     if (type == 'print') {
       handleprint();
-      //reference
     }
   });
 };
@@ -304,7 +317,8 @@ const confirmAction = (
           label="PRINT"
           color="cyan-7"
           icon="print"
-          @click="confirmAction('print', null)"
+          :disable="loading"
+          @click="confirmAction('print')"
         >
           <q-tooltip> PRINT ALL </q-tooltip>
         </q-btn>

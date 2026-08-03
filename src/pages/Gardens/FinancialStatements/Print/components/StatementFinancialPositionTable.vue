@@ -21,7 +21,6 @@ const confirmAction = (
   $q.dialog({
     title: 'Confirmation',
     message: 'Are you sure?',
-    cancel: true,
     persistent: true,
     ok: {
       label: 'Yes',
