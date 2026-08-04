@@ -89,7 +89,14 @@ const print = async () => {
   const { message, list, status } = result;
 
   if (status == 201) {
-    const { disarrayA, disarrayB, disarrayC, disarrayD, disarrayE } = list;
+    const {
+      disarrayA,
+      disarrayB,
+      disarrayC,
+      disarrayD,
+      disarrayE,
+      disarrayManagementFee,
+    } = list;
 
     const arr: Schedule[] = [
       ...disarrayA,
@@ -105,6 +112,7 @@ const print = async () => {
       disarrayC: disarrayC ?? [],
       disarrayD: disarrayD ?? [],
       disarrayE: disarrayE ?? [],
+      disarrayManagementFee: disarrayManagementFee ?? [],
     };
 
     const response = await soiStore.printAllStatementOfIncome(
