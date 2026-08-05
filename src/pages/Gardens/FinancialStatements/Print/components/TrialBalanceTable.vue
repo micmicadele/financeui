@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
 import { toRefs } from 'vue';
 import { TrialBalanceTable, TrialBalanceTotal } from '../constants/interface';
 import { tb_columns } from '../constants/columns';
@@ -9,15 +8,15 @@ const props = defineProps<{
   total?: TrialBalanceTotal;
 }>();
 const { data } = toRefs(props);
-const $q = useQuasar();
 </script>
 
 <template>
   <q-table
-    :dense="$q.screen.lt.md"
+    :dense="true"
     :rows="data"
     :columns="tb_columns"
     row-key="acctcode"
+    class="my-sticky-header-table"
     virtual-scroll
     :pagination="{ rowsPerPage: 0 }"
     no-data-label="No Records Available."
@@ -69,3 +68,47 @@ const $q = useQuasar();
     </template>
   </q-table>
 </template>
+
+<style scoped>
+.my-sticky-header-table {
+  height: 310px;
+}
+
+.my-sticky-header-table table {
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.q-table__top,
+.q-table__bottom,
+thead tr th {
+  background-color: #ffffff;
+}
+
+thead tr th {
+  position: sticky;
+  z-index: 1;
+}
+
+thead tr:first-child th {
+  top: 0;
+  z-index: 3;
+}
+
+thead tr:nth-child(2) th {
+  top: 45px;
+  z-index: 2;
+}
+
+.my-sticky-header-table.q-table--loading thead tr:first-child th {
+  top: 0;
+}
+
+.my-sticky-header-table.q-table--loading thead tr:nth-child(2) th {
+  top: 45px;
+}
+
+tbody {
+  scroll-margin-top: 96px;
+}
+</style>
