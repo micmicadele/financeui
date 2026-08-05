@@ -26,6 +26,7 @@ export interface StatementIncomeForm {
   disarrayC: Schedule;
   disarrayD: Schedule;
   disarrayE: Schedule;
+  disarrayManagementFee: Schedule;
 }
 
 export interface FinancialPositionForm {
