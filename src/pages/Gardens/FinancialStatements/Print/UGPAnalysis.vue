@@ -3,6 +3,8 @@ import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import { ref, onMounted, reactive, watch } from 'vue';
+import { months } from 'src/hooks/options';
+
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { useQuasar, SessionStorage } from 'quasar';
@@ -20,7 +22,8 @@ const company = SessionStorage.getItem('company');
 const loading = ref<boolean>(false);
 const ugp = reactive({
   branch_code: '',
-  dateFrom: '',
+  month: '',
+  year: new Date().getFullYear(),
 });
 
 const getData = async () => {
@@ -56,13 +59,22 @@ const optionBranch = reactive({
   model: ugp,
 });
 
+const optionMonths = reactive({
+  label: 'Month',
+  options: months,
+  optionClone: months,
+  optionLabel: 'month',
+  optionValue: 'date',
+  key: 'month',
+  model: ugp,
+});
+
 const extract = async () => {
   loading.value = true;
 
-  const date = new Date(ugp.dateFrom);
   const formData = {
-    month: date.getMonth() + 1,
-    year: date.getFullYear(),
+    month: ugp.month.date,
+    year: ugp.year,
     branch_code: ugp.branch_code,
   };
 
@@ -148,6 +160,7 @@ const confirmAction = () => {
           :data="ugp"
           :branchLoading="loading"
           :optionBranch="optionBranch"
+          :optionMonths="optionMonths"
         />
       </div>
 
