@@ -21,7 +21,7 @@ const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const showTable = ref(false);
 const soiTable = ref<Schedule[]>([]);
 const loading = ref(true);
-const company = SessionStorage.getItem('company');
+const company = SessionStorage.getItem('company')?.toString() ?? null;
 const income = reactive({
   branch_code: '',
   dateFrom: '',
@@ -62,6 +62,7 @@ const optionBranch = reactive({
 
 const printSched = async (acctcode: string) => {
   loading.value = true;
+
   try {
     const response = await soiStore.printSchedStatementIncome(
       acctcode,
@@ -70,83 +71,216 @@ const printSched = async (acctcode: string) => {
     );
 
     response.data.forEach((details) => {
-      printPopUp(details?.type, details?.url);
+      if (!details?.data) {
+        return;
+      }
+
+      const blob = new Blob([details.data], {
+        type: 'application/pdf',
+      });
+
+      const formurl = URL.createObjectURL(blob);
+
+      const win = printPopUp(
+        `${details.type}_Statement_Income_${income.branch_code.trim()}_${
+          income.dateFrom
+        }`,
+        formurl
+      );
+
+      if (win) {
+        win.focus();
+      }
+
+      setTimeout(() => {
+        URL.revokeObjectURL(formurl);
+      }, 1000);
     });
   } catch (e) {
-    console.log(e);
+    console.error('Print Schedule Error:', e);
+  } finally {
+    loading.value = false;
   }
-
-  loading.value = false;
 };
+
+// const printSched = async (acctcode: string) => {
+//   loading.value = true;
+//   try {
+//     const response = await soiStore.printSchedStatementIncome(
+//       acctcode,
+//       income.branch_code.trim(),
+//       income.dateFrom
+//     );
+
+//     response.data.forEach((details) => {
+//       printPopUp(details?.type, details?.url);
+//     });
+//   } catch (e) {
+//     console.log(e);
+//   }
+
+//   loading.value = false;
+// };
 
 const print = async () => {
   loading.value = true;
-  const result = await soiStore.extractStatementOfIncome(
-    income.branch_code.trim(),
-    income.dateFrom
-  );
 
-  const { message, list, status } = result;
-
-  if (status == 201) {
-    const {
-      disarrayA,
-      disarrayB,
-      disarrayC,
-      disarrayD,
-      disarrayE,
-      disarrayManagementFee,
-    } = list;
-
-    const arr: Schedule[] = [
-      ...disarrayA,
-      ...disarrayB,
-      ...disarrayC,
-      ...disarrayD,
-      ...disarrayE,
-    ];
-
-    const data: StatementIncomeForm = {
-      disarrayA: disarrayA ?? [],
-      disarrayB: disarrayB ?? [],
-      disarrayC: disarrayC ?? [],
-      disarrayD: disarrayD ?? [],
-      disarrayE: disarrayE ?? [],
-      disarrayManagementFee: disarrayManagementFee ?? [],
-    };
-
-    const response = await soiStore.printAllStatementOfIncome(
-      data,
+  try {
+    const result = await soiStore.extractStatementOfIncome(
       income.branch_code.trim(),
       income.dateFrom
     );
 
-    const { responseURL: formurl } = response?.request;
+    const { message, list, status } = result;
 
-    const win = printPopUp(
-      `Statement_Of_Income_${income?.branch_code.trim()}_${income?.dateFrom}`,
-      formurl
-    );
+    if (status == 201) {
+      const {
+        disarrayA,
+        disarrayB,
+        disarrayC,
+        disarrayD,
+        disarrayE,
+        disarrayManagementFee,
+      } = list;
 
-    if (win) {
-      win.focus();
-    } else {
-      warning(
-        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+      const arr: Schedule[] = [
+        ...disarrayA,
+        ...disarrayB,
+        ...disarrayC,
+        ...disarrayD,
+        ...disarrayE,
+      ];
+
+      const data: StatementIncomeForm = {
+        disarrayA: disarrayA ?? [],
+        disarrayB: disarrayB ?? [],
+        disarrayC: disarrayC ?? [],
+        disarrayD: disarrayD ?? [],
+        disarrayE: disarrayE ?? [],
+        disarrayManagementFee: disarrayManagementFee ?? [],
+      };
+
+      const response = await soiStore.printAllStatementOfIncome(
+        data,
+        income.branch_code.trim(),
+        income.dateFrom
       );
-    }
 
-    soiTable.value = arr;
-    showTable.value = true;
-  } else {
+      const blob = new Blob([response.data], {
+        type: 'application/pdf',
+      });
+
+      const formurl = URL.createObjectURL(blob);
+
+      const win = printPopUp(
+        `Statement_Of_Income_${income.branch_code.trim()}_${income.dateFrom}`,
+        formurl
+      );
+
+      if (win) {
+        win.focus();
+      } else {
+        warning(
+          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+        );
+      }
+
+      soiTable.value = arr;
+      showTable.value = true;
+
+      setTimeout(() => {
+        URL.revokeObjectURL(formurl);
+      }, 1000);
+    } else {
+      $q.notify({
+        message: message,
+        type: 'negative',
+      });
+
+      showTable.value = false;
+    }
+  } catch (e) {
+    console.error('Print Statement of Income Error:', e);
+
     $q.notify({
-      message: message,
+      message: 'Failed to generate Statement of Income.',
       type: 'negative',
     });
+
     showTable.value = false;
+  } finally {
+    loading.value = false;
   }
-  loading.value = false;
 };
+
+// const print = async () => {
+//   loading.value = true;
+//   const result = await soiStore.extractStatementOfIncome(
+//     income.branch_code.trim(),
+//     income.dateFrom
+//   );
+
+//   const { message, list, status } = result;
+
+//   if (status == 201) {
+//     const {
+//       disarrayA,
+//       disarrayB,
+//       disarrayC,
+//       disarrayD,
+//       disarrayE,
+//       disarrayManagementFee,
+//     } = list;
+
+//     const arr: Schedule[] = [
+//       ...disarrayA,
+//       ...disarrayB,
+//       ...disarrayC,
+//       ...disarrayD,
+//       ...disarrayE,
+//     ];
+
+//     const data: StatementIncomeForm = {
+//       disarrayA: disarrayA ?? [],
+//       disarrayB: disarrayB ?? [],
+//       disarrayC: disarrayC ?? [],
+//       disarrayD: disarrayD ?? [],
+//       disarrayE: disarrayE ?? [],
+//       disarrayManagementFee: disarrayManagementFee ?? [],
+//     };
+
+//     const response = await soiStore.printAllStatementOfIncome(
+//       data,
+//       income.branch_code.trim(),
+//       income.dateFrom
+//     );
+
+//     const { responseURL: formurl } = response?.request;
+
+//     const win = printPopUp(
+//       `Statement_Of_Income_${income?.branch_code.trim()}_${income?.dateFrom}`,
+//       formurl
+//     );
+
+//     if (win) {
+//       win.focus();
+//     } else {
+//       warning(
+//         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+//       );
+//     }
+
+//     soiTable.value = arr;
+//     showTable.value = true;
+//   } else {
+//     $q.notify({
+//       message: message,
+//       type: 'negative',
+//     });
+//     showTable.value = false;
+//   }
+//   loading.value = false;
+// };
 
 const confirmAction = (type: string) => {
   $q.dialog({
