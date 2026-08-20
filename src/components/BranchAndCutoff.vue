@@ -5,6 +5,7 @@ import { toRefs } from 'vue';
 const props = defineProps({
   data: Object,
   optionBranch: Object,
+  optionMonths: Object,
   branchLoading: Boolean,
 });
 const { data } = toRefs(props);
@@ -15,33 +16,40 @@ const handleOnchange = (val, key) => {
 </script>
 <template>
   <SelectFilter
-    design="col-xs-12 col-md-6 q-px-sm "
+    design="col-xs-12 col-md-4 q-px-sm "
     :optionProps="optionBranch"
     :action="(e) => handleOnchange(e, 'branch_code')"
     icon="location_on"
     :single="false"
     :loading="branchLoading"
   />
-
-  <q-input
-    class="col-xs-12 col-md-6 q-px-sm"
+  <SelectFilter
+    design="col-xs-12 col-md-4 q-px-sm"
+    :optionProps="optionMonths"
+    :action="(e) => handleOnchange(e, 'date')"
+    icon="calendar_month"
+    :single="false"
+  />
+  <q-select
     outlined
-    readonly
-    use-input
-    fill-input
-    v-model="data.dateFrom"
-    label="Date"
-  >
-    <template v-slot:prepend>
-      <q-icon name="event" class="cursor-pointer">
-        <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-          <q-date v-model="data.dateFrom" minimal mask="YYYY-MM-DD">
-            <div class="row items-center justify-end">
-              <q-btn v-close-popup label="Close" color="primary" flat />
-            </div>
-          </q-date>
-        </q-popup-proxy>
-      </q-icon>
-    </template>
-  </q-input>
+    class="col-xs-12 col-md-4 q-px-sm"
+    :options="[
+      { label: +data.year - 2, value: +data.year - 2 },
+      { label: +data.year - 1, value: +data.year - 1 },
+      { label: +data.year, value: +data.year },
+      { label: +data.year + 1, value: +data.year + 1 },
+    ]"
+    label="Year"
+    v-model="data.year"
+    option-label="label"
+    option-value="value"
+    emit-value
+    map-options
+    lazy-rules
+    :rules="[
+      (val) =>
+        (val !== null && val !== undefined && val !== '') ||
+        'Pay Year is Required',
+    ]"
+  />
 </template>
