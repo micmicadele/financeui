@@ -13,6 +13,7 @@ import { useNotify } from 'src/hooks/useNotify';
 import { useSFPStore } from 'src/stores/gardens/FinancialStatement/print-store/sfp-store';
 import { FinancialPosition } from './constants/interface';
 import { printPopUp } from 'src/hooks/usePopUp';
+import { months } from 'src/hooks/options';
 
 const $q = useQuasar();
 const { pageLoading, warning } = useNotify();
@@ -37,6 +38,8 @@ const formdata = reactive({
   branch_code: '',
   company: '',
   dateFrom: '',
+  month: '',
+  year: new Date().getFullYear(),
 });
 
 const optionBranch = reactive({
@@ -48,6 +51,25 @@ const optionBranch = reactive({
   key: 'branch_code',
   model: formdata,
 });
+
+const optionMonths = reactive({
+  label: 'Month',
+  options: months,
+  optionClone: months,
+  optionLabel: 'month',
+  optionValue: 'date',
+  key: 'month',
+  model: formdata,
+});
+
+watch(
+  () => [formdata.month, formdata.year],
+  () => {
+    if (formdata.month && formdata.year) {
+      formdata.dateFrom = `${formdata.year}-${formdata.month}-01`;
+    }
+  }
+);
 
 const getBranchAccess = async () => {
   const response = await authStore.getBranchAccess(
@@ -103,9 +125,6 @@ const handleFetching = async () => {
 };
 
 const handleprint = async () => {
-  let company = '';
-  let chkdate = new Date(formdata?.dateFrom);
-
   dialog.choice = '';
 
   // CHECK FIELDS IF EMPTY
@@ -142,7 +161,8 @@ const handleprint = async () => {
     return;
   }
 
-  if (chkdate.getMonth() == 11 && chkdate.getFullYear() >= 2017) {
+  const [y, m] = formdata.dateFrom.split('-').map(Number);
+  if (m === 12 && y >= 2017) {
     dialog.show = true;
     dialog.branch_code = formdata.branch_code.trim();
     dialog.action = printing;
@@ -159,19 +179,19 @@ const printing = async () => {
 
   switch (dialog.choice) {
     case '1':
-      pdf_name = `BALANCE_SHEET_LE1_${formdata.dateFrom}`;
+      pdf_name = `BALANCE_SHEET_BEFORE_CLOSING_${formdata.dateFrom}`;
       url = `/financial-position/liabilities/balsheet_liabities_print1/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }`;
       break;
     case '2':
-      pdf_name = `BALANCE_SHEET_LE1_${formdata.dateFrom}`;
+      pdf_name = `BALANCE_SHEET_AFTER_CLOSING_${formdata.dateFrom}`;
       url = `/financial-position/liabilities/balsheet_liabities_print2/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }`;
       break;
     case '3':
-      pdf_name = `BALANCE_SHEET_LE1_${formdata.dateFrom}`;
+      pdf_name = `BALANCE_SHEET_CONSOLIDATED_${formdata.dateFrom}`;
       url = `/financial-position/liabilities/balsheet_liabities_print3/${formdata.branch_code.trim()}/${
         formdata.dateFrom
       }`;
@@ -275,7 +295,33 @@ const printSched = async (acctcode: string) => {
 };
 
 const showModify = (choice: number) => {
-  formdata.choice = choice;
+  if (!formdata.branch_code || !formdata.dateFrom) {
+    $q.notify({ message: 'Please select branch and date first!', type: 'negative' });
+    return;
+  }
+
+  $q.dialog({
+    title: choice === 1 ? 'Add VP Schedule' : 'Delete VP Schedule',
+    message: 'Enter DV Number:',
+    prompt: { model: '', type: 'text' },
+    ok: { label: 'Submit', color: 'primary' },
+    cancel: { label: 'Cancel', color: 'negative' },
+  }).onOk(async (dvno: string) => {
+    loading.value = true;
+    const result = await sfpStore.modifyRecord({
+      brcode: formdata.branch_code.trim(),
+      dateFrom: formdata.dateFrom,
+      dvno: dvno.trim(),
+      choice,
+    });
+    if (result && !Array.isArray(result)) {
+      $q.notify({ message: result.message ?? 'Done.', type: 'positive' });
+      await handleFetching();
+    } else {
+      $q.notify({ message: 'Operation failed.', type: 'negative' });
+    }
+    loading.value = false;
+  });
 };
 
 const confirmAction = (type: string) => {
@@ -309,6 +355,7 @@ const confirmAction = (type: string) => {
           :data="formdata"
           :branchLoading="loading"
           :optionBranch="optionBranch"
+          :optionMonths="optionMonths"
         />
       </div>
       <div align="right" class="q-gutter-md">

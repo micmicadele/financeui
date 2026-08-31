@@ -39,7 +39,7 @@ const props = defineProps({
 });
 
 const { label, options, optionClone, optionLabel, optionValue, model, key } =
-  toRefs(props.optionProps);
+  toRefs(props.optionProps || {});
 
 const filterFn = (val, update) => {
   update(() => {

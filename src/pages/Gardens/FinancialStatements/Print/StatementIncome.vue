@@ -12,6 +12,7 @@ import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import { Schedule, StatementIncomeForm } from './constants/interface';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
+import { months } from 'src/hooks/options';
 
 const { warning, danger, pageLoading } = useNotify();
 const $q = useQuasar();
@@ -24,8 +25,19 @@ const loading = ref(true);
 const company = SessionStorage.getItem('company')?.toString() ?? null;
 const income = reactive({
   branch_code: '',
+  month: '',
+  year: new Date().getFullYear(),
   dateFrom: '',
 });
+
+watch(
+  () => [income.month, income.year],
+  () => {
+    if (income.month && income.year) {
+      income.dateFrom = `${income.year}-${income.month}-01`;
+    }
+  }
+);
 
 const getData = async () => {
   const response = await authStore.getBranchAccess(
@@ -213,6 +225,17 @@ const print = async () => {
   }
 };
 
+
+const optionMonths = reactive({
+  label: 'Month',
+  options: months,
+  optionClone: months,
+  optionLabel: 'month',
+  optionValue: 'date',
+  key: 'month',
+  model: income,
+});
+
 // const print = async () => {
 //   loading.value = true;
 //   const result = await soiStore.extractStatementOfIncome(
@@ -315,6 +338,7 @@ const confirmAction = (type: string) => {
         <BranchAndCutoff
           :data="income"
           :branchLoading="loading"
+          :optionMonths="optionMonths"
           :optionBranch="optionBranch"
         />
       </div>

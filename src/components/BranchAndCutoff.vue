@@ -24,6 +24,7 @@ const handleOnchange = (val, key) => {
     :loading="branchLoading"
   />
   <SelectFilter
+    v-if="optionMonths"
     design="col-xs-12 col-md-4 q-px-sm"
     :optionProps="optionMonths"
     :action="(e) => handleOnchange(e, 'date')"
@@ -31,6 +32,7 @@ const handleOnchange = (val, key) => {
     :single="false"
   />
   <q-select
+    v-if="data.year !== undefined"
     outlined
     class="col-xs-12 col-md-4 q-px-sm"
     :options="[

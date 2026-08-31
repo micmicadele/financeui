@@ -10,17 +10,20 @@ import BranchAndCutoff from 'src/components/BranchAndCutoff.vue';
 import useCashFlowStore from 'src/stores/gardens/FinancialStatement/print-store/statement-of-cashflow';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
+import { months } from 'src/hooks/options';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
 const cashflowStore = useCashFlowStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-const company = SessionStorage.getItem('company');
+const company = String(SessionStorage.getItem('company') ?? '');
 const { pageLoading, warning } = useNotify();
 const loading = ref(false);
 const cashflow = reactive({
   branch_code: '',
   dateFrom: '',
+  month: '',
+  year: new Date().getFullYear(),
 });
 
 const getData = async () => {
@@ -55,6 +58,25 @@ const optionBranch = reactive({
   key: 'branch_code',
   model: cashflow,
 });
+
+const optionMonths = reactive({
+  label: 'Month',
+  options: months,
+  optionClone: months,
+  optionLabel: 'month',
+  optionValue: 'date',
+  key: 'month',
+  model: cashflow,
+});
+
+watch(
+  () => [cashflow.month, cashflow.year],
+  () => {
+    if (cashflow.month && cashflow.year) {
+      cashflow.dateFrom = `${cashflow.year}-${cashflow.month}-01`;
+    }
+  }
+);
 
 const extract = async () => {
   const formData = {
@@ -264,7 +286,7 @@ watch(
     <PageTitle />
     <CardContainer>
       <div class="row">
-        <BranchAndCutoff :data="cashflow" :optionBranch="optionBranch" />
+        <BranchAndCutoff :data="cashflow" :optionBranch="optionBranch" :optionMonths="optionMonths" />
       </div>
 
       <div class="q-gutter-y-md column items-end col-xs-12 col-md-12 q-px-sm">
