@@ -23,25 +23,12 @@ export const useSFPStore = defineStore(storeName, () => {
     }
   };
 
-  const printAssetFinancialPosition = async (
-    brcode: string,
-    cutoffdate: string
-  ) => {
-    try {
-      const response = await api.get(
-        `/fs/financial_position/asset/${brcode}/${cutoffdate}`
-      );
-      const { responseURL: formurl } = response.request;
-      if (formurl) {
-        window.open(
-          formurl,
-          `financial_position_asset_${brcode}_${cutoffdate}`,
-          'width=1250,height=500,top=100,left=150'
-        );
-      }
-    } catch (e) {
-      console.log(e);
-    }
+  const printAssetFinancialPosition = (brcode: string, cutoffdate: string) => {
+    window.open(
+      `${api.defaults.baseURL}/fs/financial_position/asset/${brcode}/${cutoffdate}`,
+      `financial_position_asset_${brcode}_${cutoffdate}`,
+      'width=1250,height=500,top=100,left=150'
+    );
   };
 
   const modifyRecord = async (formdata: FinancialPositionForm) => {

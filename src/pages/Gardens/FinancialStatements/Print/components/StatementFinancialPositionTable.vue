@@ -74,7 +74,7 @@ const confirmAction = (
           round
           flat
           icon="print"
-          align="right"
+          align="center"
           @click="confirmAction('print', props.row.acctcode)"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
