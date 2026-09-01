@@ -10,8 +10,8 @@ const props = defineProps({
 });
 const { data } = toRefs(props);
 
-const handleOnchange = (val, key) => {
-  data.value[key] = val[key];
+const handleOnchange = (val, sourceKey, targetKey) => {
+  data.value[targetKey || sourceKey] = val[sourceKey];
 };
 </script>
 <template>
@@ -27,7 +27,7 @@ const handleOnchange = (val, key) => {
     v-if="optionMonths"
     design="col-xs-12 col-md-4 q-px-sm"
     :optionProps="optionMonths"
-    :action="(e) => handleOnchange(e, 'date')"
+    :action="(e) => handleOnchange(e, 'date', 'month')"
     icon="calendar_month"
     :single="false"
   />
@@ -47,6 +47,7 @@ const handleOnchange = (val, key) => {
     option-value="value"
     emit-value
     map-options
+    icon="year"
     lazy-rules
     :rules="[
       (val) =>

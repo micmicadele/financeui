@@ -76,10 +76,7 @@ const getBranchAccess = async () => {
     currentUser.user.EmpId,
     company
   );
-
   optionBranch.options = optionBranch.optionClone = response;
-  console.log('optionBranch.options', optionBranch.options);
-
   loading.value = false;
   return;
 };
@@ -296,7 +293,10 @@ const printSched = async (acctcode: string) => {
 
 const showModify = (choice: number) => {
   if (!formdata.branch_code || !formdata.dateFrom) {
-    $q.notify({ message: 'Please select branch and date first!', type: 'negative' });
+    $q.notify({
+      message: 'Please select branch and date first!',
+      type: 'negative',
+    });
     return;
   }
 
