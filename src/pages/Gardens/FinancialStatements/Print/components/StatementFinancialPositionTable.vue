@@ -69,11 +69,12 @@ const confirmAction = (
     <template v-slot:body-cell-action="props">
       <q-td class="q-gutter-sm">
         <q-btn
+          v-if="props.row.sched"
           dense
           round
           flat
           icon="print"
-          align="right"
+          align="center"
           @click="confirmAction('print', props.row.acctcode)"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">

@@ -1,5 +1,3 @@
-// /financial_position/extract/
-
 import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
 import { FinancialPositionForm } from 'src/pages/Gardens/FinancialStatements/Print/constants/interface';
@@ -18,7 +16,7 @@ export const useSFPStore = defineStore(storeName, () => {
 
       return response.data;
     } catch (e) {
-      console.log(e);
+      console.error(e);
       return { message: 'Failed to load financial position data.', list: [] };
     }
   };
@@ -27,21 +25,15 @@ export const useSFPStore = defineStore(storeName, () => {
     brcode: string,
     cutoffdate: string
   ) => {
-    try {
-      const response = await api.get(
-        `/fs/financial_position/asset/${brcode}/${cutoffdate}`
-      );
-      const { responseURL: formurl } = response.request;
-      if (formurl) {
-        window.open(
-          formurl,
-          `financial_position_asset_${brcode}_${cutoffdate}`,
-          'width=1250,height=500,top=100,left=150'
-        );
+    const response = await api.post(
+      `/fs/financial_position/asset/${brcode}/${cutoffdate}`,
+      {},
+      {
+        responseType: 'blob',
       }
-    } catch (e) {
-      console.log(e);
-    }
+    );
+
+    return response;
   };
 
   const modifyRecord = async (formdata: FinancialPositionForm) => {
@@ -52,18 +44,32 @@ export const useSFPStore = defineStore(storeName, () => {
       );
       return response.data;
     } catch (e) {
-      console.log(e);
+      console.error(e);
       return [];
     }
   };
 
   const printLialibitiesFinancialPosition = async (url: string) => {
-    const response = await api.get(url);
+    const response = await api.post(
+      url,
+      {},
+      {
+        responseType: 'blob',
+      }
+    );
+
     return response;
   };
 
   const printBalSheetScheduled = async (url: string) => {
-    const response = await api.get(url);
+    const response = await api.post(
+      url,
+      {},
+      {
+        responseType: 'blob',
+      }
+    );
+
     return response;
   };
 
