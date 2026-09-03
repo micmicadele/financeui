@@ -109,7 +109,42 @@ const handleFetching = async () => {
       };
     });
 
-    await sfpStore.printAssetFinancialPosition(branchCode, cutoffDate);
+    try {
+      const response = await sfpStore.printAssetFinancialPosition(
+        branchCode,
+        cutoffDate
+      );
+
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const formurl = URL.createObjectURL(blob);
+
+      const win = printPopUp(
+        `financial_position_asset_${branchCode}_${cutoffDate}`,
+        formurl
+      );
+
+      if (win) {
+        win.focus();
+      } else {
+        warning(
+          'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+        );
+      }
+
+      setTimeout(() => {
+        URL.revokeObjectURL(formurl);
+      }, 1000);
+    } catch (e: unknown) {
+      const message =
+        e instanceof Error && 'response' in e
+          ? (e as { response?: { data?: { message?: string } } }).response
+              ?.data?.message
+          : undefined;
+      $q.notify({
+        message: message ?? 'Printing asset has failed.',
+        type: 'negative',
+      });
+    }
   } else {
     sfpTable.value = [];
     $q.notify({
@@ -203,17 +238,23 @@ const printing = async () => {
 
   try {
     const response = await sfpStore.printLialibitiesFinancialPosition(url);
-    const { responseURL: formurl } = response.request;
+
+    const blob = new Blob([response.data], { type: 'application/pdf' });
+    const formurl = URL.createObjectURL(blob);
 
     const win = printPopUp(pdf_name, formurl);
 
-    if (win && typeof win.focus === 'function') {
+    if (win) {
       win.focus();
     } else {
       warning(
         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
       );
     }
+
+    setTimeout(() => {
+      URL.revokeObjectURL(formurl);
+    }, 1000);
   } catch (e: unknown) {
     const message =
       e instanceof Error && 'response' in e
@@ -265,17 +306,23 @@ const printSched = async (acctcode: string) => {
 
   try {
     const response = await sfpStore.printBalSheetScheduled(url);
-    const { responseURL: formurl } = response.request;
+
+    const blob = new Blob([response.data], { type: 'application/pdf' });
+    const formurl = URL.createObjectURL(blob);
 
     const win = printPopUp(pdf_name, formurl);
 
-    if (win && typeof win.focus === 'function') {
+    if (win) {
       win.focus();
     } else {
       warning(
         'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
       );
     }
+
+    setTimeout(() => {
+      URL.revokeObjectURL(formurl);
+    }, 1000);
   } catch (e: unknown) {
     const message =
       e instanceof Error && 'response' in e

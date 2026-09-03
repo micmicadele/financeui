@@ -1,5 +1,3 @@
-// /financial_position/extract/
-
 import { defineStore } from 'pinia';
 import { api } from 'src/boot/axios';
 import { FinancialPositionForm } from 'src/pages/Gardens/FinancialStatements/Print/constants/interface';
@@ -18,17 +16,24 @@ export const useSFPStore = defineStore(storeName, () => {
 
       return response.data;
     } catch (e) {
-      console.log(e);
+      console.error(e);
       return { message: 'Failed to load financial position data.', list: [] };
     }
   };
 
-  const printAssetFinancialPosition = (brcode: string, cutoffdate: string) => {
-    window.open(
-      `${api.defaults.baseURL}/fs/financial_position/asset/${brcode}/${cutoffdate}`,
-      `financial_position_asset_${brcode}_${cutoffdate}`,
-      'width=1250,height=500,top=100,left=150'
+  const printAssetFinancialPosition = async (
+    brcode: string,
+    cutoffdate: string
+  ) => {
+    const response = await api.post(
+      `/fs/financial_position/asset/${brcode}/${cutoffdate}`,
+      {},
+      {
+        responseType: 'blob',
+      }
     );
+
+    return response;
   };
 
   const modifyRecord = async (formdata: FinancialPositionForm) => {
@@ -39,18 +44,32 @@ export const useSFPStore = defineStore(storeName, () => {
       );
       return response.data;
     } catch (e) {
-      console.log(e);
+      console.error(e);
       return [];
     }
   };
 
   const printLialibitiesFinancialPosition = async (url: string) => {
-    const response = await api.get(url);
+    const response = await api.post(
+      url,
+      {},
+      {
+        responseType: 'blob',
+      }
+    );
+
     return response;
   };
 
   const printBalSheetScheduled = async (url: string) => {
-    const response = await api.get(url);
+    const response = await api.post(
+      url,
+      {},
+      {
+        responseType: 'blob',
+      }
+    );
+
     return response;
   };
 
