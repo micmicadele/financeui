@@ -45,6 +45,6 @@ export const companies = [
     logo: PLMIIcon,
     value: 'PLMI',
     color: '#1d1d1d',
-    disabled: true,
+    disabled: false,
   },
 ];
