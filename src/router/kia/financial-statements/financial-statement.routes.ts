@@ -1,6 +1,6 @@
 export const kia_print_routes: { routes: object[] } = {
   routes: [
-    ///General Ledger
+    // General Ledger
     {
       path: '/gl-balance',
       name: 'finance-route-kia-gl-balance-page',
@@ -23,46 +23,22 @@ export const kia_print_routes: { routes: object[] } = {
         ),
     },
     {
-      path: '/gl-transactions',
-      name: 'finance-route-kia-gl-transactions-page',
+      path: '/budget',
+      name: 'finance-route-kia-budget-page',
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
         role: 'PLMI',
-        title: 'General Ledger Transactions',
-        NavCode: '700-02',
+        title: 'Budget',
+        NavCode: '700-04',
         show: true,
         groupName: 'Financial Statement',
         parentMenu: 'Entry Forms',
-        linkLabel: 'General Ledger Transactions',
-        MenuCreatorTitle: 'General Ledger Transactions',
-        icon: 'description',
+        linkLabel: 'Budget',
+        MenuCreatorTitle: 'Budget',
+        icon: 'account_balance_wallet',
       },
-      component: () =>
-        import(
-          'pages/Kia/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
-        ),
-    },
-    {
-      path: '/gl-annual',
-      name: 'finance-route-kia-gl-annual-page',
-      meta: {
-        requiresAuth: true,
-        menu_creator_show: true,
-        role: 'PLMI',
-        title: 'Annual General Ledger',
-        NavCode: '700-03',
-        show: true,
-        groupName: 'Financial Statement',
-        parentMenu: 'Print',
-        linkLabel: 'Annual General Ledger',
-        MenuCreatorTitle: 'Annual General Ledger',
-        icon: 'description',
-      },
-      component: () =>
-        import(
-          'pages/Kia/FinancialStatements/GeneralLedger/AnnualGeneralLedger.vue'
-        ),
+      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
     },
     // End GL
   ],

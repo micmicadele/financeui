@@ -55,6 +55,12 @@ const getData = async () => {
 
   optionBranch.options = optionBranch.optionClone = response;
 
+  // Auto-select the user's own branch (first result from getAccountantAccess,
+  // which already filters by empid so it only returns accessible branches)
+  if (response && response.length > 0) {
+    fsData.branch_code = response[0].branch_code;
+  }
+
   loading.value = false;
   return;
 };
