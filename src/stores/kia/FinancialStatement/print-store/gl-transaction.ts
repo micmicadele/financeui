@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { api, APIUrl } from 'src/boot/axios';
+import { kiaApi, KiaAPIUrl } from 'src/boot/axios';
 import type { Result } from 'src/stores/gardens/AccountsReceivable/CRJ/crj-store';
 import type { GridRow } from 'src/hooks/usePeriodGrid';
 
@@ -7,7 +7,7 @@ const storeName = 'kia-gl-transStore';
 
 const useFSStore = defineStore(storeName, () => {
   const getBranch = async (brcode: number | string, empid: number | string) => {
-    const response = await api.get(`fs/kia/branch/${brcode}/${empid}`);
+    const response = await kiaApi.get(`fs/kia/branch/${brcode}/${empid}`);
 
     if (response.status === 200) {
       return response.data;
@@ -21,7 +21,7 @@ const useFSStore = defineStore(storeName, () => {
     cutoffdate: string;
   }): Promise<Result<{ message: string; rows: GridRow[] }>> => {
     try {
-      const response = await api.post('fs/kia/getChart', formData);
+      const response = await kiaApi.post('fs/kia/getChart', formData);
       if (response.data.success === false) {
         return { ok: false, error: response.data.message };
       }
@@ -46,7 +46,7 @@ const useFSStore = defineStore(storeName, () => {
     cutoffdate: string;
   }): Promise<Result<{ message: string }>> => {
     try {
-      const response = await api.post('fs/kia/post', formData);
+      const response = await kiaApi.post('fs/kia/post', formData);
       if (response.data.success === false) {
         return { ok: false, error: response.data.message };
       }
@@ -64,7 +64,7 @@ const useFSStore = defineStore(storeName, () => {
     dateFrom: string
   ): Promise<Result<{ url: string }>> => ({
     ok: true,
-    data: { url: `${APIUrl}/fs/kia/printBal/${brcode}/${dateFrom}` },
+    data: { url: `${KiaAPIUrl}/fs/kia/printBal/${brcode}/${dateFrom}` },
   });
 
   // Same reasoning as printGeneralLedgerBalance — build the query string ourselves
@@ -75,7 +75,7 @@ const useFSStore = defineStore(storeName, () => {
   }): Promise<Result<{ url: string }>> => ({
     ok: true,
     data: {
-      url: `${APIUrl}/fs/kia/viewAnnual?${new URLSearchParams(
+      url: `${KiaAPIUrl}/fs/kia/viewAnnual?${new URLSearchParams(
         formData as unknown as Record<string, string>
       ).toString()}`,
     },
@@ -89,7 +89,7 @@ const useFSStore = defineStore(storeName, () => {
   }): Promise<Result<{ url: string }>> => ({
     ok: true,
     data: {
-      url: `${APIUrl}/fs/kia/printGLTrans?${new URLSearchParams(
+      url: `${KiaAPIUrl}/fs/kia/printGLTrans?${new URLSearchParams(
         formData as unknown as Record<string, string>
       ).toString()}`,
     },
@@ -101,7 +101,7 @@ const useFSStore = defineStore(storeName, () => {
     brcode: string | number
   ): Promise<Result<{ message: string }>> => {
     try {
-      const response = await api.post('fs/kia/updateChart', {
+      const response = await kiaApi.post('fs/kia/updateChart', {
         row,
         type,
         brcode,
@@ -122,7 +122,7 @@ const useFSStore = defineStore(storeName, () => {
     details: any
   ): Promise<Result<{ message: string }>> => {
     try {
-      const response = await api.post('fs/kia/addChart', details);
+      const response = await kiaApi.post('fs/kia/addChart', details);
       if (response.data.success === false) {
         return { ok: false, error: response.data.message };
       }

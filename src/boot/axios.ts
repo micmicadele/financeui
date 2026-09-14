@@ -25,6 +25,16 @@ const api = axios.create({
 
 const APIUrl = prod_mode ? gardens_host : dev_host;
 
+// KIA (Prime Legacy Motors) — its own Laravel API, separate from Gardens'
+const kia_prod_host = 'http://172.28.1.34:8005/api';
+const kia_dev_host = 'http://127.0.0.1:8001/api';
+
+const kiaApi = axios.create({
+  baseURL: `${prod_mode ? kia_prod_host : kia_dev_host}`,
+});
+
+const KiaAPIUrl = prod_mode ? kia_prod_host : kia_dev_host;
+
 export default boot(({ app }) => {
   // for use inside Vue files (Options API) through this.$axios and this.$api
 
@@ -37,4 +47,4 @@ export default boot(({ app }) => {
   //       so you can easily perform requests against your app's API
 });
 
-export { api, APIUrl };
+export { api, APIUrl, kiaApi, KiaAPIUrl };

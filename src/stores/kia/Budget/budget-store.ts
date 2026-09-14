@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { api, APIUrl } from 'src/boot/axios';
+import { kiaApi, KiaAPIUrl } from 'src/boot/axios';
 import type { Result } from 'src/stores/gardens/AccountsReceivable/CRJ/crj-store';
 import type { GridRow } from 'src/hooks/usePeriodGrid';
 
@@ -12,7 +12,7 @@ const useBudgetStore = defineStore(storeName, () => {
     cutoffdate: string;
   }): Promise<Result<{ message: string; rows: GridRow[] }>> => {
     try {
-      const response = await api.post('fs/kia/budget/getChart', formData);
+      const response = await kiaApi.post('fs/kia/budget/getChart', formData);
       if (response.data.success === false) {
         return { ok: false, error: response.data.message };
       }
@@ -36,7 +36,7 @@ const useBudgetStore = defineStore(storeName, () => {
     brcode: string | number
   ): Promise<Result<{ message: string }>> => {
     try {
-      const response = await api.post('fs/kia/budget/updateChart', {
+      const response = await kiaApi.post('fs/kia/budget/updateChart', {
         row,
         brcode,
       });
@@ -57,7 +57,7 @@ const useBudgetStore = defineStore(storeName, () => {
     dateFrom: string
   ): Promise<Result<{ url: string }>> => ({
     ok: true,
-    data: { url: `${APIUrl}/fs/kia/budget/print/${brcode}/${dateFrom}` },
+    data: { url: `${KiaAPIUrl}/fs/kia/budget/print/${brcode}/${dateFrom}` },
   });
 
   return {
