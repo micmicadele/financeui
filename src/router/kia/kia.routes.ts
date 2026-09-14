@@ -1,5 +1,4 @@
 import { kia_print_routes } from './financial-statements/financial-statement.routes';
-import { kia_budget_routes } from './budget/budget.routes';
 
 export const kia: { routes: any[] } = {
   routes: [

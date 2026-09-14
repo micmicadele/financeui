@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia';
-import { api } from 'src/boot/axios';
+import { api, APIUrl } from 'src/boot/axios';
+import type { Result } from 'src/stores/gardens/AccountsReceivable/CRJ/crj-store';
+import type { GridRow } from 'src/hooks/usePeriodGrid';
 
 const storeName = 'kia-gl-transStore';
 
@@ -12,73 +14,130 @@ const useFSStore = defineStore(storeName, () => {
     }
     return [];
   };
-  const extractGeneralLedgerBalance = async (formData: object) => {
+
+  const extractGeneralLedgerBalance = async (formData: {
+    userId: string | number;
+    brcode: string | number;
+    cutoffdate: string;
+  }): Promise<Result<{ message: string; rows: GridRow[] }>> => {
     try {
       const response = await api.post('fs/kia/getChart', formData);
-      // if (response.status === 200) {
-      //   return response.data;
-      // }
-      return response;
-    } catch (error) {
-      console.log(error);
+      if (response.data.success === false) {
+        return { ok: false, error: response.data.message };
+      }
+      return {
+        ok: true,
+        data: {
+          message: response.data.message,
+          rows: response.data.data ?? [],
+        },
+      };
+    } catch (error: any) {
+      return {
+        ok: false,
+        error: error.response?.data?.message ?? 'An unexpected error occurred.',
+      };
     }
   };
+
+  const postGeneralLedger = async (formData: {
+    userId: string | number;
+    brcode: string | number;
+    cutoffdate: string;
+  }): Promise<Result<{ message: string }>> => {
+    try {
+      const response = await api.post('fs/kia/post', formData);
+      if (response.data.success === false) {
+        return { ok: false, error: response.data.message };
+      }
+      return { ok: true, data: { message: response.data.message } };
+    } catch (error: any) {
+      return {
+        ok: false,
+        error: error.response?.data?.message ?? 'An unexpected error occurred.',
+      };
+    }
+  };
+
   const printGeneralLedgerBalance = async (
     brcode: string | number,
     dateFrom: string
-  ) => {
-    try {
-      const response = await api.get(`fs/kia/printBal/${brcode}/${dateFrom}`);
-      return response;
-    } catch (error) {
-      console.log(error);
-    }
-  };
-  const viewAnnualLedger = async (formData: object) => {
-    try {
-      const response = await api.get('fs/kia/viewAnnual', {
-        params: { ...formData },
-        responseType: 'blob',
-      });
-      return response;
-    } catch (error) {
-      console.log(error);
-      return undefined;
-    }
-  };
+  ): Promise<Result<{ url: string }>> => ({
+    ok: true,
+    data: { url: `${APIUrl}/fs/kia/printBal/${brcode}/${dateFrom}` },
+  });
 
-  const viewGeneralLedgerTrans = async (formData: object) => {
+  // Same reasoning as printGeneralLedgerBalance — build the query string ourselves
+  // instead of round-tripping through axios (as a discarded blob) first.
+  const viewAnnualLedger = async (formData: {
+    brcode: string | number;
+    yearFrom: string | number;
+  }): Promise<Result<{ url: string }>> => ({
+    ok: true,
+    data: {
+      url: `${APIUrl}/fs/kia/viewAnnual?${new URLSearchParams(
+        formData as unknown as Record<string, string>
+      ).toString()}`,
+    },
+  });
+
+  const viewGeneralLedgerTrans = async (formData: {
+    account_code: string;
+    date_from: string;
+    date_to: string;
+    brcode: string | number;
+  }): Promise<Result<{ url: string }>> => ({
+    ok: true,
+    data: {
+      url: `${APIUrl}/fs/kia/printGLTrans?${new URLSearchParams(
+        formData as unknown as Record<string, string>
+      ).toString()}`,
+    },
+  });
+
+  const updateChart = async (
+    row: GridRow,
+    type: 'debit' | 'credit',
+    brcode: string | number
+  ): Promise<Result<{ message: string }>> => {
     try {
-      const response = await api.get('fs/kia/printGLTrans', {
-        params: { ...formData },
-      });
-
-      return response;
-    } catch (error) {
-      console.error('Error fetching general ledger transactions:', error);
-    }
-  };
-
-  const updateChart = async (row: object, type: any, brcode: any) => {
-    try {
-      console.log(` BrCode: ${brcode} `);
-      console.log(` row: ${row} `);
-
       const response = await api.post('fs/kia/updateChart', {
         row,
         type,
         brcode,
       });
-      return response;
-    } catch (error) {
-      console.error('Error updating chart details:', error);
+      if (response.data.success === false) {
+        return { ok: false, error: response.data.message };
+      }
+      return { ok: true, data: { message: response.data.message } };
+    } catch (error: any) {
+      return {
+        ok: false,
+        error: error.response?.data?.message ?? 'An unexpected error occurred.',
+      };
     }
   };
-  const saveChartDetails = async (details: any) =>
-    await api.post('fs/kia/addChart', details);
+
+  const saveChartDetails = async (
+    details: any
+  ): Promise<Result<{ message: string }>> => {
+    try {
+      const response = await api.post('fs/kia/addChart', details);
+      if (response.data.success === false) {
+        return { ok: false, error: response.data.message };
+      }
+      return { ok: true, data: { message: response.data.message } };
+    } catch (error: any) {
+      return {
+        ok: false,
+        error: error.response?.data?.message ?? 'An unexpected error occurred.',
+      };
+    }
+  };
 
   return {
     extractGeneralLedgerBalance,
+    postGeneralLedger,
     printGeneralLedgerBalance,
     viewGeneralLedgerTrans,
     getBranch,
