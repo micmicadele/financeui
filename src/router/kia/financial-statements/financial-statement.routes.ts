@@ -1,6 +1,6 @@
 export const kia_print_routes: { routes: object[] } = {
   routes: [
-    ///General Ledger
+    // General Ledger
     {
       path: '/gl-balance',
       name: 'finance-route-kia-gl-balance-page',
@@ -24,18 +24,18 @@ export const kia_print_routes: { routes: object[] } = {
     },
     {
       path: '/gl-transactions',
-      name: 'finance-route-kia-gl-transactions-page',
+      name: 'finance-route-kia-gl-transaction-page',
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
         role: 'PLMI',
-        title: 'General Ledger Transactions',
+        title: 'General Ledger Transaction',
         NavCode: '700-02',
         show: true,
         groupName: 'Financial Statement',
         parentMenu: 'Entry Forms',
-        linkLabel: 'General Ledger Transactions',
-        MenuCreatorTitle: 'General Ledger Transactions',
+        linkLabel: 'General Ledger Transaction',
+        MenuCreatorTitle: 'General Ledger Transaction',
         icon: 'description',
       },
       component: () =>
@@ -54,7 +54,7 @@ export const kia_print_routes: { routes: object[] } = {
         NavCode: '700-03',
         show: true,
         groupName: 'Financial Statement',
-        parentMenu: 'Print',
+        parentMenu: 'Entry Forms',
         linkLabel: 'Annual General Ledger',
         MenuCreatorTitle: 'Annual General Ledger',
         icon: 'description',
@@ -63,6 +63,24 @@ export const kia_print_routes: { routes: object[] } = {
         import(
           'pages/Kia/FinancialStatements/GeneralLedger/AnnualGeneralLedger.vue'
         ),
+    },
+    {
+      path: '/budget',
+      name: 'finance-route-kia-budget-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Budget',
+        NavCode: '700-04',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Entry Forms',
+        linkLabel: 'Budget',
+        MenuCreatorTitle: 'Budget',
+        icon: 'account_balance_wallet',
+      },
+      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
     },
     // End GL
   ],
