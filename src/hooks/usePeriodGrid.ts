@@ -35,6 +35,12 @@ export interface PeriodGridApi {
     brcode: string | number;
     cutoffdate: string;
   }) => Promise<Result<{ message: string }>>;
+  // When provided, branches are loaded from kia-api (returns BranchArray with brloc)
+  // instead of the default finance-api getBranchAccess path.
+  getBranch?: (
+    brcode: string | number,
+    empid: string | number
+  ) => Promise<BranchArray[]>;
 }
 
 export interface PeriodGridOptions {
@@ -70,6 +76,7 @@ export function usePeriodGrid(options: PeriodGridOptions) {
     label: 'Branch',
     options: [] as BranchArray[],
     optionClone: [] as BranchArray[],
+    // Defaults for the finance-api path; overridden below when using kia-api.
     optionLabel: 'branch_location',
     optionValue: 'branch_code',
     key: 'branch_code',
@@ -77,15 +84,38 @@ export function usePeriodGrid(options: PeriodGridOptions) {
   });
 
   const loadBranches = async () => {
-    const response = await authStore.getBranchAccess(
-      currentUser.user.EmpId,
-      company
-    );
+    if (api.getBranch) {
+      // Kia-api path: branches sourced from kia-api, labelled by brloc.
+      const response = await api.getBranch(
+        currentUser.user.brcode,
+        currentUser.user.EmpId
+      );
 
-    optionBranch.options = optionBranch.optionClone = response;
+      optionBranch.optionLabel = 'brloc';
+      optionBranch.optionValue = 'brcode';
+      optionBranch.options = optionBranch.optionClone = response;
 
-    if (response && response.length > 0) {
-      fsData.branch_code = response[0].branch_code;
+      if (response && response.length > 0) {
+        // Pre-select the user's own branch; fall back to the first option.
+        const userBranch = response.find(
+          (b) => String(b.brcode).trim() === String(currentUser.user.brcode).trim()
+        );
+        fsData.branch_code = userBranch
+          ? userBranch.brcode
+          : response[0].brcode;
+      }
+    } else {
+      // Finance-api path (used by Budget and other non-FS consumers).
+      const response = await authStore.getBranchAccess(
+        currentUser.user.EmpId,
+        company
+      );
+
+      optionBranch.options = optionBranch.optionClone = response;
+
+      if (response && response.length > 0) {
+        fsData.branch_code = response[0].branch_code;
+      }
     }
 
     loading.value = false;
@@ -112,7 +142,8 @@ export function usePeriodGrid(options: PeriodGridOptions) {
   );
 
   const handleBranchOnChange = (branch: any) => {
-    fsData.branch_code = branch.branch_code;
+    // kia-api branches carry .brcode; finance-api branches carry .branch_code.
+    fsData.branch_code = branch.brcode ?? branch.branch_code;
   };
 
   const validate = (): boolean => {
