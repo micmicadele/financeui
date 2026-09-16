@@ -56,9 +56,12 @@ export const kia_print_routes: { routes: object[] } = {
         parentMenu: 'Print',
         linkLabel: 'UGP Analysis',
         MenuCreatorTitle: 'UGP Analysis',
-        icon: 'account_balance_wallet',
+        icon: 'description',
       },
-      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
+      component: () =>
+        import(
+          'pages/Kia/FinancialStatements/Print/UGPAnalysis.vue'
+        ),
     },
     // TRIAL BALANCE
     {
