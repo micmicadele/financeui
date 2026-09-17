@@ -139,7 +139,7 @@ const hasSelectedEmployee = () =>
 
 const isSelectableMenuRow = (row: MenuAccessRow) => row.is_selectable;
 
-const setSelectedMenus = (rows: MenuAccessRow[]) => {
+const setSelectedMenus = (rows: readonly MenuAccessRow[]) => {
   selected_menu.value = rows.filter(isSelectableMenuRow);
 };
 
@@ -490,7 +490,10 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="q-px-md q-pb-sm text-caption text-grey-8" v-if="grantInfo.name">
+      <div
+        class="q-px-md q-pb-sm text-caption text-grey-8"
+        v-if="grantInfo.name"
+      >
         Last granted by <b>{{ grantInfo.name }}</b>
         <span v-if="grantInfo.at"> on {{ grantInfo.at }}</span>
       </div>
