@@ -60,9 +60,6 @@ interface MenuAccessGroup {
   parents: MenuAccessParentGroup[];
 }
 
-// Same program as the finance Menu Creator (EssentialLink.vue's sidebar UAC
-// lookup defaults to 'finance' regardless of company) — access is scoped
-// apart from Gardens grants by `company` ('PLMI' here), not by program.
 const MENU_PROGRAM = 'finance';
 
 const menu_access = ref<MenuAccessRow[]>([]);
@@ -394,9 +391,6 @@ const getUAC = async (empid: string | number | undefined | null) => {
 };
 
 const populateMenus = async () => {
-  // Kia's own route tree (Dashboard + Financial Statements + GL + Settings),
-  // rather than the full finance-ui route list — same tree-builder as the
-  // finance reference page, different source.
   const targetMenu = kia.routes.filter(
     (route: { children?: unknown }) => route.children !== undefined
   );
