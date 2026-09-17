@@ -82,7 +82,7 @@ export const kia_print_routes: { routes: object[] } = {
       },
       component: () =>
         import(
-          'pages/Kia/FinancialStatements/GeneralLedger/AnnualGeneralLedger.vue'
+          'pages/Kia/FinancialStatements/Print/TrialBalance.vue'
         ),
     },
   ],
