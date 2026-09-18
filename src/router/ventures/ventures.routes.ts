@@ -28,7 +28,7 @@ export const ventures: { routes: any[] } = {
         //financial statements
         ...(ventures_print_routes.routes?.map((route: any) => ({
           ...route,
-          path: `kia-financial-statements${route.path}`,
+          path: `ventures-financial-statements${route.path}`,
         })) ?? []),
       ],
     },
