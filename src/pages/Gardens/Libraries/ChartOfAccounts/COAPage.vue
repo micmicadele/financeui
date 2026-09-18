@@ -13,7 +13,7 @@ import { coa_columns } from './constants/columns';
 import { redirect } from './constants/route-names';
 
 const $q = useQuasar();
-const { success, danger, pageLoading } = useNotify();
+const { success, danger, warning, pageLoading } = useNotify();
 const authStore = useAuthStore();
 const link = redirect();
 const coaStore = useCOAStore();
@@ -64,6 +64,40 @@ const getDetails = async () => {
   utilities.rows = response;
 };
 
+const printCoaList = async () => {
+  if (formData.mydb == '') {
+    return;
+  }
+
+  pageLoading(true);
+  try {
+    const response = await coaStore.printCOAList({
+      company: formData.mydb,
+      UserID: formData.UserID,
+    });
+
+    const blob = response.data;
+    const url = window.URL.createObjectURL(blob);
+    const win = window.open(
+      url,
+      'coa_list_' + formData.mydb,
+      'width=1250,height=500,top=100,left=150,status=1,toolbar=1,menubar=1'
+    );
+
+    if (win) {
+      win.focus();
+    } else {
+      warning(
+        'Printing has failed, Please check your pop-up blocker settings.'
+      );
+    }
+  } catch (e) {
+    warning('Printing has failed.');
+  }
+
+  pageLoading(false);
+};
+
 watch(
   () => formData.mydb,
   async (newVal) => {
@@ -101,6 +135,7 @@ onMounted(async () => {
             New
           </q-tooltip>
         </q-btn>
+
         <q-space />
         <q-select
           use-input
@@ -113,7 +148,7 @@ onMounted(async () => {
           label="Company"
           v-model="formData.mydb"
           option-label="company"
-          option-value="mydb"
+          option-value="company"
           emit-value
           map-options
         >
@@ -124,6 +159,18 @@ onMounted(async () => {
           </template>
         </q-select>
         <q-space />
+        <q-btn
+          v-if="formData.mydb"
+          icon="print"
+          class="col-xs-12 col-md-1 q-mr-sm"
+          label="Print"
+          color="green-7"
+          @click="printCoaList()"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Print
+          </q-tooltip>
+        </q-btn>
         <q-input
           outlined
           dense
