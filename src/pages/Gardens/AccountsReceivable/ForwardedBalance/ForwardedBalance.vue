@@ -39,13 +39,6 @@ const getData = async () => {
   return;
 };
 
-const types = {
-  extract: { message: '', action: extractFWBal },
-  print: { message: '', action: printFWBal },
-  verify: { message: '', action: verifyFWBal },
-  deleted: { message: '', action: deletedFWBal },
-};
-
 const extractFWBal = async () => {
   console.log();
 };
@@ -62,6 +55,12 @@ const deletedFWBal = async () => {
   console.log();
 };
 
+const types = {
+  extract: { message: '', action: extractFWBal },
+  print: { message: '', action: printFWBal },
+  verify: { message: '', action: verifyFWBal },
+  deleted: { message: '', action: deletedFWBal },
+};
 const confirmAction = (type) => {
   $q.dialog({
     dark: false,

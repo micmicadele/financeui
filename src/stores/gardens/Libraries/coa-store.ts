@@ -35,5 +35,15 @@ export const useCOAStore = defineStore('coa-store', () => {
     );
   };
 
-  return { extractCOAList, addNewCOA };
+  const printCOAList = async (formData: object) => {
+    return await api.post(
+      'utilities/libraries/chart-of-accounts/print-coa-list',
+      formData,
+      {
+        responseType: 'blob',
+      }
+    );
+  };
+
+  return { extractCOAList, addNewCOA, printCOAList };
 });
