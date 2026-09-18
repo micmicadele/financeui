@@ -44,7 +44,7 @@ onMounted(async () => {
         label="Company"
         v-model="details.mydb"
         option-label="company"
-        option-value="mydb"
+        option-value="company"
         emit-value
         map-options
       >

@@ -4,11 +4,9 @@ import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import SelectFilter from 'src/components/SelectFilter.vue';
-import ModalDialog from 'src/components/ModalDialog.vue';
 import useFSStore from 'src/stores/kia/FinancialStatement/print-store/gl-transaction';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { ref, onMounted, reactive, watch } from 'vue';
-import ConfirmDialog from 'src/components/ConfirmDialog.vue';
 import { useQuasar } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
@@ -18,43 +16,24 @@ const isLoading = ref(false);
 const authStore = useAuthStore();
 const fsStore = useFSStore();
 const branch = ref<BranchArray[]>([]);
-const branchLoading = ref<boolean>(false);
-const dateFromPopUp = ref(false);
-const dateToPopUp = ref(false);
 const $q = useQuasar();
 
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-type ActionsFunction = () => boolean | string | object | any | undefined;
 
-const confirmDialogProps = reactive({
-  title: '',
-  show: false,
-  action: null as ActionsFunction | null | any, // Specify the type explicit  ly
-  icon: '',
-});
-
-const legder = reactive({
+const ledger = reactive({
   brcode: '',
   dateFrom: '',
   dateTo: '',
   account_code: '',
 });
 
-const modalDialogProps = reactive({
-  title: '',
-  show: false,
-  model: legder,
-  key: '',
-  action: null as ActionsFunction | null | any, // Specify the type explicitly
-});
-
 watch(
-  () => [legder.dateFrom],
+  () => [ledger.dateFrom],
   async () => {
-    if (legder.dateFrom != '') {
-      const date = new Date(legder.dateFrom);
+    if (ledger.dateFrom != '') {
+      const date = new Date(ledger.dateFrom);
       const eom = new Date(date.getFullYear(), date.getMonth() + 1, 0);
-      legder.dateTo = `${eom.getFullYear()}/${(eom.getMonth() + 1)
+      ledger.dateTo = `${eom.getFullYear()}/${(eom.getMonth() + 1)
         .toString()
         .padStart(2, '0')}/${eom.getDate().toString().padStart(2, '0')}`;
     }
@@ -63,7 +42,7 @@ watch(
 
 const fetchBranchAccess = async () => {
   isLoading.value = true;
-  branch.value = branch.value = await fsStore.getBranch(
+  branch.value = await fsStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
   );
@@ -82,52 +61,37 @@ const optionBranch = reactive({
   optionLabel: 'brloc',
   optionValue: 'brcode',
   key: 'brloc',
-  model: legder,
+  model: ledger,
 });
 
 const handleBranchOnChange = (data: any) => {
-  legder.brcode = data.brcode;
+  ledger.brcode = data.brcode;
 };
 
 const view = async () => {
-  try {
-    // const handleAction = async () => {
-    const formData = {
-      account_code: legder.account_code,
-      date_from: legder.dateFrom,
-      date_to: legder.dateTo,
-      brcode: legder.brcode,
-    };
+  const formData = {
+    account_code: ledger.account_code,
+    date_from: ledger.dateFrom,
+    date_to: ledger.dateTo,
+    brcode: ledger.brcode,
+  };
 
-    const response = await fsStore.viewGeneralLedgerTrans(formData);
+  const result = await fsStore.viewGeneralLedgerTrans(formData);
 
-    const openPrint = response?.request.responseURL;
-    const win = printPopUp('GL_TRANS', openPrint);
-
-    if (win) {
-      win.focus();
-    } else {
-      warning(
-        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-      );
-    }
-    // console.log(response);
-    // const viewGLTrans = await fsStore.viewGeneralLedgerTrans(formData);
-    // const openGLransact = viewGLTrans?.request.responseURL;
-    // window.open(openGLransact, 'GL Transaction');
-    // };
-
-    // console.log('extract');
-    // confirmDialogProps.show = true;
-    // confirmDialogProps.title =
-    //   'Are you sure you want to extract the selected data?';
-    // confirmDialogProps.icon = 'question_mark';
-    // confirmDialogProps.action = async () => await handleAction();
+  if (!result.ok) {
+    danger(result.error);
     isLoading.value = false;
-  } catch (error) {
-    isLoading.value = false;
-    console.log(error);
-    danger(error || 'An Error Occured');
+    return;
+  }
+
+  const win = printPopUp('GL_TRANS', result.data.url);
+
+  if (win) {
+    win.focus();
+  } else {
+    warning(
+      'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+    );
   }
   isLoading.value = false;
 };
@@ -135,7 +99,7 @@ const view = async () => {
 const validate = () => {
   let status = false;
 
-  if (!legder.brcode && !legder.dateFrom && !legder.dateTo) {
+  if (!ledger.brcode || !ledger.dateFrom || !ledger.dateTo) {
     danger('Please complete all fields.');
     status = true;
   }
@@ -145,7 +109,7 @@ const validate = () => {
 
 watch(
   () => isLoading.value,
-  (newVal, OldVal) => {
+  (newVal) => {
     pageLoading(newVal);
   }
 );
@@ -190,11 +154,11 @@ const confirmAction = () => {
           :action="handleBranchOnChange"
           icon="location_on"
           :single="false"
-          :loading="branchLoading"
+          :loading="isLoading"
         />
 
         <div class="col-xs-12 col-md-6 q-px-sm q-pb-md">
-          <q-input outlined v-model="legder.account_code" label="Account Code">
+          <q-input outlined v-model="ledger.account_code" label="Account Code">
             <template v-slot:prepend>
               <q-icon name="pin" class="cursor-pointer"> </q-icon>
             </template>
@@ -207,7 +171,7 @@ const confirmAction = () => {
           <q-input
             outlined
             readonly
-            v-model="legder.dateFrom"
+            v-model="ledger.dateFrom"
             mask="date"
             :rules="['date']"
             label="Date From"
@@ -219,7 +183,7 @@ const confirmAction = () => {
                   transition-show="scale"
                   transition-hide="scale"
                 >
-                  <q-date v-model="legder.dateFrom" minimal>
+                  <q-date v-model="ledger.dateFrom" minimal>
                     <div class="row items-center justify-end">
                       <q-btn v-close-popup label="Close" color="black" flat />
                     </div>
@@ -234,7 +198,7 @@ const confirmAction = () => {
           <q-input
             outlined
             readonly
-            v-model="legder.dateTo"
+            v-model="ledger.dateTo"
             mask="date"
             :rules="['date']"
             label="Date To"
@@ -246,7 +210,7 @@ const confirmAction = () => {
                   transition-show="scale"
                   transition-hide="scale"
                 >
-                  <q-date v-model="legder.dateTo" minimal>
+                  <q-date v-model="ledger.dateTo" minimal>
                     <div class="row items-center justify-end">
                       <q-btn v-close-popup label="Close" color="black" flat />
                     </div>
@@ -270,10 +234,5 @@ const confirmAction = () => {
         </q-btn-group>
       </div>
     </CardContainer>
-
-    <!--Dialogs-->
-    <ConfirmDialog :dialog="confirmDialogProps" />
-    <ModalDialog :dialog="modalDialogProps"> </ModalDialog>
-    <!-- <LoadingComponent :isLoading="isLoading" /> -->
   </PageWrapper>
 </template>

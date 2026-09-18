@@ -11,7 +11,6 @@ import { useQuasar, SessionStorage } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
 
-type ActionsFunction = () => boolean | string | object | any | undefined;
 const $q = useQuasar();
 const authStore = useAuthStore();
 const company = SessionStorage.getItem<string>('company');
@@ -35,7 +34,7 @@ if (!fsData.yearFrom) {
 
 const yearOptions = computed(() => {
   const minYear = Number(fsData.yearFrom) - 4;
-  const maxYear = Math.min(Number(fsData.yearFrom) + 4, 2025);
+  const maxYear = Math.min(Number(fsData.yearFrom) + 4, new Date().getFullYear());
   const options = [];
 
   for (let year = minYear; year <= maxYear; year++) {
@@ -84,24 +83,24 @@ const view = async () => {
     yearFrom: fsData.yearFrom,
   };
 
-  try {
-    const response = await fsStore.viewAnnualLedger(formData);
-    const openPrint = response?.request.responseURL;
+  const result = await fsStore.viewAnnualLedger(formData);
 
-    const win = printPopUp('annual-general-ledger', openPrint);
+  if (!result.ok) {
+    danger(result.error);
+    loading.value = false;
+    return;
+  }
 
-    if (win) {
-      win.focus();
-    } else {
-      warning(
-        'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
-      );
-    }
-  } catch (error) {
-    console.error(error);
+  const win = printPopUp('annual-general-ledger', result.data.url);
+
+  if (win) {
+    win.focus();
+  } else {
+    warning(
+      'Printing has failed, Please check your pop-up blocker settings to allow pop-ups from this site.'
+    );
   }
   loading.value = false;
-  return;
 };
 const validate = () => {
   let status = false;
