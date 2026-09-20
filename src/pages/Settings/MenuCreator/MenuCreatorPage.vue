@@ -132,7 +132,7 @@ const hasSelectedEmployee = () =>
 
 const isSelectableMenuRow = (row: MenuAccessRow) => row.is_selectable;
 
-const setSelectedMenus = (rows: MenuAccessRow[]) => {
+const setSelectedMenus = (rows: readonly MenuAccessRow[]) => {
   selected_menu.value = rows.filter(isSelectableMenuRow);
 };
 

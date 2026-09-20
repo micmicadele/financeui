@@ -22,6 +22,7 @@ const currentUser = <ICurrentUser>authStore.getSessionStorage();
 
 const ledger = reactive({
   brcode: '',
+  brloc: null as BranchArray | null,
   dateFrom: '',
   dateTo: '',
   account_code: '',
@@ -47,6 +48,16 @@ const fetchBranchAccess = async () => {
     currentUser.user.EmpId
   );
   optionBranch.options = optionBranch.optionClone = branch.value;
+
+  if (branch.value && branch.value.length > 0) {
+    const userBranch = branch.value.find(
+      (b) => String(b.brcode).trim() === String(currentUser.user.brcode).trim()
+    );
+    const defaultBranch = userBranch ?? branch.value[0];
+    ledger.brloc = defaultBranch;
+    ledger.brcode = String(defaultBranch.brcode);
+  }
+
   isLoading.value = false;
 };
 

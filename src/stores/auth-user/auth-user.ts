@@ -106,6 +106,21 @@ const useAuthStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getGrantedBy = async (
+    empid: string | number | null | undefined,
+    program: string,
+    company: string | null | undefined
+  ): Promise<{
+    granted_by: string | number | null;
+    granted_by_name: string | null;
+    granted_at: string | null;
+  }> => {
+    const response = await api.get(
+      `menu/user/granted-by/${empid}/${program}/${company}`
+    );
+    return response.data;
+  };
+
   const getBranchesForCompany = async (company: string | null | undefined) => {
     const response = await api.get(`/utilities/libraries/branches/${company}`);
     const { data } = response;
@@ -129,6 +144,7 @@ const useAuthStore = defineStore(storeName, () => {
     setCompany,
     getBranchAccess,
     getBranchesForCompany,
+    getGrantedBy,
   };
 });
 

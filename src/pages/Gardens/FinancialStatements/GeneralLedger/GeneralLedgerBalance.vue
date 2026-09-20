@@ -45,7 +45,7 @@ const dateFromPopUp = ref(false);
 const accountList = ref<Array<{ acctcode: string; acctname: string }>>([]);
 type ActionsFunction = () => boolean | string | object | any | undefined;
 const loading = ref(true);
-const company = SessionStorage.getItem('company');
+const company = SessionStorage.getItem('company') as string | null;
 
 const getData = async () => {
   const response = await authStore.getBranchAccess(
