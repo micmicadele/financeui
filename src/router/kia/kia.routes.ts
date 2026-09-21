@@ -1,4 +1,6 @@
 import { kia_print_routes } from './financial-statements/financial-statement.routes';
+import { kia_gl_transactions_routes } from './gl-transactions-and-posting/gl-transactions.routes';
+import { kia_settings_routes } from './settings/kia-settings.routes';
 
 export const kia: { routes: any[] } = {
   routes: [
@@ -29,6 +31,18 @@ export const kia: { routes: any[] } = {
         ...(kia_print_routes.routes?.map((route: any) => ({
           ...route,
           path: `kia-financial-statements${route.path}`,
+        })) ?? []),
+
+        // general ledger transactions and posting
+        ...(kia_gl_transactions_routes.routes?.map((route: any) => ({
+          ...route,
+          path: `kia-gl-transactions${route.path}`,
+        })) ?? []),
+
+        // settings
+        ...(kia_settings_routes.routes?.map((route: any) => ({
+          ...route,
+          path: `kia-settings${route.path}`,
         })) ?? []),
       ],
     },

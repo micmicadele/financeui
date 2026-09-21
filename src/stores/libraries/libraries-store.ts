@@ -14,6 +14,11 @@ export const useLibraryStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getEmployeeById = async (empid: string | number) => {
+    const response = await api.get(`utilities/libraries/employee/${empid}`);
+    return response.data;
+  };
+
   const fetchBranchAccess = async (
     empid: string | number,
     company: string | any
@@ -38,5 +43,11 @@ export const useLibraryStore = defineStore(storeName, () => {
     return [];
   };
 
-  return { fetchAll, findData, fetchBranchAccess, fetchAdvancesLedgerList };
+  return {
+    fetchAll,
+    findData,
+    fetchBranchAccess,
+    fetchAdvancesLedgerList,
+    getEmployeeById,
+  };
 });
