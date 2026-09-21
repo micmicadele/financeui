@@ -39,7 +39,8 @@ export const kia_print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'Budget',
         icon: 'account_balance_wallet',
       },
-      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
+      component: () =>
+        import('pages/Kia/FinancialStatements/Budget/BudgetPage.vue'),
     },
     // UGP ANALYSIS
     {
@@ -59,9 +60,7 @@ export const kia_print_routes: { routes: object[] } = {
         icon: 'description',
       },
       component: () =>
-        import(
-          'pages/Kia/FinancialStatements/Print/UGPAnalysis.vue'
-        ),
+        import('pages/Kia/FinancialStatements/Print/UGPAnalysis.vue'),
     },
     // TRIAL BALANCE
     {
@@ -81,9 +80,27 @@ export const kia_print_routes: { routes: object[] } = {
         icon: 'account_balance_wallet',
       },
       component: () =>
-        import(
-          'pages/Kia/FinancialStatements/Print/TrialBalance.vue'
-        ),
+        import('pages/Kia/FinancialStatements/Print/TrialBalance.vue'),
+    },
+    // STATEMENT OF INCOME
+    {
+      path: '/statement-of-income',
+      name: 'finance-route-kia-statement-of-income-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Statement of Income',
+        NavCode: '500-005',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'Statement of Income',
+        MenuCreatorTitle: 'Statement of Income',
+        icon: 'account_balance_wallet',
+      },
+      component: () =>
+        import('pages/Kia/FinancialStatements/Print/StatementOfIncome.vue'),
     },
   ],
 };

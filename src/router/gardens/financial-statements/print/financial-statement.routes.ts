@@ -122,7 +122,7 @@ export const print_routes: { routes: object[] } = {
       },
       component: () =>
         import(
-          'src/pages/Gardens/FinancialStatements/Print/StatementIncome.vue'
+          'src/pages/Gardens/FinancialStatements/Print/StatementOfIncome.vue'
         ),
     },
     // {
