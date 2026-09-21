@@ -1,5 +1,24 @@
 export const kia_print_routes: { routes: object[] } = {
   routes: [
+    // BUDGET
+    {
+      path: '/budget',
+      name: 'finance-route-kia-budget-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Budget',
+        NavCode: '500-001',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Entry Forms',
+        linkLabel: 'Budget',
+        MenuCreatorTitle: 'Budget',
+        icon: 'account_balance_wallet',
+      },
+      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
+    },
     // General Ledger
     {
       path: '/gl-balance',
@@ -9,7 +28,7 @@ export const kia_print_routes: { routes: object[] } = {
         menu_creator_show: true,
         role: 'PLMI',
         title: 'General Ledger Balance',
-        NavCode: '500-001',
+        NavCode: '500-002',
         show: true,
         groupName: 'Financial Statement',
         parentMenu: 'Entry Forms',
@@ -21,26 +40,6 @@ export const kia_print_routes: { routes: object[] } = {
         import(
           'pages/Kia/FinancialStatements/GeneralLedger/GeneralLedgerBalance.vue'
         ),
-    },
-    // BUDGET
-    {
-      path: '/budget',
-      name: 'finance-route-kia-budget-page',
-      meta: {
-        requiresAuth: true,
-        menu_creator_show: true,
-        role: 'PLMI',
-        title: 'Budget',
-        NavCode: '500-002',
-        show: true,
-        groupName: 'Financial Statement',
-        parentMenu: 'Entry Forms',
-        linkLabel: 'Budget',
-        MenuCreatorTitle: 'Budget',
-        icon: 'account_balance_wallet',
-      },
-      component: () =>
-        import('pages/Kia/FinancialStatements/Budget/BudgetPage.vue'),
     },
     // UGP ANALYSIS
     {
@@ -81,26 +80,6 @@ export const kia_print_routes: { routes: object[] } = {
       },
       component: () =>
         import('pages/Kia/FinancialStatements/Print/TrialBalance.vue'),
-    },
-    // STATEMENT OF INCOME
-    {
-      path: '/statement-of-income',
-      name: 'finance-route-kia-statement-of-income-page',
-      meta: {
-        requiresAuth: true,
-        menu_creator_show: true,
-        role: 'PLMI',
-        title: 'Statement of Income',
-        NavCode: '500-005',
-        show: true,
-        groupName: 'Financial Statement',
-        parentMenu: 'Print',
-        linkLabel: 'Statement of Income',
-        MenuCreatorTitle: 'Statement of Income',
-        icon: 'account_balance_wallet',
-      },
-      component: () =>
-        import('pages/Kia/FinancialStatements/Print/StatementOfIncome.vue'),
     },
   ],
 };
