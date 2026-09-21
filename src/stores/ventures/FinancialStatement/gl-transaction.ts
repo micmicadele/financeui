@@ -20,14 +20,13 @@ const useFSStore = defineStore(storeName, () => {
     cutoffdate: string;
   }): Promise<Result<{ message: string; rows: GridRow[] }>> => {
     try {
-      console.log(venturesApi);
       const response = await venturesApi.post(
         'financial-statement/ventures/getChart',
         formData
       );
-      // if (response.status === 200) {
-      //   return response.data;
-      // }
+      if (response.status === 200) {
+        return response.data;
+      }
       return {
         ok: true,
         data: {
@@ -58,11 +57,14 @@ const useFSStore = defineStore(storeName, () => {
     brcode: string | number
   ): Promise<Result<{ message: string }>> => {
     try {
-      const response = await venturesApi.post('fs/ventures/updateChart', {
-        row,
-        type,
-        brcode,
-      });
+      const response = await venturesApi.post(
+        'financial-statement/ventures/updateChart',
+        {
+          row,
+          type,
+          brcode,
+        }
+      );
       if (response.data.success === false) {
         return { ok: false, error: response.data.message };
       }
@@ -78,7 +80,10 @@ const useFSStore = defineStore(storeName, () => {
     details: any
   ): Promise<Result<{ message: string }>> => {
     try {
-      const response = await venturesApi.post('fs/ventures/addChart', details);
+      const response = await venturesApi.post(
+        'financial-statement/ventures/addChart',
+        details
+      );
       if (response.data.success === false) {
         return { ok: false, error: response.data.message };
       }

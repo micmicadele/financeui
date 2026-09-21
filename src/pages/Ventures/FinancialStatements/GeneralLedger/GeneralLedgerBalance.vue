@@ -101,7 +101,7 @@ const saveChartDetails = async (details: any) => {
       input.model = index === 3 || index === 4 ? 0 : '';
     });
     success(result.data.message);
-    setTimeout(() => location.reload(), 1500);
+    // setTimeout(() => location.reload(), 1500);
   } else {
     danger(result.error);
   }
