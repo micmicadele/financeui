@@ -40,6 +40,7 @@ const {
       fsStore.updateChart(row, column as 'debit' | 'credit', brcode),
     print: fsStore.printGeneralLedgerBalance,
     post: fsStore.postGeneralLedger,
+    getBranch: fsStore.getBranch,
   },
   editableColumns: ['debit', 'credit'],
   printTitle: 'GL_BALANCE',
