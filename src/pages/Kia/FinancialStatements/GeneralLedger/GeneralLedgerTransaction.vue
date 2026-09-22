@@ -49,7 +49,6 @@ const fetchBranchAccess = async () => {
   );
   optionBranch.options = optionBranch.optionClone = branch.value;
 
-  // Pre-select the user's own branch; fall back to the first option.
   if (branch.value && branch.value.length > 0) {
     const userBranch = branch.value.find(
       (b) => String(b.brcode).trim() === String(currentUser.user.brcode).trim()

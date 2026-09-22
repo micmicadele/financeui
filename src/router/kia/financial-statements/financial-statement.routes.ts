@@ -1,5 +1,24 @@
 export const kia_print_routes: { routes: object[] } = {
   routes: [
+    // BUDGET
+    {
+      path: '/budget',
+      name: 'finance-route-kia-budget-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Budget',
+        NavCode: '500-001',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Entry Forms',
+        linkLabel: 'Budget',
+        MenuCreatorTitle: 'Budget',
+        icon: 'account_balance_wallet',
+      },
+      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
+    },
     // General Ledger
     {
       path: '/gl-balance',
@@ -9,7 +28,7 @@ export const kia_print_routes: { routes: object[] } = {
         menu_creator_show: true,
         role: 'PLMI',
         title: 'General Ledger Balance',
-        NavCode: '500-001',
+        NavCode: '500-002',
         show: true,
         groupName: 'Financial Statement',
         parentMenu: 'Entry Forms',
@@ -21,25 +40,6 @@ export const kia_print_routes: { routes: object[] } = {
         import(
           'pages/Kia/FinancialStatements/GeneralLedger/GeneralLedgerBalance.vue'
         ),
-    },
-    // BUDGET
-    {
-      path: '/budget',
-      name: 'finance-route-kia-budget-page',
-      meta: {
-        requiresAuth: true,
-        menu_creator_show: true,
-        role: 'PLMI',
-        title: 'Budget',
-        NavCode: '500-002',
-        show: true,
-        groupName: 'Financial Statement',
-        parentMenu: 'Entry Forms',
-        linkLabel: 'Budget',
-        MenuCreatorTitle: 'Budget',
-        icon: 'account_balance_wallet',
-      },
-      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
     },
     // UGP ANALYSIS
     {
@@ -56,9 +56,10 @@ export const kia_print_routes: { routes: object[] } = {
         parentMenu: 'Print',
         linkLabel: 'UGP Analysis',
         MenuCreatorTitle: 'UGP Analysis',
-        icon: 'account_balance_wallet',
+        icon: 'description',
       },
-      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
+      component: () =>
+        import('pages/Kia/FinancialStatements/Print/UGPAnalysis.vue'),
     },
     // TRIAL BALANCE
     {
@@ -78,9 +79,7 @@ export const kia_print_routes: { routes: object[] } = {
         icon: 'account_balance_wallet',
       },
       component: () =>
-        import(
-          'pages/Kia/FinancialStatements/GeneralLedger/AnnualGeneralLedger.vue'
-        ),
+        import('pages/Kia/FinancialStatements/Print/TrialBalance.vue'),
     },
   ],
 };
