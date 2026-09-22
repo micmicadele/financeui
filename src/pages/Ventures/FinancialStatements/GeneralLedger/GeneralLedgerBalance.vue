@@ -11,12 +11,13 @@ import { ref, reactive, computed, watch } from 'vue';
 import { ICurrentUser } from 'src/hooks/models';
 import { useNotify } from 'src/hooks/useNotify';
 import { bal_columns } from './constants/comlumns';
+import { useQuasar } from 'quasar';
 
 const fsStore = useFSStore();
 const authStore = useAuthStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
 const { danger, success } = useNotify();
-
+const $q = useQuasar();
 const {
   fsData,
   rows,
@@ -93,17 +94,25 @@ const confirmDialogProps = reactive({
 
 const saveChartDetails = async (details: any) => {
   isAdding.value = true;
-  const result = await fsStore.saveChartDetails(details);
-  isAdding.value = false;
 
-  if (result.ok) {
-    inputs.forEach((input, index) => {
-      input.model = index === 3 || index === 4 ? 0 : '';
-    });
-    success(result.data.message);
-    // setTimeout(() => location.reload(), 1500);
-  } else {
-    danger(result.error);
+  try {
+    const result = await fsStore.saveChartDetails(details);
+
+    if (result.ok) {
+      await extract();
+
+      inputs.forEach((input, index) => {
+        input.model = index === 3 || index === 4 ? 0 : '';
+      });
+
+      success(result.data.message);
+    } else {
+      danger(result.error);
+    }
+  } catch (error) {
+    danger('Failed to save chart details.');
+  } finally {
+    isAdding.value = false;
   }
 };
 
