@@ -38,7 +38,7 @@ export const companies = [
     logo: BVIcon,
     value: 'VENTURES',
     color: '#1976d2',
-    disabled: true,
+    disabled: false,
   },
   {
     name: 'Prime Legacy Motors',

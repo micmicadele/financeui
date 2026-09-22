@@ -1,7 +1,8 @@
 import { RouteRecordRaw } from 'vue-router';
 import { gardens } from './gardens/gardens.routes';
 import { kia } from './kia/kia.routes';
-
+import { ventures } from './ventures/ventures.routes';
+import { route } from 'quasar/wrappers';
 const routes: RouteRecordRaw[] = [
   // AUTH
   {
@@ -22,6 +23,11 @@ const routes: RouteRecordRaw[] = [
 
   //  KIA (Prime Legacy Motors)
   ...(kia.routes?.map((route: any) => ({
+    ...route,
+  })) ?? []),
+
+  // VENTURES
+  ...(ventures.routes?.map((route: any) => ({
     ...route,
   })) ?? []),
   // Add other Sisco
