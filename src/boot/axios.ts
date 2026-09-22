@@ -34,10 +34,11 @@ const kiaApi = axios.create({
   baseURL: `${prod_mode ? kia_prod_host : kia_dev_host}`,
 });
 
-// Attach the logged-in user's employee id to every kia-api request so the
-// backend can identify who made the call without requiring a separate login.
+// Attach the logged-in user's employee id
 kiaApi.interceptors.request.use((config) => {
-  const session = SessionStorage.getItem<{ user: { EmpId?: string | number } }>('auth-user-finance');
+  const session = SessionStorage.getItem<{ user: { EmpId?: string | number } }>(
+    'auth-user-finance'
+  );
   const empId = session?.user?.EmpId;
   if (empId !== undefined && empId !== null && empId !== '') {
     config.headers.empid = String(empId);

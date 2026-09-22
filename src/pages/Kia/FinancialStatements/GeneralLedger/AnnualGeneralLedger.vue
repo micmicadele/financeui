@@ -24,7 +24,6 @@ const fsData = reactive({
 const fsStore = useCfsStore();
 
 const handleBranchOnChange = (branch: any) => {
-  // kia-api branch objects carry .brcode.
   fsData.branch_code = branch.brcode;
 };
 
@@ -34,7 +33,10 @@ if (!fsData.yearFrom) {
 
 const yearOptions = computed(() => {
   const minYear = Number(fsData.yearFrom) - 4;
-  const maxYear = Math.min(Number(fsData.yearFrom) + 4, new Date().getFullYear());
+  const maxYear = Math.min(
+    Number(fsData.yearFrom) + 4,
+    new Date().getFullYear()
+  );
   const options = [];
 
   for (let year = minYear; year <= maxYear; year++) {
@@ -45,8 +47,6 @@ const yearOptions = computed(() => {
 });
 
 const getData = async () => {
-  // Load branches from kia-api (returns {brcode, brloc}) so the selector
-  // shows the human-readable branch location rather than a branch code.
   const response = await fsStore.getBranch(
     currentUser.user.brcode,
     currentUser.user.EmpId
@@ -54,10 +54,10 @@ const getData = async () => {
 
   optionBranch.options = optionBranch.optionClone = response;
 
-  // Pre-select the user's own branch; fall back to the first option.
   if (response && response.length > 0) {
     const userBranch = response.find(
-      (b) => String(b.brcode).trim() === String(currentUser.user.brcode).trim()
+      (b: any) =>
+        String(b.brcode).trim() === String(currentUser.user.brcode).trim()
     );
     fsData.branch_code = userBranch ? userBranch.brcode : response[0].brcode;
   }
@@ -82,7 +82,7 @@ const optionBranch = reactive({
   optionClone: [] as BranchArray[],
   optionLabel: 'brloc',
   optionValue: 'brcode',
-  key: 'branch_code', // v-model binds to fsData['branch_code'] (matches optionValue='brcode')
+  key: 'branch_code',
   model: fsData,
 });
 

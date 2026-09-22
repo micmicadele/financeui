@@ -22,8 +22,6 @@ const props = defineProps({
   },
   css: { String, default: 'q-pa-md' },
   label: { String, default: 'Search Employees' },
-  // Library type to fetch — 'employees' (default, EmpID<4000) or
-  // 'kia-employees' (no ID cutoff, for Kia/PLMI menu access).
   type: { type: String, default: 'employees' },
 });
 
