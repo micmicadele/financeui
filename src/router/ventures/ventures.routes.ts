@@ -1,5 +1,5 @@
 import { ventures_print_routes } from './financial-statements/financial-statement.routes';
-
+import { ventures_settings_routes } from './settings/ventures-settings.routes';
 export const ventures: { routes: any[] } = {
   routes: [
     {
@@ -29,6 +29,11 @@ export const ventures: { routes: any[] } = {
         ...(ventures_print_routes.routes?.map((route: any) => ({
           ...route,
           path: `ventures-financial-statements${route.path}`,
+        })) ?? []),
+
+        ...(ventures_settings_routes.routes?.map((route: any) => ({
+          ...route,
+          path: `ventures-settings${route.path}`,
         })) ?? []),
       ],
     },

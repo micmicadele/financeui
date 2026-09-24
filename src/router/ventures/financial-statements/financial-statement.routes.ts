@@ -41,5 +41,25 @@ export const ventures_print_routes: { routes: object[] } = {
       component: () =>
         import('pages/Ventures/FinancialStatements/Budget/BudgetPage.vue'),
     },
+
+    {
+      path: '/ugp-analysis',
+      name: 'finance-route-kia-ugp-analysis-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'UGP Analysis',
+        NavCode: '800-003',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'UGP Analysis',
+        MenuCreatorTitle: 'UGP Analysis',
+        icon: 'description',
+      },
+      component: () =>
+        import('pages/Ventures/FinancialStatements/Print/UGPAnalysis.vue'),
+    },
   ],
 };
