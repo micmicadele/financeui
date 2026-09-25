@@ -1,6 +1,6 @@
 export const ventures_print_routes: { routes: object[] } = {
   routes: [
-    // General Ledger
+    // General Ledger Balance
     {
       path: '/gl-balance',
       name: 'finance-route-ventures-gl-balance-page',
@@ -12,7 +12,7 @@ export const ventures_print_routes: { routes: object[] } = {
         NavCode: '800-01',
         show: true,
         groupName: 'Financial Statement',
-        parentMenu: 'Entry Forms',
+        parentMenu: 'General Ledger Balance',
         linkLabel: 'General Ledger Balance',
         MenuCreatorTitle: 'General Ledger Balance',
         icon: 'description',
@@ -21,6 +21,25 @@ export const ventures_print_routes: { routes: object[] } = {
         import(
           'pages/Ventures/FinancialStatements/GeneralLedger/GeneralLedgerBalance.vue'
         ),
+    },
+    {
+      path: '/budget',
+      name: 'finance-route-ventures-budget-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'VENTURES',
+        title: 'Budget',
+        NavCode: '800-02',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Budget',
+        linkLabel: 'Budget',
+        MenuCreatorTitle: 'Budget',
+        icon: 'account_balance_wallet',
+      },
+      component: () =>
+        import('pages/Ventures/FinancialStatements/Budget/BudgetPage.vue'),
     },
   ],
 };

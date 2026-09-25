@@ -41,14 +41,13 @@ const useFSStore = defineStore(storeName, () => {
       };
     }
   };
-
   const printGeneralLedgerBalance = async (
     brcode: string | number,
     dateFrom: string
   ): Promise<Result<{ url: string }>> => ({
     ok: true,
     data: {
-      url: `${VenturesApiURl}/financial-statement/ventures/printGenBal/${brcode}/${dateFrom}`,
+      url: `${venturesApi.defaults.baseURL}/financial-statement/ventures/printGlBalance/${brcode}/${dateFrom}`,
     },
   });
   const updateChart = async (
