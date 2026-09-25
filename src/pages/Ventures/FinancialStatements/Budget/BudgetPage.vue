@@ -65,7 +65,7 @@ const {
                 >
                   <q-date v-model="fsData.dateFrom" minimal>
                     <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="black" flat />
+                      <q-btn v-close-popup label="Close" color="blue" flat />
                     </div>
                   </q-date>
                 </q-popup-proxy>
@@ -79,14 +79,14 @@ const {
             <q-btn
               push
               label="EXTRACT"
-              color="black"
+              color="blue"
               icon="system_update_alt"
               @click="extract"
             />
             <q-btn
               push
               label="PRINT"
-              color="black"
+              color="blue"
               outline
               icon="print"
               @click="confirmPrint"
@@ -98,7 +98,7 @@ const {
 
     <CardContainer v-if="isExtracted">
       <div class="q-my-md">
-        <font style="padding-left: 10px; font-size: 12px" color="black">
+        <font style="padding-left: 10px; font-size: 12px" color="blue">
           <b
             ><i>Note:</i> Enter the planned budget amount per account for this
             branch and cutoff month.</b
@@ -118,7 +118,7 @@ const {
             borderless
             dense
             debounce="300"
-            color="black"
+            color="blue"
             v-model="tableModel.accountCode"
             class="q-ml-auto"
           >
