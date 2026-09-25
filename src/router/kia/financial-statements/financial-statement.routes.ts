@@ -17,7 +17,8 @@ export const kia_print_routes: { routes: object[] } = {
         MenuCreatorTitle: 'Budget',
         icon: 'account_balance_wallet',
       },
-      component: () => import('pages/Kia/Budget/BudgetPage.vue'),
+      component: () =>
+        import('pages/Kia/FinancialStatements/Budget/BudgetPage.vue'),
     },
     // General Ledger
     {
