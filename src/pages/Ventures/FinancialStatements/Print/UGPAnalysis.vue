@@ -99,7 +99,8 @@ const extract = async () => {
     const response = await ugpStore.getPrintUrl(
       formData.branch_code,
       formData.month,
-      formData.year
+      formData.year,
+      currentUser.user.EmpId
     );
     if (win.closed) return;
 

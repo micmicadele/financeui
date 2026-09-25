@@ -7,10 +7,11 @@ const useVenturesUGPStore = defineStore(storeName, () => {
   const getPrintUrl = async (
     brcode: string,
     month: string | number,
-    year: string | number
+    year: string | number,
+    emp_id: string | number
   ) => {
     return await venturesApi.get(
-      `financial-statement/ventures/ugp/print/${brcode}/${month}/${year}`,
+      `financial-statement/ventures/ugp/print/${brcode}/${month}/${year}/${emp_id}`,
       {
         responseType: 'blob',
         headers: {
