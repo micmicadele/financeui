@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia';
-import { venturesApi, VenturesApiURl } from 'src/boot/axios';
+import { venturesApi } from 'src/boot/axios';
 import type { Result } from 'src/stores/gardens/AccountsReceivable/CRJ/crj-store';
 const storeName = 'gl-transStore';
 import type { GridRow } from 'src/hooks/usePeriodGrid';
 
 const useFSStore = defineStore(storeName, () => {
   const getBranch = async (brcode: number | string, empid: number | string) => {
-    const response = await venturesApi.get(`fs/branch/${brcode}/${empid}`);
+    const response = await venturesApi.get(
+      `financial-statement/ventures/branch/${brcode}/${empid}`
+    );
 
     if (response.status === 200) {
       return response.data;

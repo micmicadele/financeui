@@ -61,5 +61,24 @@ export const ventures_print_routes: { routes: object[] } = {
       component: () =>
         import('pages/Ventures/FinancialStatements/Print/UGPAnalysis.vue'),
     },
+    {
+      path: '/trial-balance',
+      name: 'finance-route-kia-trial-balance-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Trial Balance',
+        NavCode: '800-004',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'Trial Balance',
+        MenuCreatorTitle: 'Trial Balance',
+        icon: 'description',
+      },
+      component: () =>
+        import('pages/Ventures/FinancialStatements/Print/TrialBalance.vue'),
+    },
   ],
 };
