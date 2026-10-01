@@ -44,7 +44,7 @@ export const ventures_print_routes: { routes: object[] } = {
 
     {
       path: '/ugp-analysis',
-      name: 'finance-route-kia-ugp-analysis-page',
+      name: 'finance-route-ventures-ugp-analysis-page',
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
@@ -63,7 +63,7 @@ export const ventures_print_routes: { routes: object[] } = {
     },
     {
       path: '/trial-balance',
-      name: 'finance-route-kia-trial-balance-page',
+      name: 'finance-route-ventures-trial-balance-page',
       meta: {
         requiresAuth: true,
         menu_creator_show: true,
@@ -79,6 +79,25 @@ export const ventures_print_routes: { routes: object[] } = {
       },
       component: () =>
         import('pages/Ventures/FinancialStatements/Print/TrialBalance.vue'),
+    },
+    {
+      path: '/statement-of-income',
+      name: 'finance-route-ventures-income-statement-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Statement of  Income',
+        NavCode: '800-005',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'Statement of  Income',
+        MenuCreatorTitle: 'Statement of  Income',
+        icon: 'description',
+      },
+      component: () =>
+        import('pages/Ventures/FinancialStatements/Print/StatementIncome.vue'),
     },
   ],
 };
