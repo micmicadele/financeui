@@ -48,5 +48,23 @@ export const useGPRStore = defineStore('gpr-store', () => {
 
     return [];
   };
-  return { extractGPRDetails, extractAreaData };
+
+  const removeEntry = async (formData: object) => {
+    const response = await api.post(
+      'utilities/libraries/gpr-dev-cost/remove',
+      formData
+    );
+
+    return response;
+  };
+
+  const saveEntry = async (formData: object) => {
+    const response = await api.post(
+      'utilities/libraries/gpr-dev-cost/save',
+      formData
+    );
+
+    return response;
+  };
+  return { extractGPRDetails, extractAreaData, removeEntry, saveEntry };
 });

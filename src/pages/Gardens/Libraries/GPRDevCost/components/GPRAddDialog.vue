@@ -1,18 +1,19 @@
 <script setup>
 import moment from 'moment';
-import { SessionStorage } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
-import { useGPRStore } from 'src/stores/gardens/Libraries/gpr-store';
-import { onMounted, reactive, toRefs, watch } from 'vue';
+import { onMounted, reactive, toRefs } from 'vue';
+import { SessionStorage, useQuasar } from 'quasar';
 
 const props = defineProps({
   dialog: Object,
   models: Object,
   areas: Array,
+  save: Function,
 });
 
-const { dialog, models, areas } = toRefs(props);
+const { dialog, models, areas, save } = toRefs(props);
 
+const $q = useQuasar();
 const year = moment().format('YYYY');
 const authStore = useAuthStore();
 const company = SessionStorage.getItem('company');
@@ -57,6 +58,21 @@ const filterFn = (val, update, abort, type) => {
     utilities[type].main = utilities[type].dump.filter(
       (v) => v[filterDetails[type]].toLocaleLowerCase().indexOf(needle) > -1
     );
+  });
+};
+
+const confirmAction = (param, type) => {
+  $q.dialog({
+    title: 'Confirm',
+    message: 'Are you sure?',
+    cancel: true,
+    persistent: true,
+  }).onOk(async () => {
+    switch (type) {
+      case 'save':
+        await save.value();
+        break;
+    }
   });
 };
 </script>
@@ -185,7 +201,7 @@ const filterFn = (val, update, abort, type) => {
           flat
           label="Ok"
           color="green"
-          @click="console.log(models)"
+          @click="confirmAction('', 'save')"
           v-close-popup
         />
       </q-card-actions>

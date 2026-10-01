@@ -1,0 +1,65 @@
+export const ventures_print_routes: { routes: object[] } = {
+  routes: [
+    // General Ledger Balance
+    {
+      path: '/gl-balance',
+      name: 'finance-route-ventures-gl-balance-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'VENTURES',
+        title: 'General Ledger Balance',
+        NavCode: '800-01',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'General Ledger Balance',
+        linkLabel: 'General Ledger Balance',
+        MenuCreatorTitle: 'General Ledger Balance',
+        icon: 'description',
+      },
+      component: () =>
+        import(
+          'pages/Ventures/FinancialStatements/GeneralLedger/GeneralLedgerBalance.vue'
+        ),
+    },
+    {
+      path: '/budget',
+      name: 'finance-route-ventures-budget-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'VENTURES',
+        title: 'Budget',
+        NavCode: '800-02',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Budget',
+        linkLabel: 'Budget',
+        MenuCreatorTitle: 'Budget',
+        icon: 'account_balance_wallet',
+      },
+      component: () =>
+        import('pages/Ventures/FinancialStatements/Budget/BudgetPage.vue'),
+    },
+
+    {
+      path: '/ugp-analysis',
+      name: 'finance-route-kia-ugp-analysis-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'UGP Analysis',
+        NavCode: '800-003',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'UGP Analysis',
+        MenuCreatorTitle: 'UGP Analysis',
+        icon: 'description',
+      },
+      component: () =>
+        import('pages/Ventures/FinancialStatements/Print/UGPAnalysis.vue'),
+    },
+  ],
+};
