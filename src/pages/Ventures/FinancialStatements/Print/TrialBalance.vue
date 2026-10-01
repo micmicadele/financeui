@@ -168,7 +168,7 @@ const fmt = (v: number) =>
     <CardContainer>
       <div class="row q-col-gutter-sm q-mb-md">
         <SelectFilter
-          design="col-xs-12 col-md-5 q-px-sm"
+          design="col-xs-12 col-md-6 q-px-sm "
           :optionProps="optionBranch"
           :action="(branch: BranchArray) => (formData.brcode = String(branch.brcode))"
           icon="location_on"
@@ -179,7 +179,7 @@ const fmt = (v: number) =>
         <q-input
           outlined
           readonly
-          class="col-xs-12 col-md-4 q-px-sm"
+          class="col-xs-12 col-md-6 q-px-sm"
           label="Cut-off Month"
           v-model="formData.cutoffdate"
           :loading="loading"
@@ -207,24 +207,26 @@ const fmt = (v: number) =>
           </template>
         </q-input>
 
-        <div class="col-xs-12 col-md-3 q-px-sm flex items-center q-gutter-x-sm">
-          <q-btn
-            push
-            label="LOAD"
-            color="primary"
-            icon="search"
-            :loading="loading"
-            @click="fetchData"
-          />
-          <q-btn
-            push
-            label="PRINT"
-            color="black"
-            outline
-            icon="print"
-            :disable="result.posted !== true"
-            @click="confirmPrint"
-          />
+        <div class="q-gutter-y-md column items-end col-12 q-px-sm">
+          <q-btn-group push>
+            <q-btn
+              push
+              label="EXTRACT"
+              color="primary"
+              icon="system_update_alt"
+              :loading="loading"
+              @click="fetchData"
+            />
+            <q-btn
+              push
+              label="PRINT"
+              color="primary"
+              outline
+              icon="print"
+              :disable="result.posted !== true"
+              @click="confirmPrint"
+            />
+          </q-btn-group>
         </div>
       </div>
 
