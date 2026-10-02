@@ -48,7 +48,7 @@ const getUtilities = async () => {
   );
 
   const data = (response?.data ?? []) as options[];
-
+  console.log(data);
   utilities.companies.main = data;
   utilities.companies.dump = data;
 };

@@ -5,7 +5,7 @@ const storeName = 'library-store';
 
 export const useLibraryStore = defineStore(storeName, () => {
   const fetchAll = async (type: string) => {
-    const response = await api.get('utilities/libraries/all-employees');
+    const response = await api.get(`utilities/libraries/all-${type}`);
     return response;
   };
 
