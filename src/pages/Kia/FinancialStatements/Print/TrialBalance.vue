@@ -207,25 +207,25 @@ const fmt = (v: number) =>
           </template>
         </q-input>
 
-        <div class="col-xs-12 col-md-3 q-px-sm flex items-center q-gutter-x-sm">
-          <q-btn
-            push
-            label="LOAD"
-            color="primary"
-            icon="search"
-            :loading="loading"
-            @click="fetchData"
-          />
-          <q-btn
-            push
-            label="PRINT"
-            color="black"
-            outline
-            icon="print"
-            :disable="result.posted !== true"
-            @click="confirmPrint"
-          />
-        </div>
+        <q-btn
+          class="col-xs-12 col-md q-px-sm q-mx-sm q-my-md"
+          push
+          label="LOAD"
+          color="primary"
+          icon="search"
+          :loading="loading"
+          @click="fetchData"
+        />
+        <q-btn
+          class="col-xs-12 col-md q-px-sm q-mx-sm q-my-md"
+          push
+          label="PRINT"
+          color="black"
+          outline
+          icon="print"
+          :disable="result.posted !== true"
+          @click="confirmPrint"
+        />
       </div>
 
       <q-banner
@@ -266,9 +266,13 @@ const fmt = (v: number) =>
           style="border-collapse: collapse; font-size: 12px"
         >
           <thead>
-            <tr class="bg-grey-3">
-              <th style="padding: 4px 8px; border: 1px solid #ccc">#</th>
+            <!-- Row 1: group labels -->
+            <tr class="bg-grey-4">
+              <th rowspan="2" style="padding: 4px 8px; border: 1px solid #ccc">
+                #
+              </th>
               <th
+                rowspan="2"
                 style="
                   padding: 4px 8px;
                   border: 1px solid #ccc;
@@ -278,6 +282,7 @@ const fmt = (v: number) =>
                 Acct Code
               </th>
               <th
+                rowspan="2"
                 style="
                   padding: 4px 8px;
                   border: 1px solid #ccc;
@@ -286,12 +291,69 @@ const fmt = (v: number) =>
               >
                 Account Name
               </th>
-              <th style="padding: 4px 8px; border: 1px solid #ccc">Beg. Dr</th>
-              <th style="padding: 4px 8px; border: 1px solid #ccc">Beg. Cr</th>
-              <th style="padding: 4px 8px; border: 1px solid #ccc">Mov. Dr</th>
-              <th style="padding: 4px 8px; border: 1px solid #ccc">Mov. Cr</th>
-              <th style="padding: 4px 8px; border: 1px solid #ccc">End. Dr</th>
-              <th style="padding: 4px 8px; border: 1px solid #ccc">End. Cr</th>
+              <th
+                colspan="2"
+                style="
+                  padding: 4px 8px;
+                  border: 1px solid #ccc;
+                  text-align: center;
+                "
+              >
+                Beginning Balance
+              </th>
+              <th
+                colspan="2"
+                style="
+                  padding: 4px 8px;
+                  border: 1px solid #ccc;
+                  text-align: center;
+                "
+              >
+                Cash Receipts / Sales Journal
+              </th>
+              <th
+                colspan="2"
+                style="
+                  padding: 4px 8px;
+                  border: 1px solid #ccc;
+                  text-align: center;
+                "
+              >
+                Voucher / Check Register Book
+              </th>
+              <th
+                colspan="2"
+                style="
+                  padding: 4px 8px;
+                  border: 1px solid #ccc;
+                  text-align: center;
+                "
+              >
+                Journal Voucher
+              </th>
+              <th
+                colspan="2"
+                style="
+                  padding: 4px 8px;
+                  border: 1px solid #ccc;
+                  text-align: center;
+                "
+              >
+                Ending Balance
+              </th>
+            </tr>
+            <!-- Row 2: Debit / Credit under each group -->
+            <tr class="bg-grey-3">
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Debit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Credit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Debit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Credit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Debit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Credit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Debit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Credit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Debit</th>
+              <th style="padding: 4px 8px; border: 1px solid #ccc">Credit</th>
             </tr>
           </thead>
           <tbody>
@@ -340,7 +402,7 @@ const fmt = (v: number) =>
                   border-bottom: 1px solid #eee;
                 "
               >
-                {{ fmt(row.mov_debit) }}
+                {{ fmt(row.crj_debit) }}
               </td>
               <td
                 style="
@@ -349,7 +411,43 @@ const fmt = (v: number) =>
                   border-bottom: 1px solid #eee;
                 "
               >
-                {{ fmt(row.mov_credit) }}
+                {{ fmt(row.crj_credit) }}
+              </td>
+              <td
+                style="
+                  padding: 2px 8px;
+                  text-align: right;
+                  border-bottom: 1px solid #eee;
+                "
+              >
+                {{ fmt(row.crb_debit) }}
+              </td>
+              <td
+                style="
+                  padding: 2px 8px;
+                  text-align: right;
+                  border-bottom: 1px solid #eee;
+                "
+              >
+                {{ fmt(row.crb_credit) }}
+              </td>
+              <td
+                style="
+                  padding: 2px 8px;
+                  text-align: right;
+                  border-bottom: 1px solid #eee;
+                "
+              >
+                {{ fmt(row.jv_debit) }}
+              </td>
+              <td
+                style="
+                  padding: 2px 8px;
+                  text-align: right;
+                  border-bottom: 1px solid #eee;
+                "
+              >
+                {{ fmt(row.jv_credit) }}
               </td>
               <td
                 style="
@@ -410,7 +508,7 @@ const fmt = (v: number) =>
                   text-align: right;
                 "
               >
-                {{ fmt(result.totals.mov_debit) }}
+                {{ fmt(result.totals.crj_debit) }}
               </td>
               <td
                 style="
@@ -419,7 +517,43 @@ const fmt = (v: number) =>
                   text-align: right;
                 "
               >
-                {{ fmt(result.totals.mov_credit) }}
+                {{ fmt(result.totals.crj_credit) }}
+              </td>
+              <td
+                style="
+                  padding: 4px 8px;
+                  border-top: 2px solid #333;
+                  text-align: right;
+                "
+              >
+                {{ fmt(result.totals.crb_debit) }}
+              </td>
+              <td
+                style="
+                  padding: 4px 8px;
+                  border-top: 2px solid #333;
+                  text-align: right;
+                "
+              >
+                {{ fmt(result.totals.crb_credit) }}
+              </td>
+              <td
+                style="
+                  padding: 4px 8px;
+                  border-top: 2px solid #333;
+                  text-align: right;
+                "
+              >
+                {{ fmt(result.totals.jv_debit) }}
+              </td>
+              <td
+                style="
+                  padding: 4px 8px;
+                  border-top: 2px solid #333;
+                  text-align: right;
+                "
+              >
+                {{ fmt(result.totals.jv_credit) }}
               </td>
               <td
                 style="

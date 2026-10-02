@@ -135,6 +135,23 @@ const useFSStore = defineStore(storeName, () => {
     }
   };
 
+  const getKiaCoa = async (
+    brcode: string | number
+  ): Promise<Result<{ rows: any[]; message: string }>> => {
+    try {
+      const response = await kiaApi.get(`fs/kia/getKiaCoa/${brcode}`);
+      return {
+        ok: true,
+        data: { rows: response.data, message: response.data.message },
+      };
+    } catch (error: any) {
+      return {
+        ok: false,
+        error: error.response?.data?.message ?? 'An unexpected error occurred.',
+      };
+    }
+  };
+
   return {
     extractGeneralLedgerBalance,
     postGeneralLedger,
@@ -144,6 +161,7 @@ const useFSStore = defineStore(storeName, () => {
     viewAnnualLedger,
     updateChart,
     saveChartDetails,
+    getKiaCoa,
   };
 });
 export default useFSStore;
