@@ -3,17 +3,16 @@ import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
-import StatementIncomeTable from './components/StatementIncomeTable.vue';
+import StatementFinancialPositionTable from './components/StatementFinancialPositionTable.vue';
 import { ref, reactive, onMounted, watch } from 'vue';
 import { useQuasar } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import useFSStore from 'src/stores/kia/FinancialStatement/print-store/gl-transaction';
-import useKiaSOIStore from 'src/stores/kia/FinancialStatement/print-store/soi-store';
-import useKiaUGPStore from 'src/stores/kia/FinancialStatement/print-store/ugp-store';
+import useKiaSFPStore from 'src/stores/kia/FinancialStatement/print-store/sfp-store';
 import type {
-  IncomeStatementRow,
-  IncomeStatementTotals,
-} from 'src/stores/kia/FinancialStatement/print-store/soi-store';
+  PositionRow,
+  PositionTotals,
+} from 'src/stores/kia/FinancialStatement/print-store/sfp-store';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
@@ -24,8 +23,7 @@ const { danger, warning, pageLoading } = useNotify();
 const currentUser = authStore.getSessionStorage() as ICurrentUser;
 
 const fsStore = useFSStore();
-const soiStore = useKiaSOIStore();
-const ugpStore = useKiaUGPStore();
+const sfpStore = useKiaSFPStore();
 
 const POP_UP_BLOCKED_MESSAGE =
   'Printing has failed. Check your pop-up blocker settings to allow pop-ups from this site.';
@@ -39,15 +37,17 @@ const formData = reactive({
 
 const result = reactive<{
   posted: boolean | null;
-  rows: IncomeStatementRow[];
-  totals: IncomeStatementTotals | null;
-  unposted: string[];
+  rows: PositionRow[];
+  totals: PositionTotals | null;
+  balanced: boolean;
+  openingBalanced: boolean;
   notPostedMessage: string;
 }>({
   posted: null,
   rows: [],
   totals: null,
-  unposted: [],
+  balanced: true,
+  openingBalanced: true,
   notPostedMessage: '',
 });
 
@@ -100,7 +100,8 @@ const resetResult = () => {
   result.posted = null;
   result.rows = [];
   result.totals = null;
-  result.unposted = [];
+  result.balanced = true;
+  result.openingBalanced = true;
   result.notPostedMessage = '';
 };
 
@@ -110,7 +111,7 @@ const fetchData = async () => {
   loading.value = true;
   resetResult();
 
-  const res = await soiStore.getChart({
+  const res = await sfpStore.getChart({
     brcode: formData.brcode,
     cutoffdate: formData.cutoffdate,
   });
@@ -131,13 +132,14 @@ const fetchData = async () => {
   result.posted = true;
   result.rows = res.data.data.rows;
   result.totals = res.data.data.totals;
-  result.unposted = res.data.data.unposted;
+  result.balanced = res.data.data.balanced;
+  result.openingBalanced = res.data.data.opening_balanced;
 };
 
 const printPdf = () => {
   if (!validate()) return;
 
-  const res = soiStore.printStatementOfIncome(
+  const res = sfpStore.printStatementOfFinancialPosition(
     formData.brcode,
     formData.cutoffdate
   );
@@ -146,27 +148,14 @@ const printPdf = () => {
     return;
   }
 
-  if (!printPopUp('statement-of-income', res.data.url)) {
-    warning(POP_UP_BLOCKED_MESSAGE);
-  }
-};
-
-// UGP is a supporting schedule: it explains the unearned part of installment
-// gross profit but never changes the income-statement lines above.
-const printUgp = () => {
-  if (!validate()) return;
-
-  const [year, month] = formData.cutoffdate.split('-');
-  const url = ugpStore.getPrintUrl(formData.brcode, Number(month), year);
-
-  if (!printPopUp('ugp-supporting-schedule', url)) {
+  if (!printPopUp('statement-of-financial-position', res.data.url)) {
     warning(POP_UP_BLOCKED_MESSAGE);
   }
 };
 
 const confirmPrint = () => {
   $q.dialog({
-    title: 'Print Statement of Income?',
+    title: 'Print Statement of Financial Position?',
     message: 'Would you like to proceed?',
     persistent: true,
     ok: { label: 'Yes', color: 'black' },
@@ -238,17 +227,6 @@ const confirmPrint = () => {
             :disable="result.posted !== true"
             @click="confirmPrint"
           />
-          <q-btn
-            push
-            label="UGP SCHEDULE"
-            color="cyan-7"
-            outline
-            icon="description"
-            :disable="result.posted !== true"
-            @click="printUgp"
-          >
-            <q-tooltip> Unearned Gross Profit supporting schedule </q-tooltip>
-          </q-btn>
         </div>
       </div>
 
@@ -264,18 +242,30 @@ const confirmPrint = () => {
       </q-banner>
 
       <q-banner
-        v-if="result.posted === true && result.unposted.length > 0"
+        v-if="result.posted === true && !result.balanced"
+        class="bg-negative text-white q-mb-md"
+        rounded
+      >
+        <template #avatar>
+          <q-icon name="error" color="white" />
+        </template>
+        Total assets do not equal total liabilities and equity as of the cut-off
+        date. Review the general ledger before relying on this statement.
+      </q-banner>
+
+      <q-banner
+        v-if="result.posted === true && !result.openingBalanced"
         class="bg-orange-8 text-white q-mb-md"
         rounded
       >
         <template #avatar>
           <q-icon name="info" color="white" />
         </template>
-        Year-to-date figures may be incomplete. Not yet posted:
-        {{ result.unposted.join(', ') }}
+        The beginning-of-year column does not balance. The opening general
+        ledger entries for this branch are out of balance.
       </q-banner>
 
-      <StatementIncomeTable
+      <StatementFinancialPositionTable
         v-if="result.posted === true && result.totals"
         :rows="result.rows"
         :totals="result.totals"
@@ -285,7 +275,7 @@ const confirmPrint = () => {
         v-if="result.posted === null && !loading"
         class="text-center text-grey-6 q-py-xl"
       >
-        <q-icon name="account_balance_wallet" size="48px" />
+        <q-icon name="account_balance" size="48px" />
         <div class="q-mt-sm">
           Select a branch and cut-off month, then click <strong>LOAD</strong>.
         </div>

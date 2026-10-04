@@ -20,6 +20,9 @@ export interface PeriodGridApi {
     brcode: string | number;
     cutoffdate: string;
   }) => Promise<Result<{ message: string; rows: GridRow[] }>>;
+  getKiaCoa?: (
+    brcode: string | number
+  ) => Promise<Result<{ message: string; rows: GridRow[] }>>;
   updateValue: (
     row: GridRow,
     column: string,

@@ -18,9 +18,7 @@ export const kia_gl_transactions_routes: { routes: object[] } = {
         icon: 'menu_book',
       },
       component: () =>
-        import(
-          'pages/Kia/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
-        ),
+        import('pages/Kia/GLTransactionsAndPosting/StatementOf/SOIncome.vue'),
     },
     // STATEMENT OF FINANCIAL POSITION
     {
@@ -41,7 +39,7 @@ export const kia_gl_transactions_routes: { routes: object[] } = {
       },
       component: () =>
         import(
-          'pages/Kia/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
+          'pages/Kia/GLTransactionsAndPosting/StatementOf/FinancialPosition.vue'
         ),
     },
     // GENERAL LEDGER TRANSACTIONS

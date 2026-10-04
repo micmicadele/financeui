@@ -10,8 +10,12 @@ export interface TrialBalanceRow {
   bucket: number | null;
   beg_debit: number;
   beg_credit: number;
-  mov_debit: number;
-  mov_credit: number;
+  crj_debit: number;   // Cash Receipts / Sales Journal (CRJ + SJ)
+  crj_credit: number;
+  crb_debit: number;   // Voucher / Check Register Book (CRB + VRB)
+  crb_credit: number;
+  jv_debit: number;    // Journal Voucher (JV)
+  jv_credit: number;
   end_debit: number;
   end_credit: number;
 }
@@ -19,8 +23,12 @@ export interface TrialBalanceRow {
 export interface TrialBalanceTotals {
   beg_debit: number;
   beg_credit: number;
-  mov_debit: number;
-  mov_credit: number;
+  crj_debit: number;
+  crj_credit: number;
+  crb_debit: number;
+  crb_credit: number;
+  jv_debit: number;
+  jv_credit: number;
   end_debit: number;
   end_credit: number;
 }
