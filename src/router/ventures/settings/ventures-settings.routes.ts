@@ -6,7 +6,7 @@ export const ventures_settings_routes: { routes: object[] } = {
       name: 'finance-route-ventures-menu-creator-page',
       meta: {
         requiresAuth: true,
-        menu_creator_show: false,
+        menu_creator_show: true,
         role: 'PLMI',
         title: 'Menu Creator',
         NavCode: '800-201',
