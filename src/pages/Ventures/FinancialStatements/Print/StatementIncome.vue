@@ -3,7 +3,7 @@ import PageTitle from 'src/components/PageTitle.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import CardContainer from 'src/components/CardContainer.vue';
 import SelectFilter from 'src/components/SelectFilter.vue';
-import StatementIncomeTable from './constants/StatementIncomeTable.vue';
+import StatementIncomeTable from './components/StatementIncomeTable.vue';
 import { ref, reactive, onMounted, watch } from 'vue';
 import { useQuasar } from 'quasar';
 import useAuthStore from 'src/stores/auth-user/auth-user';

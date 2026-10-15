@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { venturesApi } from 'src/boot/axios';
+import { venturesApi, VenturesApiURl } from 'src/boot/axios';
 import type { Result } from 'src/stores/gardens/AccountsReceivable/CRJ/crj-store';
 const storeName = 'gl-transStore';
 import type { GridRow } from 'src/hooks/usePeriodGrid';
@@ -96,12 +96,38 @@ const useFSStore = defineStore(storeName, () => {
       };
     }
   };
+  const viewGeneralLedgerTrans = async (formData: {
+    account_code: string;
+    date_from: string;
+    date_to: string;
+    brcode: string | number;
+  }): Promise<Result<{ url: string }>> => ({
+    ok: true,
+    data: {
+      url: `${VenturesApiURl}/financial-statement/ventures/printGLTrans?${new URLSearchParams(
+        formData as unknown as Record<string, string>
+      ).toString()}`,
+    },
+  });
+  const viewAnnualLedger = async (formData: {
+    brcode: string | number;
+    yearFrom: string | number;
+  }): Promise<Result<{ url: string }>> => ({
+    ok: true,
+    data: {
+      url: `${VenturesApiURl}/financial-statement/ventures/viewAnnual?${new URLSearchParams(
+        formData as unknown as Record<string, string>
+      ).toString()}`,
+    },
+  });
   return {
     extractGeneralLedgerBalance,
     printGeneralLedgerBalance,
     updateChart,
     saveChartDetails,
     getBranch,
+    viewGeneralLedgerTrans,
+    viewAnnualLedger,
   };
 });
 export default useFSStore;

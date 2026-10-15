@@ -99,5 +99,69 @@ export const ventures_print_routes: { routes: object[] } = {
       component: () =>
         import('pages/Ventures/FinancialStatements/Print/StatementIncome.vue'),
     },
+    // STATEMENT OF FINANCIAL POSITION
+    {
+      path: '/statement-of-financial-position',
+      name: 'finance-route-ventures-statement-of-financial-position-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Statement of Financial Position',
+        NavCode: '800-006',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'Statement of Financial Position',
+        MenuCreatorTitle: 'Statement of Financial Position',
+        icon: 'menu_book',
+      },
+      component: () =>
+        import(
+          'pages/Ventures/FinancialStatements/Print/FinancialPositionStatement.vue'
+        ),
+    },
+    {
+      path: '/general-ledger-transaction',
+      name: 'finance-route-ventures-general-ledger-transaction-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'General Ledger Transaction',
+        NavCode: '800-007',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'General Ledger Transaction',
+        MenuCreatorTitle: 'General Ledger Transaction',
+        icon: 'menu_book',
+      },
+      component: () =>
+        import(
+          'pages/Ventures/FinancialStatements/GeneralLedger/GeneralLedgerTransaction.vue'
+        ),
+    },
+    {
+      path: '/annual-general-ledger',
+      name: 'finance-route-ventures-annual-general-ledger-page',
+      meta: {
+        requiresAuth: true,
+        menu_creator_show: true,
+        role: 'PLMI',
+        title: 'Annual General Ledger',
+        NavCode: '800-009',
+        show: true,
+        groupName: 'Financial Statement',
+        parentMenu: 'Print',
+        linkLabel: 'Annual General Ledger',
+        MenuCreatorTitle: 'Annual General Ledger',
+        icon: 'menu_book',
+      },
+      component: () =>
+        import(
+          'pages/Ventures/FinancialStatements/GeneralLedger/AnnualGeneralLedger.vue'
+        ),
+    },
   ],
 };
