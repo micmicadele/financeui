@@ -1,23 +1,21 @@
 <script setup lang="ts">
 import PageTitle from 'src/components/PageTitle.vue';
+import CardContainer from 'src/components/CardContainer.vue';
 import PageWrapper from 'src/components/PageWrapper.vue';
 import { onMounted, reactive, watch } from 'vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { ICurrentUser } from 'src/hooks/models';
 import { SessionStorage, useQuasar } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
-import { useGPRStore } from 'src/stores/gardens/Libraries/gpr-store';
+import { useAppliedCommStore } from 'src/stores/gardens/Reports/applied-comm-store';
 import { AxiosResponse } from 'axios';
-import { gpr_columns } from './constants/columns';
-import GPRAddDialog from './components/GPRAddDialog.vue';
-import moment from 'moment';
+import { applied_comm_columns } from './constants/columns';
 
 const $q = useQuasar();
 const { success, danger, pageLoading } = useNotify();
 const authStore = useAuthStore();
-const gprStore = useGPRStore();
+const appliedCommStore = useAppliedCommStore();
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
-type ActionsFunction = () => boolean | string | object | any | undefined;
 const company = SessionStorage.getItem('company');
 
 interface options {
@@ -25,44 +23,42 @@ interface options {
   branch_location: string;
 }
 
+const formatNumber = (num) => {
+  if (
+    num === undefined ||
+    num === NaN ||
+    num === '' ||
+    num === undefined ||
+    typeof num === NaN
+  )
+    return '0.00';
+
+  //convert to 2 decimals
+  return parseFloat(num).toFixed(2);
+};
+
 const params = reactive({
   branch_code: '',
+  start_period: '',
+  end_period: '',
   UserID: currentUser?.user?.EmpId,
 });
 
-const modalDialogProps = reactive({
-  title: 'Add new entry',
-  show: false,
-  key: '',
-  action: null as ActionsFunction | null | any, // Specify the type explicitly
-});
-
-const gprDetails = reactive({
-  brcode: params.branch_code,
-  bookcode: '',
-  expansion: 0,
-  areaid: '',
-  areaname: '',
-  gpr: '',
-  devcost: '',
-  nyear: moment().format('YYYY'),
-  uid: null,
-});
-
-const statusMap: object = {
-  0: { label: 'No', color: 'red' },
-  1: { label: 'Yes', color: 'green' },
+const agentMap: object = {
+  3: { label: 'SC', color: 'red' },
+  2: { label: 'UM', color: 'orange' },
+  1: { label: 'AM', color: 'green' },
 };
 
 const utilities = reactive({
   loading: false,
-  filter: '',
   rows: [],
+  date: '',
+  dateView: '',
   branches: {
     main: [] as options[],
     dump: [] as options[],
   },
-  areas: [] as any,
 });
 
 //
@@ -89,58 +85,20 @@ const filterFn = (val: string, update) => {
 
 //get data
 const getDetails = async () => {
-  if (params.branch_code == '') {
-    return;
-  }
-
-  const response = await gprStore.extractGPRDetails(params);
+  const response = await appliedCommStore.extractAppliedComm(params);
 
   utilities.rows = response;
-};
-
-const getAreas = async () => {
-  const response: AxiosResponse<options[]> = await gprStore.extractAreaData({
-    branch_code: params.branch_code,
-  });
-
-  utilities.areas = response ?? [];
-};
-
-const deleteEntry = async (uid) => {
-  pageLoading(true);
-  try {
-    const response: AxiosResponse<string> = await gprStore.removeEntry({
-      uid: uid,
-      branch_code: params.branch_code,
-    });
-
-    success(response?.data?.message);
-
-    if (params.branch_code) {
-      await getDetails();
-      await getAreas();
-    }
-  } catch (error) {
-    danger(error?.response?.data?.message || 'Something Went Wrong');
-  }
-
-  pageLoading(false);
 };
 
 const saveEntry = async () => {
   pageLoading(true);
   try {
-    const response: AxiosResponse<string> = await gprStore.saveEntry({
-      ...gprDetails,
-      brcode: params.branch_code,
+    const response: AxiosResponse<string> = await appliedCommStore.saveData({
+      ...params,
+      details: utilities.rows,
     });
 
     success(response?.data?.message);
-
-    if (params.branch_code) {
-      await getDetails();
-      await getAreas();
-    }
   } catch (error) {
     danger(error?.response?.data?.message || 'Something Went Wrong');
   }
@@ -148,7 +106,7 @@ const saveEntry = async () => {
   pageLoading(false);
 };
 
-const confirmAction = (param, type) => {
+const confirmAction = (type) => {
   $q.dialog({
     title: 'Confirm',
     message: 'Are you sure?',
@@ -156,68 +114,64 @@ const confirmAction = (param, type) => {
     persistent: true,
   }).onOk(async () => {
     switch (type) {
-      case 'remove':
-        await deleteEntry(param);
+      case 'extract':
+        await getDetails();
+        break;
+      case 'save':
+        await saveEntry();
         break;
     }
   });
 };
 
 watch(
-  () => params.branch_code,
+  () => utilities.date,
   async (newVal) => {
     if (!newVal) return;
-    await getDetails();
-    await getAreas();
+
+    if (typeof newVal === 'object') {
+      utilities.dateView = newVal?.from + ' - ' + newVal?.to;
+      params.start_period = newVal?.from;
+      params.end_period = newVal?.to;
+
+      return;
+    }
+
+    utilities.dateView = newVal;
+    params.start_period = newVal;
+    params.end_period = newVal;
+    return;
   }
 );
 
 onMounted(async () => {
   await getUtilities();
 });
+
+const calculateNet = (row) => {
+  const gross = parseFloat(row.gross) || 0;
+  const wtax = parseFloat(row.wtax) || 0;
+
+  row.net = (gross - wtax).toFixed(2);
+};
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
 
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="utilities.rows"
-      :columns="gpr_columns"
-      :filter="utilities.filter"
-      row-key="accountcode"
-      :rows-per-page-options="[30, 50, 100, 150, 200, utilities.rows?.length]"
-      no-data-label="No Records Available."
-    >
-      <template v-slot:top>
-        <q-btn
-          v-if="params.branch_code != ''"
-          icon="add"
-          class="col-xs-12 col-md-1"
-          label="New"
-          color="green-7"
-          @click="
-            () => {
-              modalDialogProps.show = true;
-            }
-          "
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Add Data
-          </q-tooltip>
-        </q-btn>
-
-        <q-space />
+    <!-- form -->
+    <CardContainer>
+      <p>Extraction of Applied Commission</p>
+      <div class="row">
         <q-select
           use-input
           outlined
-          dense
-          class="col-xs-12 col-md-2 q-pa-sm"
+          class="col-xs-12 col-md-6 q-pa-sm"
           :options="utilities.branches.main"
           hide-selected
           fill-input
-          label="Branch"
           @filter="filterFn"
+          label="Branch"
           v-model="params.branch_code"
           option-label="branch_location"
           option-value="branch_code"
@@ -230,55 +184,203 @@ onMounted(async () => {
             </q-item>
           </template>
         </q-select>
-        <q-space />
+
         <q-input
+          class="col-xs-12 col-md-6 q-pa-sm"
           outlined
-          dense
-          class="q-mr-sm col-xs-12 col-md-2 q-pa-sm"
-          debounce="300"
-          v-model="utilities.filter"
-          placeholder="Search"
+          readonly
+          v-model="utilities.dateView"
+          label="Date Period"
         >
-          <template v-slot:append>
-            <q-icon name="search" />
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="utilities.date" range>
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
           </template>
         </q-input>
+      </div>
+
+      <div align="right" class="q-pa-sm">
+        <q-btn
+          color="green"
+          push
+          label="Extract"
+          @click="confirmAction('extract')"
+        />
+      </div>
+    </CardContainer>
+
+    <q-table
+      v-if="utilities.rows?.length > 0"
+      :dense="$q.screen.lt.md"
+      :rows="utilities.rows"
+      :columns="applied_comm_columns"
+      row-key="contractnumber"
+      virtual-scroll
+      :pagination="{ rowsPerPage: 0 }"
+      no-data-label="No Records Available."
+    >
+      <template v-slot:body-cell-contractnumber="props">
+        <q-td style="font-weight: bold">
+          {{ props.row?.contractnumber ?? 'No Contract Number' }}
+        </q-td>
       </template>
 
-      <template v-slot:body-cell-expansion="props">
+      <template v-slot:body-cell-agentname="props">
+        <q-td style="font-weight: bold">
+          {{ props.row?.agentname ?? 'Not Defined' }}
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-tin="props">
+        <q-td style="font-weight: bold">
+          <q-input outlined dense label="TIN" v-model="props.row.tin" />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-gross="props">
+        <q-td style="font-weight: bold">
+          <q-input
+            outlined
+            dense
+            label="Gross"
+            type="number"
+            input-class="text-right"
+            v-model="props.row.gross"
+            @update:model-value="calculateNet(props.row)"
+          />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-wtax="props">
+        <q-td style="font-weight: bold">
+          <q-input
+            outlined
+            dense
+            label="W/Tax"
+            type="number"
+            input-class="text-right"
+            v-model="props.row.wtax"
+            @update:model-value="calculateNet(props.row)"
+          />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-net="props">
+        <q-td style="font-weight: bold">
+          <q-input
+            readonly
+            outlined
+            dense
+            label="Net"
+            type="number"
+            input-class="text-right"
+            v-model="props.row.net"
+          />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-taxcode="props">
+        <q-td style="font-weight: bold">
+          <q-input
+            outlined
+            dense
+            list="taxlib"
+            label="Tax Code"
+            input-class="text-center"
+            v-model="props.row.taxcode"
+          />
+        </q-td>
+
+        <datalist id="taxlib">
+          <option value="WI140">WI140</option>
+          <option value="WI120">WI120</option>
+        </datalist>
+      </template>
+
+      <template v-slot:body-cell-taxrate="props">
+        <q-td style="font-weight: bold">
+          <q-input
+            outlined
+            dense
+            label="Tax Rate"
+            type="number"
+            input-class="text-right"
+            v-model="props.row.taxrate"
+          />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-ordinal="props">
         <q-td>
           <q-chip
             size="sm"
             rounded
-            :color="statusMap[+props?.row?.expansion]?.color || 'grey'"
-            :label="
-              statusMap[+props?.row?.expansion]?.label || +props?.row?.expansion
-            "
+            :color="agentMap[+props?.row?.ordinal]?.color || 'grey'"
+            :label="agentMap[+props?.row?.ordinal]?.label || 'No Agent'"
             text-color="white"
           />
         </q-td>
       </template>
 
-      <template v-slot:body-cell-action="props">
-        <q-td>
-          <q-btn
-            dense
-            icon="remove"
-            color="red"
-            rounded
-            @click="confirmAction(props.row.uid, 'remove')"
-          />
-        </q-td>
+      <template v-slot:bottom-row>
+        <q-tr style="border-top: 2px solid #000 !important">
+          <q-td colspan="4" class="text-bold text-right">TOTAL:</q-td>
+
+          <q-td class="text-right text-bold">
+            {{
+              formatNumber(
+                utilities.rows?.reduce(
+                  (total, item) => total + (Number(item.gross) || 0),
+                  0
+                ) || 0
+              )
+            }}
+          </q-td>
+
+          <q-td class="text-right text-bold">
+            {{
+              formatNumber(
+                utilities.rows?.reduce(
+                  (total, item) => total + (Number(item.wtax) || 0),
+                  0
+                ) || 0
+              )
+            }}
+          </q-td>
+
+          <q-td class="text-right text-bold">
+            {{
+              formatNumber(
+                utilities.rows?.reduce(
+                  (total, item) => total + (Number(item.net) || 0),
+                  0
+                ) || 0
+              )
+            }}
+          </q-td>
+          <q-td colspan="2" width="20%" align="right">
+            <q-btn
+              class="q-pa-sm"
+              color="green"
+              icon="save"
+              push
+              @click="confirmAction('save')"
+              label="Save"
+            />
+          </q-td>
+        </q-tr>
       </template>
     </q-table>
-
-    <!-- dialog -->
-    <GPRAddDialog
-      v-if="params.branch_code"
-      :dialog="modalDialogProps"
-      :models="gprDetails"
-      :areas="utilities.areas"
-      :save="saveEntry"
-    />
   </PageWrapper>
 </template>

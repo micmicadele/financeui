@@ -1,4 +1,3 @@
-import { advances } from './accounts-receivables/advances-to-oe/advances-to-oe.routes';
 import { crjsjcrm } from './accounts-receivables/crj-sj-crm/crj-sj-crm.routes';
 import { print_routes } from './financial-statements/print/financial-statement.routes';
 import { audit } from './central-services/audit.routes';
@@ -29,12 +28,6 @@ export const gardens: { routes: any[] } = {
           },
           component: () => import('pages/Dashboard/DashboardPage.vue'),
         },
-
-        //financial statements
-        ...(advances.routes?.map((route: any) => ({
-          ...route,
-          path: `accounts-receivable${route.path}`,
-        })) ?? []),
 
         ...(crjsjcrm.routes?.map((route: any) => ({
           ...route,
