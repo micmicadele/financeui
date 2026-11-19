@@ -20,6 +20,9 @@ export interface PeriodGridApi {
     brcode: string | number;
     cutoffdate: string;
   }) => Promise<Result<{ message: string; rows: GridRow[] }>>;
+  getKiaCoa?: (
+    brcode: string | number
+  ) => Promise<Result<{ message: string; rows: GridRow[] }>>;
   updateValue: (
     row: GridRow,
     column: string,
@@ -35,6 +38,10 @@ export interface PeriodGridApi {
     brcode: string | number;
     cutoffdate: string;
   }) => Promise<Result<{ message: string }>>;
+  getBranch?: (
+    brcode: string | number,
+    empid: string | number
+  ) => Promise<BranchArray[]>;
 }
 
 export interface PeriodGridOptions {
@@ -77,15 +84,36 @@ export function usePeriodGrid(options: PeriodGridOptions) {
   });
 
   const loadBranches = async () => {
-    const response = await authStore.getBranchAccess(
-      currentUser.user.EmpId,
-      company
-    );
+    if (api.getBranch) {
+      const response = await api.getBranch(
+        currentUser.user.brcode,
+        currentUser.user.EmpId
+      );
 
-    optionBranch.options = optionBranch.optionClone = response;
+      optionBranch.optionLabel = 'brloc';
+      optionBranch.optionValue = 'brcode';
+      optionBranch.options = optionBranch.optionClone = response;
 
-    if (response && response.length > 0) {
-      fsData.branch_code = response[0].branch_code;
+      if (response && response.length > 0) {
+        const userBranch = response.find(
+          (b) =>
+            String(b.brcode).trim() === String(currentUser.user.brcode).trim()
+        );
+        fsData.branch_code = userBranch
+          ? userBranch.brcode
+          : response[0].brcode;
+      }
+    } else {
+      const response = await authStore.getBranchAccess(
+        currentUser.user.EmpId,
+        company
+      );
+
+      optionBranch.options = optionBranch.optionClone = response;
+
+      if (response && response.length > 0) {
+        fsData.branch_code = response[0].branch_code;
+      }
     }
 
     loading.value = false;
@@ -112,7 +140,7 @@ export function usePeriodGrid(options: PeriodGridOptions) {
   );
 
   const handleBranchOnChange = (branch: any) => {
-    fsData.branch_code = branch.branch_code;
+    fsData.branch_code = branch.brcode ?? branch.branch_code;
   };
 
   const validate = (): boolean => {

@@ -106,6 +106,63 @@ const getAreas = async () => {
   utilities.areas = response ?? [];
 };
 
+const deleteEntry = async (uid) => {
+  pageLoading(true);
+  try {
+    const response: AxiosResponse<string> = await gprStore.removeEntry({
+      uid: uid,
+      branch_code: params.branch_code,
+    });
+
+    success(response?.data?.message);
+
+    if (params.branch_code) {
+      await getDetails();
+      await getAreas();
+    }
+  } catch (error) {
+    danger(error?.response?.data?.message || 'Something Went Wrong');
+  }
+
+  pageLoading(false);
+};
+
+const saveEntry = async () => {
+  pageLoading(true);
+  try {
+    const response: AxiosResponse<string> = await gprStore.saveEntry({
+      ...gprDetails,
+      brcode: params.branch_code,
+    });
+
+    success(response?.data?.message);
+
+    if (params.branch_code) {
+      await getDetails();
+      await getAreas();
+    }
+  } catch (error) {
+    danger(error?.response?.data?.message || 'Something Went Wrong');
+  }
+
+  pageLoading(false);
+};
+
+const confirmAction = (param, type) => {
+  $q.dialog({
+    title: 'Confirm',
+    message: 'Are you sure?',
+    cancel: true,
+    persistent: true,
+  }).onOk(async () => {
+    switch (type) {
+      case 'remove':
+        await deleteEntry(param);
+        break;
+    }
+  });
+};
+
 watch(
   () => params.branch_code,
   async (newVal) => {
@@ -202,9 +259,15 @@ onMounted(async () => {
         </q-td>
       </template>
 
-      <template v-slot:body-cell-action>
+      <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn dense icon="remove" color="red" rounded />
+          <q-btn
+            dense
+            icon="remove"
+            color="red"
+            rounded
+            @click="confirmAction(props.row.uid, 'remove')"
+          />
         </q-td>
       </template>
     </q-table>
@@ -215,6 +278,7 @@ onMounted(async () => {
       :dialog="modalDialogProps"
       :models="gprDetails"
       :areas="utilities.areas"
+      :save="saveEntry"
     />
   </PageWrapper>
 </template>

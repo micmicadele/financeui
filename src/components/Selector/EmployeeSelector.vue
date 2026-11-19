@@ -22,6 +22,7 @@ const props = defineProps({
   },
   css: { String, default: 'q-pa-md' },
   label: { String, default: 'Search Employees' },
+  type: { type: String, default: 'employees' },
 });
 
 interface Employee {
@@ -36,11 +37,11 @@ const employees: EmployeeSelector = reactive({
 
 const librarStore = useLibraryStore();
 
-const { data, css, label } = toRefs(props);
+const { data, css, label, type } = toRefs(props);
 
 const getDetails = async (): Promise<Employee[]> => {
   const response: AxiosResponse<Employee[]> = await librarStore.fetchAll(
-    'employees'
+    type.value
   );
 
   return response.data;

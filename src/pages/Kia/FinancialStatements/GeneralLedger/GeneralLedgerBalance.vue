@@ -40,6 +40,8 @@ const {
       fsStore.updateChart(row, column as 'debit' | 'credit', brcode),
     print: fsStore.printGeneralLedgerBalance,
     post: fsStore.postGeneralLedger,
+    getBranch: fsStore.getBranch,
+    getKiaCoa: fsStore.getKiaCoa,
   },
   editableColumns: ['debit', 'credit'],
   printTitle: 'GL_BALANCE',
@@ -59,7 +61,11 @@ const inputs = reactive([
 const isAdding = ref(false);
 
 const accountList = computed(() =>
-  rows.value.map((row) => ({ acctcode: row.acctcode, acctname: row.acctname }))
+  rows.value.map((row) => ({
+    acctcode: row.acctcode,
+    acctname: row.acctname,
+    label: `${row.acctcode} | ${row.acctname}`,
+  }))
 );
 
 const filteredAccountList = computed(() =>
@@ -74,7 +80,9 @@ const setModel = (val: any) => {
   const selectedAccount = accountList.value.find(
     (account) => account.acctcode === val
   );
-  const accountNameInput = inputs.find((input) => input.label === 'Account Name');
+  const accountNameInput = inputs.find(
+    (input) => input.label === 'Account Name'
+  );
   if (accountNameInput) {
     accountNameInput.model = selectedAccount?.acctname ?? '';
   }
@@ -229,7 +237,7 @@ const addChart = () => {
             }
           "
           @input-value="setModel"
-          option-label="acctcode"
+          option-label="label"
           option-value="acctcode"
           input-debounce="0"
           emit-value

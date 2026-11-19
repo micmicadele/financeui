@@ -1,5 +1,6 @@
 import { boot } from 'quasar/wrappers';
 import axios, { AxiosInstance } from 'axios';
+import { SessionStorage } from 'quasar';
 
 declare module '@vue/runtime-core' {
   interface ComponentCustomProperties {
@@ -33,8 +34,27 @@ const kiaApi = axios.create({
   baseURL: `${prod_mode ? kia_prod_host : kia_dev_host}`,
 });
 
+// Attach the logged-in user's employee id
+kiaApi.interceptors.request.use((config) => {
+  const session = SessionStorage.getItem<{ user: { EmpId?: string | number } }>(
+    'auth-user-finance'
+  );
+  const empId = session?.user?.EmpId;
+  if (empId !== undefined && empId !== null && empId !== '') {
+    config.headers.empid = String(empId);
+  }
+  return config;
+});
+
 const KiaAPIUrl = prod_mode ? kia_prod_host : kia_dev_host;
 
+const ventures_prod_host = 'https://172.28.1.34:8019/api';
+const ventures_dev_host = 'http://127.0.0.1:8001/api';
+
+const venturesApi = axios.create({
+  baseURL: prod_mode ? ventures_prod_host : ventures_dev_host,
+});
+const VenturesApiURl = prod_mode ? ventures_prod_host : ventures_dev_host;
 export default boot(({ app }) => {
   // for use inside Vue files (Options API) through this.$axios and this.$api
 
@@ -47,4 +67,4 @@ export default boot(({ app }) => {
   //       so you can easily perform requests against your app's API
 });
 
-export { api, APIUrl, kiaApi, KiaAPIUrl };
+export { api, APIUrl, kiaApi, KiaAPIUrl, venturesApi, VenturesApiURl };

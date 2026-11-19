@@ -1,0 +1,77 @@
+import { BaseColumn } from 'src/hooks/models';
+
+export const applied_comm_columns: BaseColumn[] = [
+  {
+    name: 'contractnumber',
+    required: true,
+    label: 'Contract No.',
+    align: 'left',
+    field: 'contractnumber',
+    sortable: false,
+  },
+  {
+    name: 'tin',
+    required: true,
+    label: 'T.I.N',
+    align: 'left',
+    field: 'tin',
+    sortable: true,
+  },
+  {
+    name: 'ordinal',
+    required: true,
+    label: 'Agent Type',
+    align: 'center',
+    field: 'ordinal',
+    sortable: true,
+  },
+  {
+    name: 'agentname',
+    required: true,
+    label: 'Name of Agent',
+    align: 'left',
+    field: 'agentname',
+    sortable: true,
+  },
+  {
+    name: 'gross',
+    required: true,
+    label: 'Gross',
+    align: 'right',
+    field: 'gross',
+    sortable: false,
+  },
+
+  {
+    name: 'wtax',
+    required: true,
+    label: 'W/Tax',
+    align: 'right',
+    field: 'wtax',
+    sortable: false,
+  },
+  {
+    name: 'net',
+    required: true,
+    label: 'Net',
+    align: 'right',
+    field: 'net',
+    sortable: false,
+  },
+  {
+    name: 'taxcode',
+    required: true,
+    label: 'Tax Code',
+    align: 'center',
+    field: 'taxcode',
+    sortable: false,
+  },
+  {
+    name: 'taxrate',
+    required: true,
+    label: 'Tax Rate',
+    align: 'right',
+    field: 'taxrate',
+    sortable: false,
+  },
+];

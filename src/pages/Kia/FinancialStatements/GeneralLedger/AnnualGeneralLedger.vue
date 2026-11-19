@@ -7,13 +7,12 @@ import useCfsStore from 'src/stores/kia/FinancialStatement/print-store/gl-transa
 import SelectFilter from 'src/components/SelectFilter.vue';
 import useAuthStore from 'src/stores/auth-user/auth-user';
 import { BranchArray, ICurrentUser } from 'src/hooks/models';
-import { useQuasar, SessionStorage } from 'quasar';
+import { useQuasar } from 'quasar';
 import { useNotify } from 'src/hooks/useNotify';
 import { printPopUp } from 'src/hooks/usePopUp';
 
 const $q = useQuasar();
 const authStore = useAuthStore();
-const company = SessionStorage.getItem<string>('company');
 const { danger, warning, pageLoading } = useNotify();
 const loading = ref(false);
 const currentUser = <ICurrentUser>authStore.getSessionStorage();
@@ -25,7 +24,7 @@ const fsData = reactive({
 const fsStore = useCfsStore();
 
 const handleBranchOnChange = (branch: any) => {
-  fsData.branch_code = branch.branch_code;
+  fsData.branch_code = branch.brcode;
 };
 
 if (!fsData.yearFrom) {
@@ -34,7 +33,10 @@ if (!fsData.yearFrom) {
 
 const yearOptions = computed(() => {
   const minYear = Number(fsData.yearFrom) - 4;
-  const maxYear = Math.min(Number(fsData.yearFrom) + 4, new Date().getFullYear());
+  const maxYear = Math.min(
+    Number(fsData.yearFrom) + 4,
+    new Date().getFullYear()
+  );
   const options = [];
 
   for (let year = minYear; year <= maxYear; year++) {
@@ -43,16 +45,24 @@ const yearOptions = computed(() => {
 
   return options;
 });
+
 const getData = async () => {
-  const response = await authStore.getBranchAccess(
-    currentUser.user.EmpId,
-    company
+  const response = await fsStore.getBranch(
+    currentUser.user.brcode,
+    currentUser.user.EmpId
   );
 
   optionBranch.options = optionBranch.optionClone = response;
 
+  if (response && response.length > 0) {
+    const userBranch = response.find(
+      (b: any) =>
+        String(b.brcode).trim() === String(currentUser.user.brcode).trim()
+    );
+    fsData.branch_code = userBranch ? userBranch.brcode : response[0].brcode;
+  }
+
   loading.value = false;
-  return;
 };
 
 onMounted(async () => {
@@ -70,8 +80,8 @@ const optionBranch = reactive({
   label: 'Branch',
   options: [] as BranchArray[],
   optionClone: [] as BranchArray[],
-  optionLabel: 'branch_location',
-  optionValue: 'branch_code',
+  optionLabel: 'brloc',
+  optionValue: 'brcode',
   key: 'branch_code',
   model: fsData,
 });
