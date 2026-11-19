@@ -43,27 +43,27 @@ export const kia_gl_transactions_routes: { routes: object[] } = {
         ),
     },
     // INCOME STATEMENT (SEGMENT / "NEW IS FORMAT")
-    {
-      path: '/segment-income-statement',
-      name: 'finance-route-kia-segment-income-page',
-      meta: {
-        requiresAuth: true,
-        menu_creator_show: true,
-        role: 'PLMI',
-        title: 'Income Statement (Segment)',
-        NavCode: '500-106',
-        show: true,
-        groupName: 'General Ledger Transactions and Posting',
-        parentMenu: 'Income Statement (Segment)',
-        linkLabel: 'Income Statement (Segment)',
-        MenuCreatorTitle: 'Income Statement (Segment)',
-        icon: 'menu_book',
-      },
-      component: () =>
-        import(
-          'pages/Kia/GLTransactionsAndPosting/StatementOf/SegmentIncome.vue'
-        ),
-    },
+    // {
+    //   path: '/segment-income-statement',
+    //   name: 'finance-route-kia-segment-income-page',
+    //   meta: {
+    //     requiresAuth: true,
+    //     menu_creator_show: true,
+    //     role: 'PLMI',
+    //     title: 'Income Statement (Segment)',
+    //     NavCode: '500-106',
+    //     show: true,
+    //     groupName: 'General Ledger Transactions and Posting',
+    //     parentMenu: 'Income Statement (Segment)',
+    //     linkLabel: 'Income Statement (Segment)',
+    //     MenuCreatorTitle: 'Income Statement (Segment)',
+    //     icon: 'menu_book',
+    //   },
+    //   component: () =>
+    //     import(
+    //       'pages/Kia/GLTransactionsAndPosting/StatementOf/SegmentIncome.vue'
+    //     ),
+    // },
     // DIRECT COST / COST OF SALES SCHEDULE
     {
       path: '/direct-cost',
